@@ -1,3 +1,67 @@
+import os, json, base64, math, subprocess, re
+from pathlib import Path
+from anthropic import Anthropic
+from openai import OpenAI
+
+OUT = Path('output'); OUT.mkdir(exist_ok=True)
+claude = Anthropic(api_key=os.environ['ANTHROPIC_API_KEY'])
+client = OpenAI(api_key=os.environ['OPENAI_API_KEY'])
+
+def run(cmd):
+    subprocess.run(cmd, check=True)
+
+def duration(path):
+    p = subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(path)])
+    return float(p.decode().strip())
+
+def ass_time(sec):
+    n = max(0,round(float(sec)*100)); h,n=divmod(n,360000); m,n=divmod(n,6000); s,c=divmod(n,100)
+    return f'{h}:{m:02}:{s:02}.{c:02}'
+
+def field(obj,key):
+    return obj[key] if isinstance(obj,dict) else getattr(obj,key)
+
+# Exactly one Claude story, one editing request, eight image requests per run.
+source = claude.messages.create(
+    model=os.getenv('CLAUDE_MODEL','claude-sonnet-4-6'), max_tokens=1100,
+    messages=[{'role':'user','content':(
+        'Türkçe, özgün, 170-190 kelimelik, 75-90 saniyelik gizem/gerilim YouTube Shorts hikayesi yaz. '
+        'İlk 2 saniyede güçlü bir kanca olsun. Tek olay örgüsü, somut karakter ve mekân, gerçekçi ayrıntılar, '
+        'giderek artan gerilim ve sonunda A/B seçimli soru olsun. Şiddet veya kan tasvirleri olmasın. '
+        'Sadece anlatılacak metni yaz. Hikâyeyi başka bir hikâyenin devamı gibi sunma.'
+    )}]
+).content[0].text.strip()
+
+result = client.responses.create(
+    model=os.getenv('OPENAI_MODEL','gpt-4.1-mini'),
+    instructions=('Türkçe Shorts editörüsün. Metni 170-190 Türkçe kelimeye getir, sürükleyici ve doğal tut. '
+                  'Son cümlede açık A/B tercihi bulunsun. Yalnızca seslendirilecek metni döndür.'),
+    input=source
+)
+story = result.output_text.strip()
+(OUT/'script.txt').write_text(story,encoding='utf-8')
+
+# Scene prompts derived from the actual story; avoid generic repeated images.
+scene_result = client.responses.create(
+    model=os.getenv('OPENAI_MODEL','gpt-4.1-mini'),
+    instructions=('Return ONLY a JSON array of exactly 8 short English cinematic image prompts. '
+                  'Depict sequential, distinct events from the Turkish story, maintaining consistent character '
+                  'appearance and setting. Each prompt must be self-contained and describe a vertical 9:16 '
+                  'photorealistic film still, moody lighting, no text, no logos, no watermarks. No gore.'),
+    input=story
+)
+raw=scene_result.output_text.strip()
+raw=re.sub(r'^```(?:json)?\s*|\s*```$','',raw)
+prompts=json.loads(raw)
+if not isinstance(prompts,list) or len(prompts)!=8 or not all(isinstance(x,str) for x in prompts):
+    raise ValueError('8 sahnelik JSON liste alınamadı. Ek ücretli tekrar deneme yapılmadı.')
+(OUT/'scenes.json').write_text(json.dumps(prompts,ensure_ascii=False,indent=2),encoding='utf-8')
+
+with client.audio.speech.with_streaming_response.create(
+    model='tts-1', voice='onyx', input=story, speed=0.95
+) as response:
+    response.stream_to_file(OUT/'voice.mp3')
+audio_len=duration(OUT/'voice.mp3')
 print(f'Ses uzunluğu: {audio_len:.1f} saniye')
 if not 60 <= audio_len <= 100:
     raise ValueError('Ses 60-100 saniye aralığında değil; görsel masrafına girmeden durduruldu.')
