@@ -7,7 +7,7 @@ claude = Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
 openai = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 
 response = claude.messages.create(
-    model="claude-sonnet-4-5",
+   model="claude-sonnet-4-6",
     max_tokens=500,
     messages=[{
         "role": "user",
