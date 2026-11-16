@@ -1,58 +1,67 @@
-
-name: YouTube Shorts Video Uret
+name: US Mystery Shorts - 3 per day
 
 on:
   workflow_dispatch:
+  schedule:
+    # 00:15, 06:15, 12:15 UTC every day (US audience test schedule)
+    - cron: '15 0,6,12 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: youtube-shorts-serial
+  cancel-in-progress: false
 
 jobs:
   generate-video:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-
+    timeout-minutes: 90
     steps:
-      - name: Kodu indir
+      - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Python kur
+        with:
+          persist-credentials: true
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: FFmpeg kur
+      - name: Install FFmpeg and fonts
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-dejavu-core
-
-      - name: Kutuphaneleri yukle
+      - name: Install Python dependencies
         run: |
           python -m pip install -r requirements.txt
-          python -m pip install openai
-          python -m pip install google-api-python-client google-auth google-auth-oauthlib google-auth-httplib2
-
-      - name: Video olustur
+          python -m pip install anthropic openai google-api-python-client google-auth google-auth-oauthlib google-auth-httplib2
+      - name: Generate video
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python generate_short.py
-
-      - name: Video dosyasini kontrol et
+      - name: Validate video
         run: |
-          ls -lh output/
-          test -f output/short.mp4
           test -s output/short.mp4
-
-      - name: Video dosyasini kaydet
+          ls -lh output/short.mp4
+      - name: Save generated video as artifact
         uses: actions/upload-artifact@v4
         with:
-          name: youtube-shorts-video
-          path: output/*.mp4
-          if-no-files-found: error
+          name: mystery-short-${{ github.run_id }}
+          path: output/short.mp4
           retention-days: 7
-
-      - name: YouTube'a gizli yukle
+      - name: Upload to YouTube
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'private' }}
         run: python upload_youtube.py
+      - name: Save story continuity after successful upload
+        run: |
+          cp output/next_state.json story_state.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add story_state.json
+          git commit -m 'Update mystery story continuation state' || exit 0
+          git push
