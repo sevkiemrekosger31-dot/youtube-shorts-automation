@@ -10,6 +10,10 @@ from pathlib import Path
 from anthropic import Anthropic
 from openai import OpenAI
 
+# ==============================
+# SETTINGS
+# ==============================
+
 OUT = Path("output")
 OUT.mkdir(exist_ok=True)
 
@@ -20,11 +24,14 @@ CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6")
 TEXT_MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
 IMAGE_MODEL = os.getenv("IMAGE_MODEL", "gpt-image-1-mini")
 
-IMAGE_COUNT = 8
+IMAGE_COUNT = 10
 MIN_SECONDS = 75
 MAX_SECONDS = 90
 FPS = 25
 
+# ==============================
+# HELPERS
+# ==============================
 
 def run(command):
     subprocess.run(command, check=True)
@@ -60,6 +67,10 @@ def clean_json(text):
     text = re.sub(r"\s*```$", "", text)
     return json.loads(text)
 
+
+# ==============================
+# ENGLISH SUBTITLES
+# ==============================
 
 def write_subtitles(segments):
     header = """[Script Info]
@@ -107,42 +118,66 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 pos = nxt
 
 
-print("1/7 - Claude hikaye yaziyor")
+# ==============================
+# STEP 1 - CLAUDE STORY
+# ==============================
+
+print("1/7 - Claude writes an American mystery story")
 
 source = claude.messages.create(
     model=CLAUDE_MODEL,
-    max_tokens=1500,
+    max_tokens=1200,
     messages=[{
         "role": "user",
         "content": (
-            "Turkce, tamamen ozgun bir gizem ve gerilim "
-            "YouTube Shorts hikayesi yaz. "
-            "Yaklasik 230-250 kelime olsun. "
-            "Ilk cumle cok merak uyandirsin. "
-            "Gercekci karakterler ve mekanlar kullan. "
-            "Olaylar giderek daha gizemli hale gelsin. "
-            "Gereksiz tekrarlar yapma. "
-            "Hikayenin sonunda izleyiciye iki secenek sun: "
-            "A veya B. Yorum yapmaya tesvik et. "
-            "Kanli veya asiri siddetli sahneler olmasin. "
-            "Yalnizca seslendirilecek hikayeyi yaz."
+            "Write a completely original, suspenseful "
+            "mystery thriller for an American YouTube "
+            "Shorts audience. "
+            "Write in natural American English. "
+            "Target 175 to 200 spoken words. "
+            "Start with a shocking hook in the first sentence. "
+            "Use believable American names, locations "
+            "and US dollars. "
+            "Create emotional stakes, suspense and mystery. "
+            "Make the story realistic and cinematic. "
+            "Use short, natural spoken sentences. "
+            "Increase tension throughout the story. "
+            "Include an unexpected twist near the end. "
+            "End at a major unresolved cliffhanger. "
+            "Give viewers two meaningful choices: A or B. "
+            "Ask viewers to comment A or B to decide "
+            "what happens next. "
+            "Do not resolve the mystery. "
+            "Avoid gore, excessive violence and repetition. "
+            "Return only the English narration script."
         )
     }]
 ).content[0].text.strip()
 
-print("2/7 - OpenAI hikayeyi duzenliyor")
+
+# ==============================
+# STEP 2 - SCRIPT EDITING
+# ==============================
+
+print("2/7 - OpenAI edits the English script")
 
 result = client.responses.create(
     model=TEXT_MODEL,
     instructions=(
-        "Sen profesyonel bir Turkce Shorts senaryo editorusun. "
-        "Metni 230-250 kelimelik, dogal, sinematik ve "
-        "surukleyici bir seslendirme metnine donustur. "
-        "Kelime sayisini kontrol et. "
-        "Kisa ama anlamli cumleler kur. "
-        "Ilk 3 saniyede izleyiciyi yakala. "
-        "Finalde A/B secimi olsun. "
-        "Sadece seslendirilecek metni dondur."
+        "You are a professional American YouTube Shorts "
+        "mystery and thriller script editor. "
+        "Rewrite the story in natural American English. "
+        "Target 175 to 200 spoken words. "
+        "Create a powerful hook within the first 3 seconds. "
+        "Maintain suspense, emotional tension and curiosity. "
+        "Use believable American characters and settings. "
+        "Make every sentence contribute to the story. "
+        "Use short, cinematic sentences. "
+        "Avoid repetition and unnecessary descriptions. "
+        "End with a dramatic unresolved cliffhanger. "
+        "Present two clear choices: A and B. "
+        "Ask viewers to vote in the comments. "
+        "Return only the English narration script."
     ),
     input=source
 )
@@ -150,35 +185,46 @@ result = client.responses.create(
 story = result.output_text.strip()
 word_count = len(story.split())
 
-print("Kelime sayisi:", word_count)
+print("Word count:", word_count)
 
 (OUT / "script.txt").write_text(
     story, encoding="utf-8"
 )
 
-print("3/7 - Turkce seslendirme olusturuluyor")
+
+# ==============================
+# STEP 3 - ENGLISH VOICE
+# ==============================
+
+print("3/7 - Generating English male narration")
 
 with client.audio.speech.with_streaming_response.create(
     model="tts-1",
     voice="onyx",
     input=story,
-    speed=0.90
+    speed=1.0
 ) as response:
     response.stream_to_file(OUT / "voice.mp3")
 
 audio_len = duration(OUT / "voice.mp3")
 
-print(f"Ses uzunlugu: {audio_len:.1f} saniye")
+print(f"Audio duration: {audio_len:.1f} seconds")
 
 if not MIN_SECONDS <= audio_len <= MAX_SECONDS:
     raise ValueError(
-        f"Ses {audio_len:.1f} saniye. "
-        f"Hedef {MIN_SECONDS}-{MAX_SECONDS} saniye. "
-        "Gorsel masrafina girilmeden durduruldu. "
-        "Hikaye kelime sayisini veya ses hizini ayarlayin."
+        f"Audio is {audio_len:.1f} seconds. "
+        f"Target is {MIN_SECONDS}-{MAX_SECONDS} seconds. "
+        "Stopped before image generation to avoid "
+        "unnecessary image costs. "
+        "Adjust the word count or narration speed."
     )
 
-print("4/7 - Altyazilar hazirlaniyor")
+
+# ==============================
+# STEP 4 - ENGLISH SUBTITLES
+# ==============================
+
+print("4/7 - Creating English subtitles")
 
 with open(OUT / "voice.mp3", "rb") as f:
     transcription = client.audio.transcriptions.create(
@@ -191,24 +237,30 @@ with open(OUT / "voice.mp3", "rb") as f:
 segments = field(transcription, "segments")
 
 if not segments:
-    raise RuntimeError("Altyazi zamanlari alinamadi")
+    raise RuntimeError("Subtitle timestamps unavailable")
 
 write_subtitles(segments)
 
-print("5/7 - Sinematik sahneler planlaniyor")
+
+# ==============================
+# STEP 5 - CINEMATIC SCENES
+# ==============================
+
+print("5/7 - Planning 10 cinematic American scenes")
 
 scene_result = client.responses.create(
     model=TEXT_MODEL,
     instructions=(
         "Return ONLY a valid JSON array of exactly "
-        "8 English cinematic image prompts. "
+        "10 English cinematic image prompts. "
         "Each prompt must depict a different sequential "
-        "event from the provided Turkish story. "
+        "event from the provided American mystery story. "
+        "Use authentic American environments and architecture. "
         "Maintain consistent character appearance, "
         "clothing and locations across all scenes. "
         "Each prompt must be self-contained. "
         "Photorealistic cinematic film still, "
-        "vertical 9:16 composition, dramatic lighting, "
+        "vertical 9:16 composition, suspenseful lighting, "
         "realistic details, no text, no logos, "
         "no watermarks, no gore."
     ),
@@ -222,17 +274,22 @@ if (
     or len(prompts) != IMAGE_COUNT
     or not all(isinstance(p, str) for p in prompts)
 ):
-    raise ValueError("8 gorsel komutu olusturulamadi")
+    raise ValueError("Could not generate 10 image prompts")
 
 (OUT / "scenes.json").write_text(
     json.dumps(prompts, ensure_ascii=False, indent=2),
     encoding="utf-8"
 )
 
-print("6/7 - Yapay zeka gorselleri uretiliyor")
+
+# ==============================
+# STEP 6 - GENERATE AI IMAGES
+# ==============================
+
+print("6/7 - Generating cinematic AI images")
 
 for i, prompt in enumerate(prompts, start=1):
-    print(f"Gorsel {i}/{IMAGE_COUNT}")
+    print(f"Image {i}/{IMAGE_COUNT}")
 
     image_result = client.images.generate(
         model=IMAGE_MODEL,
@@ -246,13 +303,18 @@ for i, prompt in enumerate(prompts, start=1):
 
     if not image_data:
         raise RuntimeError(
-            f"Gorsel {i} icin veri alinamadi"
+            f"No image data returned for image {i}"
         )
 
     image_path = OUT / f"scene_{i:02d}.png"
     image_path.write_bytes(base64.b64decode(image_data))
 
-print("7/7 - Shorts videosu hazirlaniyor")
+
+# ==============================
+# STEP 7 - RENDER VIDEO
+# ==============================
+
+print("7/7 - Rendering YouTube Shorts video")
 
 scene_length = audio_len / IMAGE_COUNT
 clips = []
@@ -329,7 +391,7 @@ run([
     str(OUT / "short.mp4")
 ])
 
-print("VIDEO HAZIR: output/short.mp4")
-print(f"Sure: {audio_len:.1f} saniye")
-print("Cozunurluk: 1080x1920")
-print("Gorsel sayisi:", IMAGE_COUNT)
+print("VIDEO READY: output/short.mp4")
+print(f"Duration: {audio_len:.1f} seconds")
+print("Resolution: 1080x1920")
+print("Image count:", IMAGE_COUNT)
