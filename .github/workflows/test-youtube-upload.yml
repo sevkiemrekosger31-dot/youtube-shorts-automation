@@ -1,0 +1,62 @@
+
+name: YouTube Yukleme Testi
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Videoyu ureten eski GitHub Actions Run ID"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  upload-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Onceki videoyu indir
+        uses: actions/download-artifact@v4
+        with:
+          name: youtube-shorts-video
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: output
+
+      - name: Video dosyasini hazirla
+        shell: bash
+        run: |
+          set -e
+          if [ ! -f output/short.mp4 ]; then
+            echo "output/short.mp4 bulunamadi!"
+            ls -lah output/
+            exit 1
+          fi
+          ls -lh output/short.mp4
+
+      - name: YouTube kutuphanelerini kur
+        run: |
+          python -m pip install \
+            google-api-python-client \
+            google-auth \
+            google-auth-oauthlib \
+            google-auth-httplib2
+
+      - name: YouTube'a gizli yukle
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python upload_youtube.py
