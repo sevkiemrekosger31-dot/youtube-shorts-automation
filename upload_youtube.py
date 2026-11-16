@@ -1,173 +1,55 @@
-
-import os
-import json
-import re
+import os, json, re
 from pathlib import Path
-
+from openai import OpenAI
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
-VIDEO_PATH = Path("output/short.mp4")
-SCRIPT_PATH = Path("output/script.txt")
-METADATA_PATH = Path("output/youtube_metadata.json")
-
-if not VIDEO_PATH.exists():
-    raise FileNotFoundError(f"Video bulunamadi: {VIDEO_PATH}")
-
-
-def create_metadata():
-    if METADATA_PATH.exists():
-        try:
-            data = json.loads(METADATA_PATH.read_text(encoding="utf-8"))
-            if data.get("title") and data.get("description"):
-                return data
-        except (ValueError, OSError):
-            pass
-
-    fallback = {
-        "title": "BU HIKAYENIN SONUNU SEN BELIRLE! 😱 #Shorts",
-        "description": (
-            "Gizemli bir olay, iki zor secenek!\n\n"
-            "Sen olsaydin A mi B mi secerdin?\n"
-            "Kararini yorumlara yaz!\n"
-            "Devam bolumunu kacirmamak icin abone ol.\n\n"
-            "#Shorts #GizemliHikayeler #InteraktifHikaye"
-        )
-    }
-
-    if not SCRIPT_PATH.exists():
-        print("Hikaye dosyasi bulunamadi. Varsayilan baslik kullaniliyor.")
-        return fallback
-
-    story = SCRIPT_PATH.read_text(encoding="utf-8").strip()
-
-    if not story:
-        return fallback
-
-    from openai import OpenAI
-
-    client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
-
-    prompt = f"""
-Sen profesyonel bir Turkce YouTube Shorts editorusun.
-
-Asagidaki hikayeye ozel, cok merak uyandirici bir
-YouTube basligi ve aciklamasi hazirla.
-
-KURALLAR:
-- Baslik tamamen Turkce olmali.
-- Baslik 40-65 karakter civarinda olmali.
-- Baslik hikayedeki gercek olaya dayanmalı.
-- Baslik hikayenin sonunu aciklamamali.
-- En fazla 1 emoji kullan.
-- Tiklama meraki uyandirsin ama yaniltici olmasin.
-- Hikayede bolum numarasi varsa onu koru.
-- Bolum numarasi yoksa "Bölüm 1" ekle.
-- Aciklama tamamen Turkce olmali.
-- Aciklama hikayeye ozel 2 merak uyandirici cumle icermeli.
-- Izleyiciye A mi B mi sececegini sor.
-- Yorum yapmaya ve abone olmaya davet et.
-- #Shorts #GizemliHikayeler etiketlerini ekle.
-- Yalnizca gecerli JSON dondur.
-
-JSON FORMATI:
-{{
-  "title": "Baslik",
-  "description": "Aciklama"
-}}
-
-HIKAYE:
-{story[:10000]}
-"""
-
-    try:
-        result = client.responses.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
-            input=prompt
-        )
-
-        raw = result.output_text.strip()
-        raw = re.sub(r"^```(?:json)?\s*", "", raw)
-        raw = re.sub(r"\s*```$", "", raw)
-
-        data = json.loads(raw)
-
-        title = str(data["title"]).strip()
-        description = str(data["description"]).strip()
-
-        if not title or not description:
-            return fallback
-
-        if len(title) > 100:
-            title = title[:97].rstrip() + "..."
-
-        metadata = {
-            "title": title,
-            "description": description[:4900]
-        }
-
-        METADATA_PATH.write_text(
-            json.dumps(metadata, ensure_ascii=False, indent=2),
-            encoding="utf-8"
-        )
-
-        return metadata
-
-    except Exception as error:
-        print(f"Baslik olusturma hatasi: {error}")
-        return fallback
-
-
-metadata = create_metadata()
-
-print("YouTube basligi:", metadata["title"])
-
-credentials = Credentials(
-    token=None,
-    refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],
-    token_uri="https://oauth2.googleapis.com/token",
-    client_id=os.environ["YOUTUBE_CLIENT_ID"],
-    client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],
-    scopes=["https://www.googleapis.com/auth/youtube.upload"],
-)
-
+out=Path('output')
+video=out/'short.mp4'
+if not video.is_file(): raise FileNotFoundError(video)
+story=(out/'script.txt').read_text(encoding='utf-8')
+episode=json.loads((out/'episode.json').read_text(encoding='utf-8'))
+part=episode['part']; series=episode['series_id']
+client=OpenAI(api_key=os.environ['OPENAI_API_KEY'])
+fallback={'title':f'The Secret Nobody Was Supposed to Find | Part {part} #Shorts',
+          'description':f'An original American mystery, Part {part}. What would you choose: A or B? Comment your choice! Subscribe for more.\n\n#Shorts #Mystery #InteractiveStory'}
+try:
+    response=client.responses.create(model=os.getenv('OPENAI_MODEL','gpt-4.1-mini'),
+        instructions=('Return ONLY JSON with keys title and description. Write in natural American English. '
+            'Make a specific, honest, suspenseful YouTube Shorts title based on the script, without spoilers. '
+            'Title max 65 characters BEFORE part suffix. Do not add part number to the title yourself. '
+            'Description: 2 intriguing sentences, ask viewers to comment A or B, invite subscription, '
+            'add #Shorts #Mystery #InteractiveStory. Do not claim votes have been counted.'),input=story)
+    raw=re.sub(r'\s*```$','',re.sub(r'^```(?:json)?\s*','',response.output_text.strip()))
+    data=json.loads(raw)
+    title=str(data['title']).strip(); desc=str(data['description']).strip()
+    if not title or not desc: raise ValueError('Empty metadata')
+    title=re.sub(r'\s*[|\-:]?\s*Part\s*[12]\b','',title,flags=re.I)
+    title=f'{title[:65].rstrip()} | Part {part} #Shorts'
+    metadata={'title':title[:100],'description':desc[:4900]}
+except Exception as exc:
+    print(f'Metadata fallback: {exc}',flush=True)
+    metadata=fallback
+(out/'youtube_metadata.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2),encoding='utf-8')
+credentials=Credentials(token=None,refresh_token=os.environ['YOUTUBE_REFRESH_TOKEN'],
+    token_uri='https://oauth2.googleapis.com/token',client_id=os.environ['YOUTUBE_CLIENT_ID'],
+    client_secret=os.environ['YOUTUBE_CLIENT_SECRET'],
+    scopes=['https://www.googleapis.com/auth/youtube.upload'])
 credentials.refresh(Request())
-
-youtube = build("youtube", "v3", credentials=credentials)
-
-request = youtube.videos().insert(
-    part="snippet,status",
-    body={
-        "snippet": {
-            "title": metadata["title"],
-            "description": metadata["description"],
-            "categoryId": "24",
-            "defaultLanguage": "tr",
-            "defaultAudioLanguage": "tr"
-        },
-        "status": {
-            "privacyStatus": "private",
-            "selfDeclaredMadeForKids": False
-        }
-    },
-    media_body=MediaFileUpload(
-        str(VIDEO_PATH),
-        mimetype="video/mp4",
-        resumable=True,
-        chunksize=5 * 1024 * 1024
-    )
-)
-
-response = None
-
-while response is None:
-    status, response = request.next_chunk()
-
-    if status:
-        print(f"Yukleme: %{status.progress() * 100:.0f}")
-
-print("Video basariyla yuklendi!")
-print("Video ID:", response["id"])
-print("Baslik:", metadata["title"])
+youtube=build('youtube','v3',credentials=credentials)
+privacy=os.getenv('YOUTUBE_PRIVACY','private').lower()
+if privacy not in ('private','unlisted','public'): raise ValueError('Invalid YOUTUBE_PRIVACY')
+request=youtube.videos().insert(part='snippet,status',body={
+    'snippet':{'title':metadata['title'],'description':metadata['description'],'categoryId':'24',
+        'defaultLanguage':'en','defaultAudioLanguage':'en-US',
+        'tags':['mystery','interactive story','suspense','thriller','short story','YouTube Shorts']},
+    'status':{'privacyStatus':privacy,'selfDeclaredMadeForKids':False}},
+    media_body=MediaFileUpload(str(video),mimetype='video/mp4',resumable=True,chunksize=5*1024*1024))
+result=None
+while result is None:
+    status,result=request.next_chunk()
+    if status: print(f'Upload: {status.progress()*100:.0f}%',flush=True)
+print('UPLOADED:',result['id'],'visibility:',privacy,'series:',series,'part:',part,flush=True)
+(out/'uploaded_id.txt').write_text(result['id'],encoding='utf-8')
