@@ -1,7 +1,7 @@
-import os
-import json
 import base64
+import json
 import math
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -27,77 +27,77 @@ def run(args):
 
 
 def duration(path):
-    return float(subprocess.check_output([
+    result = subprocess.check_output([
         'ffprobe', '-v', 'error', '-show_entries', 'format=duration',
         '-of', 'default=noprint_wrappers=1:nokey=1', str(path)
-    ]).decode().strip())
+    ])
+    return float(result.decode().strip())
 
 
-def timecode(t):
-    n = max(0, round(t * 100))
-    h, n = divmod(n, 360000)
-    m, n = divmod(n, 6000)
-    s, cs = divmod(n, 100)
-    return f'{h}:{m:02}:{s:02}.{cs:02}'
+def timecode(seconds):
+    centiseconds = max(0, round(seconds * 100))
+    hours, centiseconds = divmod(centiseconds, 360000)
+    minutes, centiseconds = divmod(centiseconds, 6000)
+    secs, cs = divmod(centiseconds, 100)
+    return f'{hours}:{minutes:02}:{secs:02}.{cs:02}'
 
 
-def parse_json(s):
-    cleaned = re.sub(r'^```(?:json)?\s*', '', s.strip())
+def parse_json(text):
+    cleaned = re.sub(r'^```(?:json)?\s*', '', text.strip())
     cleaned = re.sub(r'\s*```$', '', cleaned)
     return json.loads(cleaned)
 
 
 def ask_claude(prompt):
-    res = claude.messages.create(
-        model=CLAUDE_MODEL,
-        max_tokens=1800,
+    response = claude.messages.create(
+        model=CLAUDE_MODEL, max_tokens=1800,
         messages=[{'role': 'user', 'content': prompt}]
     )
-    return ''.join(getattr(block, 'text', '') for block in res.content).strip()
+    result = ''.join(getattr(block, 'text', '') for block in response.content).strip()
+    if not result:
+        raise RuntimeError('Claude returned an empty story')
+    return result
 
 
-def edit_story(source, part):
-    res = client.responses.create(
+def edit_story(source):
+    response = client.responses.create(
         model=TEXT_MODEL,
         instructions=(
-            'Rewrite this as a natural American English mystery narration for a vertical YouTube Short. '
-            'Target 245-275 spoken words, including A/B choices. No headings or stage directions. '
-            'Strong opening hook, realistic American names and settings, suspenseful but no gore. '
-            'Keep the pacing natural and make each sentence easy to narrate. '
-            'End with two distinct choices labeled A and B and ask viewers to comment. '
-            'Part 1 must end unresolved. Part 2 must continue the same characters and plot '
-            'and end with a NEW cliffhanger. Never claim viewers voted. Return only narration.'
+            'Rewrite as compelling natural American English YouTube Shorts mystery narration. '
+            'Aim for 270-310 spoken words; no headings, timestamps or stage directions. '
+            'Strong first two seconds, believable American characters and locations, no gore. '
+            'Keep story continuity and finish on an unresolved cliffhanger. '
+            'End with two clear alternatives explicitly labeled A and B and invite comments. '
+            'Never claim viewers voted. Return only spoken narration.'
         ),
         input=source
     )
-    return res.output_text.strip()
+    result = response.output_text.strip()
+    if not result:
+        raise RuntimeError('OpenAI returned an empty edited story')
+    return result
 
 
-def adjust_story(story, audio_len, attempt):
-    target = 81.0
-    current_words = len(story.split())
-    desired_words = max(160, min(390, round(current_words * target / max(audio_len, 1))))
-    direction = 'expand' if audio_len < MIN_SECONDS else 'shorten'
-    res = client.responses.create(
+def adjust_story(story, measured_seconds):
+    target_words = max(180, min(450, round(len(story.split()) * 82 / max(measured_seconds, 1))))
+    response = client.responses.create(
         model=TEXT_MODEL,
         instructions=(
-            f'{direction.capitalize()} the supplied American English mystery narration to approximately '
-            f'{desired_words} spoken words so it lasts around 80 seconds. '
-            'Keep all established characters, locations, major plot points, and the exact story continuity. '
-            'Maintain a strong opening, cinematic suspense, and natural spoken language. '
-            'End with two distinct choices labeled A and B and an invitation to comment. '
-            'Do not add headings, timestamps, stage directions, or explanations. '
-            'Do not say viewers voted. Return only the complete narration.'
+            f'Rewrite the complete narration to approximately {target_words} spoken words. '
+            f'The previous recording lasted {measured_seconds:.1f} seconds; aim for 82 seconds '
+            'at the same speaking speed. Preserve all characters, events, continuity and cliffhanger. '
+            'End with two clear options labeled A and B and an invitation to comment. '
+            'No headings, stage directions, or claims that viewers voted. Return narration only.'
         ),
         input=story
     )
-    revised = res.output_text.strip()
+    revised = response.output_text.strip()
     if not revised:
-        raise RuntimeError(f'Empty narration revision on attempt {attempt}')
+        raise RuntimeError('Empty revised narration')
     return revised
 
 
-def synthesize(story, speed=1.0):
+def synthesize(story, speed):
     with client.audio.speech.with_streaming_response.create(
         model='tts-1', voice='onyx', input=story, speed=speed
     ) as response:
@@ -109,20 +109,20 @@ def ass_safe(text):
     return text.replace('\\', '').replace('{', '').replace('}', '').replace('\n', ' ')
 
 
-state = json.loads(STATE.read_text(encoding='utf-8')) if STATE.exists() else {
-    'next_part': 1, 'series_id': 0
-}
-part = int(state.get('next_part', 1))
-series_id = int(state.get('series_id', 0)) + (1 if part == 1 else 0)
-
-if part not in (1, 2):
-    raise RuntimeError(f'Invalid part number: {part}')
-if part == 2 and not state.get('previous_script'):
-    raise RuntimeError('Part 2 requires previous_script in story_state.json')
-
-if part == 1:
-    prompt = (
-        f'Write PART 1 of an original American mystery thriller series #{series_id}. '
-        '245-275 spoken words. Hook instantly. American characters, places, dollars. '
-        'Create a realistic emotionally compelling mystery with a cliffhanger. '
-        'End with plausible options A and B and invite comments. '
+def make_subtitles(audio_path):
+    with audio_path.open('rb') as audio:
+        transcript = client.audio.transcriptions.create(
+            model='whisper-1', file=audio, response_format='verbose_json',
+            timestamp_granularities=['segment']
+        )
+    segments = transcript.segments
+    if not segments:
+        raise RuntimeError('Whisper returned no subtitle timestamps')
+    header = '''[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,58,&H00FFFFFF,&H000000FF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,5,2,2,120,120,370,1
