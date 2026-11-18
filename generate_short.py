@@ -1,3 +1,35 @@
+import os, json, base64, math, re, subprocess
+from pathlib import Path
+from anthropic import Anthropic
+from openai import OpenAI
+
+OUT = Path('output'); OUT.mkdir(exist_ok=True)
+STATE = Path('story_state.json')
+claude = Anthropic(api_key=os.environ['ANTHROPIC_API_KEY'])
+client = OpenAI(api_key=os.environ['OPENAI_API_KEY'])
+CLAUDE_MODEL = os.getenv('CLAUDE_MODEL', 'claude-sonnet-4-6')
+TEXT_MODEL = os.getenv('OPENAI_MODEL', 'gpt-4.1-mini')
+IMAGE_MODEL = os.getenv('IMAGE_MODEL', 'gpt-image-1-mini')
+IMAGE_COUNT = 10
+FPS = 25
+MIN_SECONDS, MAX_SECONDS = 75, 90
+TARGET_SECONDS = 82
+
+def run(args): subprocess.run(args, check=True)
+def duration(p):
+    return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(p)]).decode().strip())
+def timecode(t):
+    n=max(0,round(t*100)); h,n=divmod(n,360000); m,n=divmod(n,6000); s,cs=divmod(n,100)
+    return f'{h}:{m:02}:{s:02}.{cs:02}'
+def parse_json(s):
+    s=s.strip()
+    s=re.sub(r'^```(?:json)?\s*','',s)
+    s=re.sub(r'\s*```$','',s)
+    return json.loads(s)
+def ask_claude(prompt):
+    res=claude.messages.create(model=CLAUDE_MODEL,max_tokens=2200,messages=[{'role':'user','content':prompt}])
+    return ''.join(getattr(b,'text','') for b in res.content).strip()
+def edit_story(source, part, instruction=''):
     res=client.responses.create(model=TEXT_MODEL,instructions=(
         'Write natural American English narration for an immersive, realistic YouTube Shorts mystery. '
         'Aim for 270-300 spoken words, including the A/B choices. No headings, markdown, or stage directions. '
@@ -94,28 +126,3 @@ if not isinstance(prompts,list) or len(prompts)!=IMAGE_COUNT or not all(isinstan
     raise RuntimeError('Expected 10 image prompts')
 (OUT/'scenes.json').write_text(json.dumps(prompts,ensure_ascii=False,indent=2),encoding='utf-8')
 for i,prompt in enumerate(prompts,1):
-    print(f'Image {i}/{IMAGE_COUNT}',flush=True)
-    result=client.images.generate(model=IMAGE_MODEL,prompt=prompt,size='1024x1536',quality='medium',n=1)
-    data=result.data[0].b64_json
-    if not data: raise RuntimeError(f'No image data for scene {i}')
-    (OUT/f'scene_{i:02}.png').write_bytes(base64.b64decode(data))
-scene_len=audio_len/IMAGE_COUNT
-clips=[]
-for i in range(1,IMAGE_COUNT+1):
-    src=OUT/f'scene_{i:02}.png'; dst=OUT/f'clip_{i:02}.mp4'; clips.append(dst)
-    frames=math.ceil(scene_len*FPS)
-    vf=('scale=1200:2134:force_original_aspect_ratio=increase,crop=1200:2134,'
-        "zoompan=z='min(zoom+0.0003,1.15)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-        f's=1080x1920:fps={FPS},trim=duration={scene_len:.4f},setpts=PTS-STARTPTS')
-    run(['ffmpeg','-hide_banner','-loglevel','error','-y','-loop','1','-framerate',str(FPS),'-i',str(src),'-vf',vf,
-         '-frames:v',str(frames),'-an','-c:v','libx264','-preset','veryfast','-crf','24','-pix_fmt','yuv420p',str(dst)])
-with (OUT/'clips.txt').open('w') as f:
-    for clip in clips: f.write(f"file '{clip.name}'\n")
-run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',str(OUT/'clips.txt'),'-c','copy',str(OUT/'joined.mp4')])
-run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(OUT/'joined.mp4'),'-i',str(OUT/'voice.mp3'),
-     '-vf','ass=output/subtitles.ass','-map','0:v:0','-map','1:a:0','-c:v','libx264','-preset','veryfast',
-     '-crf','24','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-t',str(audio_len),'-movflags','+faststart',str(OUT/'short.mp4')])
-new_state={'next_part':2 if part==1 else 1,'series_id':series_id,
-           'previous_script':story if part==1 else '', 'last_completed_part':part}
-(OUT/'next_state.json').write_text(json.dumps(new_state,ensure_ascii=False,indent=2),encoding='utf-8')
-print(f'READY: output/short.mp4 | {audio_len:.1f}s | series {series_id} part {part}',flush=True)
