@@ -1,11 +1,11 @@
-
-name: US Mystery Shorts - 3 per day
+name: US Mystery Serial - 2 per day
 
 on:
   workflow_dispatch:
   schedule:
-    # 00:15, 06:15, 12:15 UTC
-    - cron: '15 0,6,12 * * *'
+    # 08:00 and 19:00 US Eastern, both daylight and standard time.
+    # Gate below prevents duplicate runs at the seasonal UTC offsets.
+    - cron: '0 0,1,12,13,23 * * *'
 
 permissions:
   contents: write
@@ -18,68 +18,82 @@ jobs:
   generate-video:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-
     steps:
+      - name: Gate to US Eastern publishing hours
+        id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          elif [ "$(TZ=America/New_York date +%H)" = '08' ] || [ "$(TZ=America/New_York date +%H)" = '19' ]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout
+        if: steps.gate.outputs.publish == 'true'
         uses: actions/checkout@v4
         with:
           persist-credentials: true
 
       - name: Set up Python
+        if: steps.gate.outputs.publish == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Check FFmpeg and fonts
+      - name: Install FFmpeg and fonts
+        if: steps.gate.outputs.publish == 'true'
         run: |
-          if ! command -v ffmpeg >/dev/null 2>&1 || \
-             ! command -v ffprobe >/dev/null 2>&1 || \
-             ! fc-match "DejaVu Sans" | grep -qi "DejaVu Sans"; then
-            sudo apt-get update
-            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ffmpeg fonts-dejavu-core
-          fi
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ffmpeg fonts-dejavu-core
 
-          ffmpeg -version | head -n 1
-          ffprobe -version | head -n 1
-          fc-match "DejaVu Sans"
-
-      - name: Install Python dependencies
+      - name: Install dependencies
+        if: steps.gate.outputs.publish == 'true'
         run: |
           python -m pip install -r requirements.txt
-          python -m pip install anthropic openai google-api-python-client google-auth google-auth-oauthlib google-auth-httplib2
 
       - name: Generate video
+        if: steps.gate.outputs.publish == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python generate_short.py
 
       - name: Validate video
+        if: steps.gate.outputs.publish == 'true'
         run: |
           test -s output/short.mp4
-          ls -lh output/short.mp4
+          ffprobe -v error output/short.mp4
 
-      - name: Save generated video as artifact
+      - name: Save video artifact
+        if: steps.gate.outputs.publish == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: mystery-short-${{ github.run_id }}
-          path: output/short.mp4
+          name: serial-short-${{ github.run_id }}
+          path: |
+            output/short.mp4
+            output/episode.json
+            output/next_state.json
           retention-days: 7
 
       - name: Upload to YouTube
+        if: steps.gate.outputs.publish == 'true'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'private' }}
         run: python upload_youtube.py
 
-      - name: Save story continuity after successful upload
+      - name: Commit continuity after upload
+        if: steps.gate.outputs.publish == 'true'
         run: |
           cp output/next_state.json story_state.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add story_state.json
-          git commit -m 'Update mystery story continuation state' || exit 0
+          git commit -m 'Advance mystery serial after upload'
           git push
