@@ -1,4 +1,128 @@
 {
-  "next_part": 1,
-  "series_id": 0
+  "next_part": 2,
+  "series_id": 1,
+  "series_plan": {
+    "title": "The Harlow Cipher",
+    "premise": "In the fog-drenched coastal town of Harlow's Bend, Oregon, a reclusive archivist is found dead inside a locked lighthouse — his body arranged beside a half-burned map and a cryptic string of numbers. Junior deputy Nora Voss, fresh from a failed career in Portland, teams up with the dead man's estranged daughter and a wary retired FBI analyst to decode a decades-old secret hidden inside the town's founding documents. As they peel back layers of civic myth, they discover that Harlow's Bend was built on a deliberate lie — and someone still living will do anything to keep it buried.",
+    "total_parts": 10,
+    "characters": [
+      {
+        "name": "Nora Voss",
+        "age": 31,
+        "appearance": "Medium height, lean build, dark circles under sharp hazel eyes, short black hair tucked behind one ear",
+        "clothing": "Olive deputy jacket over a grey henley, worn dark jeans, scuffed brown boots",
+        "voice": "Low and measured, carefully controlled, occasionally cracks under pressure",
+        "role": "Protagonist — junior deputy of Harlow's Bend sheriff's department"
+      },
+      {
+        "name": "Callum Prest",
+        "age": 67,
+        "appearance": "Tall, stooped slightly, silver hair cropped close, deep-set grey eyes, prominent jaw, a faded scar along his left temple",
+        "clothing": "Rumpled navy cardigan, khaki trousers, old leather loafers",
+        "voice": "Dry, unhurried, every word placed like a chess piece",
+        "role": "Retired FBI document analyst — Nora's reluctant partner and the story's primary red herring"
+      },
+      {
+        "name": "Iris Fenn",
+        "age": 34,
+        "appearance": "Curly auburn hair pulled back loosely, freckled pale skin, green eyes, slight frame",
+        "clothing": "Paint-stained canvas jacket, dark turtleneck, rolled-up cargo trousers, canvas sneakers",
+        "voice": "Quick and clipped, emotions surfacing faster than she intends",
+        "role": "Victim's estranged daughter — amateur cartographer and key ally"
+      },
+      {
+        "name": "Edmund Fenn",
+        "age": 71,
+        "appearance": "Wiry, wire-rimmed glasses, wispy white hair, ink-stained fingers, kind weathered face",
+        "clothing": "Brown corduroy vest over a white shirt, suspenders",
+        "voice": "Heard only in archival recordings — soft, deliberate, with pauses that feel intentional",
+        "role": "Victim — town archivist and amateur historian, found dead in the lighthouse"
+      },
+      {
+        "name": "Sheriff Dale Orick",
+        "age": 55,
+        "appearance": "Stocky, ruddy complexion, salt-and-pepper mustache, small cautious eyes",
+        "clothing": "Standard tan sheriff uniform, always with sunglasses pushed on top of his head",
+        "voice": "Jovial on the surface, clipped when cornered",
+        "role": "Harlow's Bend sheriff — well-meaning but politically compromised"
+      },
+      {
+        "name": "Margot Stelle",
+        "age": 62,
+        "appearance": "Silver-streaked dark hair in a sharp bob, angular face, immaculate posture, dark intelligent eyes",
+        "clothing": "Charcoal blazer, crisp white blouse, slim black trousers, low heels",
+        "voice": "Smooth and authoritative, carefully warm",
+        "role": "Town mayor and head of the Harlow's Bend Heritage Foundation — the true antagonist"
+      },
+      {
+        "name": "Pete Darro",
+        "age": 44,
+        "appearance": "Broad-shouldered, shaved head, calloused hands, a gap between his front teeth",
+        "clothing": "Faded flannel shirt, heavy work trousers, steel-toed boots",
+        "voice": "Gruff, sparse, unused to being asked questions",
+        "role": "Lighthouse keeper and town handyman — reluctant witness"
+      }
+    ],
+    "locations": [
+      {
+        "name": "Harlow's Bend Lighthouse",
+        "visual_description": "A tall white-and-red striped lighthouse on a jagged rocky point, surrounded by churning grey water. Interior: curved stone walls, iron spiral staircase, the lamp room ringed with cracked Fresnel glass panels. Flat 2D style with heavy dark outlines and muted coastal palette."
+      },
+      {
+        "name": "Town Archive Building",
+        "visual_description": "A squat two-story brick building on Main Street with a faded painted sign. Inside: tall wooden shelving units packed with brown document boxes, a large central table under a single hanging lamp, and a back room behind a heavy door marked RESTRICTED. Flat 2D style with warm amber lighting contrasting cold exterior blues."
+      },
+      {
+        "name": "Nora's Office — Sheriff's Department",
+        "visual_description": "A small corner desk partitioned from the main floor by a low frosted-glass divider. Cluttered pinboard above the desk, a dented filing cabinet, and a window overlooking the foggy main street. Flat 2D style with fluorescent overhead light casting flat shadows."
+      },
+      {
+        "name": "The Saltbox Diner",
+        "visual_description": "A narrow diner with red vinyl booths, a long counter with round stools, and windows permanently fogged by the coastal air. A handwritten menu board above the pass. Flat 2D style with warm red and cream tones against grey exterior views."
+      },
+      {
+        "name": "Callum's Rented Cottage",
+        "visual_description": "A weathered grey shingle cottage at the edge of town near the treeline. Inside: a fold-out table covered in papers, a corkboard with pinned notes, two mismatched chairs, and a kitchenette. Flat 2D style with cool green and grey tones, lamplight creating a small warm center."
+      },
+      {
+        "name": "Iris's Apartment Above the Bait Shop",
+        "visual_description": "A cramped but layered space: hand-drawn maps pinned across one full wall, drafting table under a skylight, a small sofa piled with rolled paper tubes. The window looks out over the harbor. Flat 2D style with sea-blue tones and warm drafting-lamp highlights."
+      },
+      {
+        "name": "Town Hall — Council Chamber",
+        "visual_description": "A formal wood-paneled room with a raised horseshoe council table, the town seal mounted behind it — a lighthouse over crossed anchors. Rows of public seating, tall narrow windows with heavy drapes. Flat 2D style with dark wood tones and cold shaft lighting."
+      }
+    ],
+    "mystery_solution": "Edmund Fenn was murdered by Mayor Margot Stelle, who staged it as a natural death inside the locked lighthouse using Pete Darro as an unknowing accessory. Edmund had uncovered original 1923 survey documents proving that Harlow's Bend was legally incorporated on land titles that Margot's great-grandfather forged, displacing a small Indigenous fishing settlement and fabricating a founding charter. Margot, who built her political identity entirely on the town's heritage mythology, hired a retired forger years earlier to maintain falsified archive copies — the forger was Callum Prest, though he stopped cooperating when Edmund got close. When Edmund contacted Callum to corroborate his findings, Callum warned Margot. She lured Edmund to the lighthouse under pretense of a private meeting, administered a lethal dose of his own prescribed heart medication mixed into coffee (leaving no obvious trauma), then locked the lighthouse door from the outside using Pete's spare key, which she had copied without Pete's knowledge. The half-burned map was Edmund's attempt to destroy his copy before he realized the meeting was a trap — he managed to burn only part of it. The cipher string was Edmund's encoded reference to the original survey document's archive box number and the name of the displaced settlement: Chask Cove. The twist: Callum's presence in Harlow's Bend is not coincidence — he came to retrieve the original documents himself and cover his past forgery, making him morally culpable but not the killer. Nora realizes this when she finds Callum's old FBI credentials have a gap corresponding to private consulting work paid by Margot's family foundation. Margot is arrested. Pete is cleared. Callum cooperates with federal investigators in exchange for testimony consideration. The original land claim is referred to a federal Indigenous land rights review.",
+    "episode_outline": [
+      "Part 1 — 'The Locked Room': Deputy Nora Voss is called to the Harlow's Bend Lighthouse at dawn where Pete Darro has found Edmund Fenn dead on the lamp room floor. The door was locked from outside; Pete's key was supposedly the only copy. Nora notices a half-burned map fragment and a string of numbers written in Edmund's notebook. Sheriff Orick rules it a cardiac episode and closes the scene. Nora photographs the numbers before the notebook is bagged. DECISION: Nora must decide whether to log her photographs officially — risking Orick seeing them — or keep them private and investigate alone.",
+      "Part 2 — 'The Daughter's Map': Iris Fenn arrives in Harlow's Bend to collect her father's belongings and immediately clashes with Orick's quick closure of the case. She approaches Nora privately, revealing her father had mailed her an unsigned postcard two weeks earlier with the words 'The cove has a name.' Nora shares the number cipher with Iris, who recognizes it may reference an archive box-and-document format her father used. Together they access the archive building and find the referenced box — it is empty. Callum Prest is spotted watching the archive building from across the street.",
+      "Part 3 — 'The Analyst': Nora runs Callum's plates and discovers he is a retired FBI document analyst with a distinguished record — but he retired abruptly at 58 with no public reason given. She confronts him at the Saltbox Diner. Callum claims he is in Harlow's Bend writing a book on Pacific Northwest historical records. He is evasive but offers an observation that rattles Nora: the number string is not just an archive code — the last four digits are a year and a parcel number from a pre-state land survey system. This seems like genuine help, but Nora notices Callum already knew which archive box was referenced before she told him.",
+      "Part 4 — 'Heritage': Mayor Margot Stelle holds a Heritage Foundation gala at Town Hall celebrating the town's centennial founding charter. Nora attends in an unofficial capacity. She observes Margot and Callum exchange a brief, tense look across the room — they know each other. Iris, digging through her father's personal files at his apartment above the archive, finds a handwritten note referencing 'Chask Cove' and a name: 'M. Stelle, 1923 grant.' She calls Nora. DECISION: Nora must decide whether to bring this finding to Sheriff Orick and risk Margot being tipped off, or pursue it quietly by requesting state land records without disclosure.",
+      "Part 5 — 'Chask Cove': Nora quietly requests historical land survey records from the state archive in Salem. While waiting, Iris uses her cartography skills to overlay old coastal maps against current ones — she finds that 'Chask Cove' appears on maps predating 1923 as a labeled settlement, then vanishes entirely from all subsequent official maps. Pete Darro, approached by Nora about the spare lighthouse key, reveals nervously that his spare key went missing for two days three weeks ago and was returned to its hook without explanation — he assumed he had misplaced it. The timeline matches the week before Edmund's death.",
+      "Part 6 — 'The Gap': State records arrive. The 1923 founding documents on file are clean — but Nora notices the paper stock and typeface carry minor inconsistencies Callum had described as hallmarks of mid-century document forgery in his FBI case reports, which Nora found online. She confronts Callum at his cottage. Under pressure, Callum partially confesses: thirty years ago he was hired as a private consultant to 'authenticate and restore' historical documents for the Stelle family foundation. He believed it was legitimate preservation work at the time — or tells himself he did. He refuses to say more. This confirms the forgery but still points to Callum as the prime suspect for Edmund's death.",
+      "Part 7 — 'Misdirection': Orick, tipped by an anonymous call (later revealed to be Margot), warns Nora formally to drop her inquiry and informs her that Callum Prest has a prior complaint filed against him for harassment of a historical records office in Astoria. Nora is briefly convinced Callum may have killed Edmund to prevent exposure of the forgery. She stakes out Callum's cottage and finds him burning papers in a firepit — damning. But Iris, examining the half-burned map fragment from the lighthouse more carefully, reconstructs enough of it to see it is in Edmund's own hand: a detailed annotation of the original Chask Cove settlement boundary. Edmund was burning it himself, not an intruder. DECISION: Nora must decide whether to detain Callum now on circumstantial grounds or let him run free and follow him to see where he leads.",
+      "Part 8 — 'The Coffee Cup': Nora lets Callum go. She returns to Edmund's autopsy report and notices the attending physician noted slightly elevated digoxin levels — consistent with Edmund's prescription, so it was not flagged. But Nora calculates the recorded level against Edmund's known dosage with Iris's help and determines it was nearly twice his therapeutic range: enough to trigger fatal arrhythmia. Someone gave Edmund extra doses of his own medication. The lighthouse lamp room had two coffee cups — Nora checks the evidence log and finds only one was collected. She recovers the second from impound, still bearing a faint lipstick trace. Margot Stelle wears a distinctive dark plum lipstick in every public appearance.",
+      "Part 9 — 'The Cipher Breaks': Iris fully decodes the number string: archive building, box 7, folder 23 — and the letters C-H-A-S-K encoded in a simple alphabetic offset. Edmund hid the original 1923 survey document not in the archive but inside the lighthouse itself, behind a loose stone near the base of the spiral staircase — a location only someone who knew the lighthouse well would think to use. Nora and Iris retrieve it: a genuine pre-state survey identifying Chask Cove as an established settlement with named Indigenous residents, legally predating the Stelle family's filed claim. Callum, following them, arrives at the lighthouse and sees the document. He breaks completely and tells Nora everything: Margot called him when Edmund reached out, Margot arranged the meeting, Callum warned Edmund to drop it rather than go — Edmund went anyway.",
+      "Part 10 — 'What Was Built': Nora arrests Margot Stelle at Town Hall during a council session, presenting the original survey document, the coffee cup evidence, and Pete's testimony about the copied key — which Margot still has in her home office, found in a search warrant Nora finally brings to Orick, who, confronted with the full evidence, authorizes it. Margot, cornered, attempts to reframe herself as a steward of the town's identity, insisting Edmund was destroying something irreplaceable. She is charged with second-degree murder. Callum cooperates fully with federal investigators. The Chask Cove documentation is referred to a federal Indigenous land rights commission. Iris stays in Harlow's Bend long enough to donate her father's restored map to a permanent exhibit at the archive — now under new management. Nora, offered a position in the state investigation division, pauses at the lighthouse door before answering."
+    ],
+    "decision_parts": [
+      1,
+      4,
+      7
+    ]
+  },
+  "episodes": [
+    {
+      "part": 1,
+      "episode_title": "The Locked Room",
+      "summary": "Deputy Nora Voss is called to the Harlow's Bend Lighthouse where Pete Darro has found Edmund Fenn dead in the lamp room, the door locked from outside with Pete's key as the only known copy. Nora photographs a cryptic number string from Edmund's notebook before Sheriff Orick bags it and rules the death a cardiac episode. A half-burned map fragment is also recovered from beside the body.",
+      "options": {
+        "A": "Log the photographs officially through the department system — keeping it on the record, but risking Orick seeing them and shutting her down before she can act.",
+        "B": "Keep the photographs private and off the books — protecting her lead, but investigating alone with no institutional cover if things go wrong."
+      },
+      "selected_option": "B"
+    }
+  ],
+  "last_completed_part": 1
 }
