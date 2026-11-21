@@ -1,5 +1,5 @@
 {
-  "next_part": 3,
+  "next_part": 4,
   "series_id": 1,
   "series_plan": {
     "title": "The Harlow Cipher",
@@ -129,7 +129,14 @@
       "summary": "Iris Fenn arrives and reveals Edmund sent her a cryptic postcard reading 'The cove has a name' two weeks before his death. She and Nora access the archive building and find the box referenced by Edmund's cipher completely emptied by someone, suggesting the evidence was removed before they could reach it. An unidentified man is observed watching the archive building from across the street — later confirmed to be Callum Prest.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 3,
+      "episode_title": "The Analyst",
+      "summary": "Nora identifies the man watching the archive as retired FBI document analyst Callum Prest, who retired abruptly at age fifty-eight with no public explanation. During a tense diner confrontation, Callum claims to be researching a book and offers a genuinely useful decode of Edmund's cipher — but inadvertently reveals he already knew which archive box the number string referenced, information Nora had not shared with him.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 2
+  "last_completed_part": 3
 }
