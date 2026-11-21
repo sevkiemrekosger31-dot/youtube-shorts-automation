@@ -1,5 +1,5 @@
 {
-  "next_part": 2,
+  "next_part": 3,
   "series_id": 1,
   "series_plan": {
     "title": "The Harlow Cipher",
@@ -122,7 +122,14 @@
         "B": "Keep the photographs private and off the books — protecting her lead, but investigating alone with no institutional cover if things go wrong."
       },
       "selected_option": "B"
+    },
+    {
+      "part": 2,
+      "episode_title": "The Daughter's Map",
+      "summary": "Iris Fenn arrives and reveals Edmund sent her a cryptic postcard reading 'The cove has a name' two weeks before his death. She and Nora access the archive building and find the box referenced by Edmund's cipher completely emptied by someone, suggesting the evidence was removed before they could reach it. An unidentified man is observed watching the archive building from across the street — later confirmed to be Callum Prest.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 1
+  "last_completed_part": 2
 }
