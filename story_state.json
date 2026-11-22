@@ -1,5 +1,5 @@
 {
-  "next_part": 4,
+  "next_part": 5,
   "series_id": 1,
   "series_plan": {
     "title": "The Harlow Cipher",
@@ -136,7 +136,17 @@
       "summary": "Nora identifies the man watching the archive as retired FBI document analyst Callum Prest, who retired abruptly at age fifty-eight with no public explanation. During a tense diner confrontation, Callum claims to be researching a book and offers a genuinely useful decode of Edmund's cipher — but inadvertently reveals he already knew which archive box the number string referenced, information Nora had not shared with him.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 4,
+      "episode_title": "Heritage",
+      "summary": "At the Heritage Foundation gala, Nora witnesses Margot Stelle and Callum Prest exchange a covert, practiced look confirming they have a prior relationship. Iris simultaneously discovers a handwritten note in Edmund's personal files directly linking Margot Stelle to 'Chask Cove' and a 1923 land grant, escalating Margot from background figure to active suspect.",
+      "options": {
+        "A": "Bring the note to Sheriff Orick tonight — go on the record with what Iris found, and risk Margot being warned before Nora can build a stronger case.",
+        "B": "Stay quiet and request the original 1923 state land records directly from Salem without disclosure — slower, but it keeps Margot in the dark while they gather harder evidence."
+      },
+      "selected_option": "B"
     }
   ],
-  "last_completed_part": 3
+  "last_completed_part": 4
 }
