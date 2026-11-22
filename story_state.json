@@ -1,5 +1,5 @@
 {
-  "next_part": 5,
+  "next_part": 6,
   "series_id": 1,
   "series_plan": {
     "title": "The Harlow Cipher",
@@ -146,7 +146,14 @@
         "B": "Stay quiet and request the original 1923 state land records directly from Salem without disclosure — slower, but it keeps Margot in the dark while they gather harder evidence."
       },
       "selected_option": "B"
+    },
+    {
+      "part": 5,
+      "episode_title": "Chask Cove",
+      "summary": "Iris's cartographic overlay confirms that Chask Cove appears on every coastal map before 1924 as a named settlement and vanishes completely from all maps afterward — a deliberate erasure. Pete Darro reveals his spare lighthouse key went missing for two days approximately three weeks before Edmund's death and was quietly returned to its hook, placing the copied key squarely within the week leading up to the murder.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 4
+  "last_completed_part": 5
 }
