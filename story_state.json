@@ -1,5 +1,5 @@
 {
-  "next_part": 6,
+  "next_part": 7,
   "series_id": 1,
   "series_plan": {
     "title": "The Harlow Cipher",
@@ -153,7 +153,14 @@
       "summary": "Iris's cartographic overlay confirms that Chask Cove appears on every coastal map before 1924 as a named settlement and vanishes completely from all maps afterward — a deliberate erasure. Pete Darro reveals his spare lighthouse key went missing for two days approximately three weeks before Edmund's death and was quietly returned to its hook, placing the copied key squarely within the week leading up to the murder.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 6,
+      "episode_title": "The Gap",
+      "summary": "The state-issued founding documents reveal clear forgery markers matching techniques Callum described in his own FBI case reports. When confronted at his cottage, Callum partially confesses that thirty years ago he was hired by the Stelle family foundation to 'authenticate and restore' historical documents — work he now admits was forgery. He reveals Edmund contacted him eight weeks ago after finding the original survey, and that he told Edmund to leave it alone — but refuses to say anything further, leaving himself as the prime suspect in Edmund's death.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 5
+  "last_completed_part": 6
 }
