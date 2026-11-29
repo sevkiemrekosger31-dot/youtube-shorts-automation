@@ -1,10 +1,10 @@
-name: serial-short-46270031618
+name: YouTube Yukleme Testi
 
 on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "Videoyu ureten eski GitHub Actions Run ID"
+        description: "Videoyu ureten GitHub Actions Run ID"
         required: true
         type: string
 
@@ -12,45 +12,73 @@ permissions:
   actions: read
   contents: read
 
+concurrency:
+  group: youtube-upload-test-${{ inputs.run_id }}
+  cancel-in-progress: false
+
 jobs:
   upload-video:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
-      - name: Kodu indir
-        uses: actions/checkout@v4
-
       - name: Python kur
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
+
+      - name: Run ID kontrol et
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::Run ID sadece rakamlardan olusmali."
+            exit 1
+          fi
 
       - name: Onceki videoyu indir
         uses: actions/download-artifact@v4
         with:
-          name: youtube-shorts-video
+          name: serial-short-${{ inputs.run_id }}
           run-id: ${{ inputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: output
 
-      - name: Video dosyasini hazirla
+      - name: Video dosyasini kontrol et
         shell: bash
         run: |
-          set -e
-          if [ ! -f output/short.mp4 ]; then
-            echo "output/short.mp4 bulunamadi!"
-            ls -lah output/
-            exit 1
-          fi
-          ls -lh output/short.mp4
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          videos = sorted(
+              p for p in Path("output").rglob("*")
+              if p.is_file() and p.suffix.lower() == ".mp4"
+          )
+
+          if len(videos) != 1:
+              raise SystemExit(
+                  f"HATA: Artifact icinde tam 1 MP4 bekleniyordu; {len(videos)} bulundu."
+              )
+
+          video = videos[0].resolve()
+          if video.stat().st_size == 0:
+              raise SystemExit("HATA: Video dosyasi bos.")
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+              f.write(f"VIDEO_PATH={video}\n")
+
+          print(f"Video hazir. Boyut: {video.stat().st_size} bayt")
+          PY
 
       - name: YouTube kutuphanelerini kur
         run: |
-          python -m pip install \
+          python -m pip install --disable-pip-version-check \
             google-api-python-client \
             google-auth \
-            google-auth-oauthlib \
             google-auth-httplib2
 
       - name: YouTube'a gizli yukle
@@ -58,4 +86,72 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: python upload_youtube.py
+          RUN_ID: ${{ inputs.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from google.oauth2.credentials import Credentials
+          from google.auth.transport.requests import Request
+          from googleapiclient.discovery import build
+          from googleapiclient.http import MediaFileUpload
+
+          required = (
+              "YOUTUBE_CLIENT_ID",
+              "YOUTUBE_CLIENT_SECRET",
+              "YOUTUBE_REFRESH_TOKEN",
+              "VIDEO_PATH",
+              "RUN_ID",
+          )
+          missing = [name for name in required if not os.environ.get(name)]
+          if missing:
+              raise SystemExit("Eksik ayarlar: " + ", ".join(missing))
+
+          credentials = Credentials(
+              token=None,
+              refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],
+              token_uri="https://oauth2.googleapis.com/token",
+              client_id=os.environ["YOUTUBE_CLIENT_ID"],
+              client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],
+          )
+
+          credentials.refresh(Request())
+          print("OAuth token yenileme basarili.")
+
+          youtube = build(
+              "youtube",
+              "v3",
+              credentials=credentials,
+              cache_discovery=False,
+          )
+
+          request = youtube.videos().insert(
+              part="snippet,status",
+              body={
+                  "snippet": {
+                      "title": f"Private upload test - Run {os.environ['RUN_ID']}",
+                      "description": "Private automation upload test.",
+                      "categoryId": "24",
+                  },
+                  "status": {
+                      "privacyStatus": "private",
+                  },
+              },
+              media_body=MediaFileUpload(
+                  os.environ["VIDEO_PATH"],
+                  mimetype="video/mp4",
+                  resumable=True,
+              ),
+          )
+
+          response = None
+          while response is None:
+              _, response = request.next_chunk()
+
+          video_id = response.get("id")
+          if not video_id:
+              raise SystemExit("HATA: YouTube video ID dondurmedi.")
+
+          print(f"Gizli yukleme basarili. Video ID: {video_id}")
+          PY
