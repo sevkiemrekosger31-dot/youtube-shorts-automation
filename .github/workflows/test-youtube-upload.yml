@@ -1,5 +1,4 @@
-
-name: YouTube Yukleme Testi
+name: serial-short-46270031618
 
 on:
   workflow_dispatch:
