@@ -1,0 +1,29 @@
+name: Check YouTube Client ID
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_client_id:
+        description: "Google Cloud Client ID"
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare Client IDs
+        env:
+          SAVED_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          EXPECTED_ID: ${{ inputs.expected_client_id }}
+        run: |
+          if [ -z "$SAVED_ID" ]; then
+            echo "Secret bulunamadi."
+            exit 1
+          elif [ "$SAVED_ID" = "$EXPECTED_ID" ]; then
+            echo "ESLESIYOR"
+          else
+            echo "ESLESMIYOR"
+          fi
