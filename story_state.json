@@ -1,5 +1,5 @@
 {
-  "next_part": 7,
+  "next_part": 8,
   "series_id": 1,
   "series_plan": {
     "title": "The Harlow Cipher",
@@ -160,7 +160,17 @@
       "summary": "The state-issued founding documents reveal clear forgery markers matching techniques Callum described in his own FBI case reports. When confronted at his cottage, Callum partially confesses that thirty years ago he was hired by the Stelle family foundation to 'authenticate and restore' historical documents — work he now admits was forgery. He reveals Edmund contacted him eight weeks ago after finding the original survey, and that he told Edmund to leave it alone — but refuses to say anything further, leaving himself as the prime suspect in Edmund's death.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 7,
+      "episode_title": "Misdirection",
+      "summary": "Sheriff Orick formally warns Nora off the investigation and presents a harassment complaint against Callum Prest, briefly making him the likeliest suspect. Iris's painstaking reconstruction of the half-burned map fragment reveals it is entirely in Edmund's own hand — proving Edmund himself was attempting to destroy his Chask Cove annotations at the lighthouse, indicating he sensed danger before the meeting began. Nora now must choose whether to detain Callum on circumstantial grounds or let him run and follow him.",
+      "options": {
+        "A": "Detain Callum now — take him in on circumstantial grounds before he burns anything else, and squeeze a full confession out of him in custody.",
+        "B": "Let Callum go — step back, stay dark, and follow wherever he leads next, because a frightened man running always runs toward the truth."
+      },
+      "selected_option": "B"
     }
   ],
-  "last_completed_part": 6
+  "last_completed_part": 7
 }
