@@ -1,5 +1,5 @@
 {
-  "next_part": 8,
+  "next_part": 9,
   "series_id": 1,
   "series_plan": {
     "title": "The Harlow Cipher",
@@ -170,7 +170,14 @@
         "B": "Let Callum go — step back, stay dark, and follow wherever he leads next, because a frightened man running always runs toward the truth."
       },
       "selected_option": "B"
+    },
+    {
+      "part": 8,
+      "episode_title": "The Coffee Cup",
+      "summary": "Nora determines Edmund's digoxin level at the time of death was nearly double his therapeutic range, indicating a fatal supplemental dose administered in his coffee. A second coffee cup missing from the official evidence log is recovered from impound, bearing a lipstick trace matching the dark plum shade Margot Stelle wears at every public appearance — placing Margot in the lamp room with Edmund the night he died.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 7
+  "last_completed_part": 8
 }
