@@ -1,11 +1,13 @@
+
 name: US Mystery Serial - 2 per day
 
 on:
   workflow_dispatch:
   schedule:
-    # 08:00 and 19:00 US Eastern, both daylight and standard time.
-    # Gate below prevents duplicate runs at the seasonal UTC offsets.
-    - cron: '0 0,1,12,13,23 * * *'
+    - cron: '0 12 * * *'
+    - cron: '0 13 * * *'
+    - cron: '0 23 * * *'
+    - cron: '0 0 * * *'
 
 permissions:
   contents: write
@@ -18,19 +20,37 @@ jobs:
   generate-video:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+
     steps:
       - name: Gate to US Eastern publishing hours
         id: gate
         env:
           EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
+          OFFSET=$(TZ=America/New_York date +%z)
+
+          echo "Event: $EVENT_NAME"
+          echo "Schedule: $SCHEDULE"
+          echo "New York time: $(TZ=America/New_York date)"
+          echo "UTC offset: $OFFSET"
+
+          PUBLISH=false
+
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            echo 'publish=true' >> "$GITHUB_OUTPUT"
-          elif [ "$(TZ=America/New_York date +%H)" = '08' ] || [ "$(TZ=America/New_York date +%H)" = '19' ]; then
-            echo 'publish=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'publish=false' >> "$GITHUB_OUTPUT"
+            PUBLISH=true
+          elif [ "$OFFSET" = "-0400" ]; then
+            if [ "$SCHEDULE" = "0 12 * * *" ] || [ "$SCHEDULE" = "0 23 * * *" ]; then
+              PUBLISH=true
+            fi
+          elif [ "$OFFSET" = "-0500" ]; then
+            if [ "$SCHEDULE" = "0 13 * * *" ] || [ "$SCHEDULE" = "0 0 * * *" ]; then
+              PUBLISH=true
+            fi
           fi
+
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+          echo "Publish decision: $PUBLISH"
 
       - name: Checkout
         if: steps.gate.outputs.publish == 'true'
@@ -95,5 +115,10 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add story_state.json
-          git commit -m 'Advance mystery serial after upload'
-          git push
+
+          if git diff --cached --quiet; then
+            echo "No continuity changes to commit."
+          else
+            git commit -m 'Advance mystery serial after upload'
+            git push
+          fi
