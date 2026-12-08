@@ -1,5 +1,5 @@
 {
-  "next_part": 9,
+  "next_part": 10,
   "series_id": 1,
   "series_plan": {
     "title": "The Harlow Cipher",
@@ -177,7 +177,14 @@
       "summary": "Nora determines Edmund's digoxin level at the time of death was nearly double his therapeutic range, indicating a fatal supplemental dose administered in his coffee. A second coffee cup missing from the official evidence log is recovered from impound, bearing a lipstick trace matching the dark plum shade Margot Stelle wears at every public appearance — placing Margot in the lamp room with Edmund the night he died.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 9,
+      "episode_title": "The Cipher Breaks",
+      "summary": "Iris fully decodes Edmund's cipher, revealing an alphabetic offset spelling C-H-A-S-K and directing them to the lighthouse's base staircase, where Edmund hid the genuine 1921 Chask Cove settlement survey behind a loose stone. Confronted with the retrieved document, Callum Prest breaks down and confesses that he warned Margot Stelle the same day Edmund contacted him, inadvertently triggering the murder — and that he told Edmund to walk away, but Edmund refused.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 8
+  "last_completed_part": 9
 }
