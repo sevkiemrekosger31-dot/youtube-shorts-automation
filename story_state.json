@@ -1,5 +1,5 @@
 {
-  "next_part": 10,
+  "next_part": 1,
   "series_id": 1,
   "series_plan": {
     "title": "The Harlow Cipher",
@@ -184,7 +184,14 @@
       "summary": "Iris fully decodes Edmund's cipher, revealing an alphabetic offset spelling C-H-A-S-K and directing them to the lighthouse's base staircase, where Edmund hid the genuine 1921 Chask Cove settlement survey behind a loose stone. Confronted with the retrieved document, Callum Prest breaks down and confesses that he warned Margot Stelle the same day Edmund contacted him, inadvertently triggering the murder — and that he told Edmund to walk away, but Edmund refused.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 10,
+      "episode_title": "What Was Built",
+      "summary": "Nora arrests Margot Stelle during a live council session, supported by the original Chask Cove survey, the digoxin-laced coffee cup bearing Margot's lipstick, and Pete Darro's identification of his copied key found in Margot's home office. Margot is charged with second-degree murder; Callum cooperates with federal investigators; the Chask Cove documentation is referred to a federal Indigenous land rights commission. Iris donates Edmund's restored map to the archive, and Nora accepts a position with the state investigation division.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 9
+  "last_completed_part": 10
 }
