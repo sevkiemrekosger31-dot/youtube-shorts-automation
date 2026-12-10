@@ -1,5 +1,5 @@
 {
-  "next_part": 2,
+  "next_part": 3,
   "series_id": 2,
   "series_plan": {
     "title": "The Hollow at Maren's Bluff",
@@ -122,7 +122,14 @@
         "B": "Delia holds back — she circles the lighthouse on foot from the public bluff path, observing without announcing herself, buying time to understand what she's walking into before Creed knows she's looking."
       },
       "selected_option": "B"
+    },
+    {
+      "part": 2,
+      "episode_title": "The Hollow at Maren's Bluff — Part 2: 'The Iron Door'",
+      "summary": "Delia examines the lighthouse exterior and confirms the iron door bolt is thrown from the inside with no signs of forced entry. Medical examiner Paulette Suen shares unofficial findings — the ligature marks contradict the stated suicide method — and photographs a small fiber caught in the door hinge. At the cannery docks, Felix Maro tells Delia that his uncle Edmund said he intended to 'set something right' in the days before his death.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 1
+  "last_completed_part": 2
 }
