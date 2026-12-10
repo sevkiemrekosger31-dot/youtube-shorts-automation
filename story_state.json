@@ -1,5 +1,5 @@
 {
-  "next_part": 3,
+  "next_part": 4,
   "series_id": 2,
   "series_plan": {
     "title": "The Hollow at Maren's Bluff",
@@ -129,7 +129,14 @@
       "summary": "Delia examines the lighthouse exterior and confirms the iron door bolt is thrown from the inside with no signs of forced entry. Medical examiner Paulette Suen shares unofficial findings — the ligature marks contradict the stated suicide method — and photographs a small fiber caught in the door hinge. At the cannery docks, Felix Maro tells Delia that his uncle Edmund said he intended to 'set something right' in the days before his death.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 3,
+      "episode_title": "The Hollow at Maren's Bluff — Part 3: 'Preservation'",
+      "summary": "Delia confirms that the original 1962 coastal survey documents are missing from the Town Archive, photographing the empty filing slot before Harriet Olle arrives to warn her off and Garrett Olle follows to charm her. That night, Delia returns to the Cormorant Inn to find her room has been silently searched — her files subtly reordered — making clear she is already being watched and that the people with something to hide know she is looking.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 2
+  "last_completed_part": 3
 }
