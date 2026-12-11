@@ -1,5 +1,5 @@
 {
-  "next_part": 5,
+  "next_part": 6,
   "series_id": 2,
   "series_plan": {
     "title": "The Hollow at Maren's Bluff",
@@ -146,7 +146,14 @@
         "B": "Delia tells Felix not to open it yet — they move the tube somewhere away from the docks, somewhere it can't be traced back to him, and work around it until the case is stronger."
       },
       "selected_option": "A"
+    },
+    {
+      "part": 5,
+      "episode_title": "The Hollow at Maren's Bluff — Part 5: 'Chain of Title'",
+      "summary": "Paulette confirms the hinge fiber is consistent with monofilament fishing line, allowing Delia to physically reconstruct the locked-door method. Wren discovers that Harriet Olle signed out the Historical Preservation Council's lighthouse master key two days before Edmund's death, establishing a direct link between the Olle family and access to the locked lighthouse.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 4
+  "last_completed_part": 5
 }
