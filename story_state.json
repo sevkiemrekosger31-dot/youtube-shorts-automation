@@ -1,5 +1,5 @@
 {
-  "next_part": 4,
+  "next_part": 5,
   "series_id": 2,
   "series_plan": {
     "title": "The Hollow at Maren's Bluff",
@@ -136,7 +136,17 @@
       "summary": "Delia confirms that the original 1962 coastal survey documents are missing from the Town Archive, photographing the empty filing slot before Harriet Olle arrives to warn her off and Garrett Olle follows to charm her. That night, Delia returns to the Cormorant Inn to find her room has been silently searched — her files subtly reordered — making clear she is already being watched and that the people with something to hide know she is looking.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 4,
+      "episode_title": "The Hollow at Maren's Bluff — Part 4: 'Surveyor's Ghost'",
+      "summary": "Wren reveals that Felix's father Raymond Maro, a surveyor, died in 1989 shortly after filing a state land complaint that has since been purged from official records. Felix discloses that Edmund gave him a sealed waterproof tube the morning before his death with instructions not to open it, and that the tube is currently hidden in the cannery shed.",
+      "options": {
+        "A": "Delia convinces Felix to open the tube right now, tonight, inside the cannery — they need to know what they're protecting before whoever searched her room makes another move.",
+        "B": "Delia tells Felix not to open it yet — they move the tube somewhere away from the docks, somewhere it can't be traced back to him, and work around it until the case is stronger."
+      },
+      "selected_option": "A"
     }
   ],
-  "last_completed_part": 3
+  "last_completed_part": 4
 }
