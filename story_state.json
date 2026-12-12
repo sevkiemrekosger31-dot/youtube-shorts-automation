@@ -1,5 +1,5 @@
 {
-  "next_part": 6,
+  "next_part": 7,
   "series_id": 2,
   "series_plan": {
     "title": "The Hollow at Maren's Bluff",
@@ -153,7 +153,17 @@
       "summary": "Paulette confirms the hinge fiber is consistent with monofilament fishing line, allowing Delia to physically reconstruct the locked-door method. Wren discovers that Harriet Olle signed out the Historical Preservation Council's lighthouse master key two days before Edmund's death, establishing a direct link between the Olle family and access to the locked lighthouse.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 6,
+      "episode_title": "The Hollow at Maren's Bluff — Part 6: 'Controlled Burn'",
+      "summary": "An overnight arson destroys archived copies of Garrett Olle's development permit applications. When Delia confronts Sheriff Creed with Paulette's fiber evidence, he dismisses it and casually recites a detailed log of her movements, confirming he has been surveilling her since her arrival. Delia must now choose between alerting the state attorney general with her current fragmentary evidence or remaining in Maren's Bluff to retrieve the 1962 survey documents and build an airtight case.",
+      "options": {
+        "A": "Delia contacts the state attorney general's office tonight — she sends everything she has, fragmentary or not, before another fire can be set and before Creed can manufacture a reason to remove her from Maren's Bluff.",
+        "B": "Delia holds the line — she goes back to Felix first, gets the survey documents photographed and secured, and builds the case until it's too solid for anyone to dismiss before she makes the call to the state."
+      },
+      "selected_option": "B"
     }
   ],
-  "last_completed_part": 5
+  "last_completed_part": 6
 }
