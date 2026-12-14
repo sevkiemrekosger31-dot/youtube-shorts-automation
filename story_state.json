@@ -1,5 +1,5 @@
 {
-  "next_part": 8,
+  "next_part": 9,
   "series_id": 2,
   "series_plan": {
     "title": "The Hollow at Maren's Bluff",
@@ -170,7 +170,14 @@
       "summary": "Delia and Felix open the waterproof tube at the Cannery Docks and discover the 1962 survey maps annotated by Raymond Maro, alongside his handwritten letter to the state land office detailing the Olle land grant fraud. Before Delia can finish photographing them, Garrett Olle's car appears outside; they conceal the tube in Felix's bunk and escape through the back. Delia now has partial photographic evidence of the documents and is certain Garrett murdered Edmund Maro.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 8,
+      "episode_title": "The Hollow at Maren's Bluff — Part 8: 'Accessories'",
+      "summary": "Delia confronts Harriet Olle at her home and covertly records Harriet's telling slip — 'Edmund should have let the past stay buried' — establishing implied foreknowledge of the murder. Paulette confirms the monofilament fiber matches a commercial crab-trap gauge sold exclusively at a local supplier where Garrett Olle's company holds a standing account, linking him directly to the locked-door mechanism. Sheriff Creed arrives at Delia's inn room off-duty and orders her to leave Maren's Bluff by morning, confirming he is protecting Garrett and signaling the situation is approaching its breaking point.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 7
+  "last_completed_part": 8
 }
