@@ -1,5 +1,5 @@
 {
-  "next_part": 7,
+  "next_part": 8,
   "series_id": 2,
   "series_plan": {
     "title": "The Hollow at Maren's Bluff",
@@ -163,7 +163,14 @@
         "B": "Delia holds the line — she goes back to Felix first, gets the survey documents photographed and secured, and builds the case until it's too solid for anyone to dismiss before she makes the call to the state."
       },
       "selected_option": "B"
+    },
+    {
+      "part": 7,
+      "episode_title": "The Hollow at Maren's Bluff — Part 7: 'The Tube'",
+      "summary": "Delia and Felix open the waterproof tube at the Cannery Docks and discover the 1962 survey maps annotated by Raymond Maro, alongside his handwritten letter to the state land office detailing the Olle land grant fraud. Before Delia can finish photographing them, Garrett Olle's car appears outside; they conceal the tube in Felix's bunk and escape through the back. Delia now has partial photographic evidence of the documents and is certain Garrett murdered Edmund Maro.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 6
+  "last_completed_part": 7
 }
