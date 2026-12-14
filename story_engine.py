@@ -161,7 +161,7 @@ def _new_series(series_id):
         'Decision parts must be spaced 2-3 parts apart, '
         'must be before the finale, and the first should '
         'be part 1 or 2. '
-        'Use a consistent flat 2D illustrated suspense '
+        'Use a consistent hand-drawn 2D illustrated suspense '
         'visual style.',
         {
             'series_id': series_id,
@@ -306,14 +306,14 @@ def _make_episode(state, part):
 
         'Examples include: '
         '[intrigued], '
-        '[tense], '
+        '[emphasis], '
         '[whispering], '
         '[shocked], '
         '[fearful], '
         '[angry], '
         '[urgent], '
         '[excited], '
-        '[serious], '
+        '[soft], '
         '[dramatic emphasis], '
         '[relieved], '
         '[quietly]. '
@@ -340,8 +340,8 @@ def _make_episode(state, part):
         'Return keys: '
         'episode_title (string), '
         'recap (string, 0 words for part 1, otherwise '
-        'a short 3-6 second spoken recap), '
-        'narration (string, approximately 165-210 '
+        'a short recap of at most 10 words), '
+        'narration (string, approximately 90-110 '
         'spoken words excluding recap, emotional '
         'direction tags and options), '
         'summary (string, 1-3 sentences of new canon), '
@@ -372,6 +372,13 @@ def _make_episode(state, part):
         'Finale must resolve the central mystery and '
         'must NOT contain a cliffhanger or A/B options. '
 
+        'Total spoken words including recap and choices must be 100-140. '
+        'Keep each choice under 7 words. Use deliberate pauses at revelations. '
+        'Use only [soft], [whispering], [emphasis], [angry], [sad], [breathy], [excited] tags. '
+        'Return also scene_weights (8 positive numbers proportional to spoken duration), '
+        'camera_moves (8 values chosen from push, pull, left, right, up, down, hold), '
+        'and sound_cues (8 values chosen from none, wind, heartbeat, tick, knock). '
+        'Visual beats must follow narration chronologically, with close-ups and reaction shots. '
         'Do not mention AI, voice directions or '
         'instructions in spoken narration.',
 
@@ -418,6 +425,31 @@ def _make_episode(state, part):
         raise ValueError(
             'Expected 8 visual beats'
         )
+
+    def spoken_count(candidate):
+        options = candidate.get('options') or {}
+        text = ' '.join([candidate.get('recap', ''), candidate['narration'],
+                         *[str(options.get(k, '')) for k in ('A', 'B')]])
+        return len(re.sub(r'\[[^\]]+\]', '', text).split()) + (10 if is_choice else 0)
+
+    for attempt in range(2):
+        if 100 <= spoken_count(episode) <= 140:
+            break
+        episode = _ask_ai(
+            'Revise this episode to 100-140 total spoken words including recap and choices. '
+            'Preserve plot, canon, all keys, eight visual beats, camera moves and sound cues. '
+            'Use short expressive sentences and only supported emotional tags.',
+            episode, max_tokens=3500)
+    if not 100 <= spoken_count(episode) <= 140:
+        raise ValueError('Episode outside spoken word budget; no upload')
+    if len(episode.get('visual_beats', [])) != 8:
+        raise ValueError('Expected eight revised visual beats')
+    for key in ('episode_title', 'narration', 'summary'):
+        _require_text(episode, key)
+    if part == 1:
+        episode['recap'] = ''
+    else:
+        _require_text(episode, 'recap')
 
     if is_choice:
         options = episode.get('options')
@@ -603,14 +635,14 @@ def write_draft(
         r'\[[^\]]+\]',
         recap
     ):
-        recap = '[serious] ' + recap
+        recap = '[soft] ' + recap
 
     if not re.search(
         r'\[[^\]]+\]',
         narration
     ):
         narration = (
-            '[intrigued, suspenseful] '
+            '[soft] '
             + narration
         )
 
@@ -623,8 +655,8 @@ def write_draft(
 
     if episode['options']:
         spoken += (
-            '\n\n[tense] What should happen next? '
-            '\n[serious] A: '
+            '\n\n[emphasis] What should happen next? '
+            '\n[soft] A: '
             + episode['options']['A']
             + '\nOr B: '
             + episode['options']['B']
