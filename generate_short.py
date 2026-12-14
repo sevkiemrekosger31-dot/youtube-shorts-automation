@@ -206,7 +206,7 @@ def prepare_emotional_script(text):
         return text
 
     # Add a default storytelling direction when no tags exist.
-    return '[intrigued, suspenseful] ' + text
+    return '[soft] ' + text
 
 
 def synthesize(text):
@@ -240,7 +240,7 @@ def synthesize(text):
         'top_p': 0.8,
         'normalize': True,
         'prosody': {
-            'speed': 1.0,
+            'speed': 0.95,
             'volume': 0
         }
     }
@@ -300,32 +300,12 @@ def synthesize(text):
         flush=True
     )
 
-    tempo = 1.0
-
-    if original > 89:
-        tempo = original / 88.0
-
-    elif original < 45:
-        tempo = original / 46.0
-
-    filters = []
-    remaining = tempo
-
-    while remaining > 2.0:
-        filters.append('atempo=2.0')
-        remaining /= 2.0
-
-    while remaining < 0.5:
-        filters.append('atempo=0.5')
-        remaining /= 0.5
-
-    filters.append(f'atempo={remaining:.6f}')
-
-    filters.extend([
-        'highpass=f=65',
-        'acompressor=threshold=0.125:ratio=2:attack=15:release=150',
-        'loudnorm=I=-16:TP=-1.5:LRA=11'
-    ])
+    # Never rush narration to fit the duration limit.
+    if original > 89.5:
+        raise RuntimeError('Narration too long; regenerate shorter script, not faster speech.')
+    filters = ['highpass=f=65', 'volume=0.85', 'alimiter=limit=0.9:level=false']
+    if original < 45:
+        filters.append(f'apad=pad_dur={46-original:.3f}')
 
     run(
         'ffmpeg', '-hide_banner',
@@ -445,14 +425,12 @@ def make_images(episode, plan):
     for i, beat in enumerate(beats, 1):
 
         prompt = (
-            'A single cinematic frame of a premium '
-            '2D flat vector animated mystery series. '
-            'Clean bold outlines, expressive cartoon '
-            'figures, layered dark navy backgrounds, '
-            'dramatic shadows, muted colors, subtle '
-            'eerie red accents and atmospheric suspense. '
-            'Strong cinematic composition and lighting. '
-            'NOT photorealistic, NOT 3D, NOT photography. '
+            'Hand-drawn 2D animated suspense story, human cartoon characters '
+            'with believable human anatomy, simplified expressive faces, clear '
+            'outlines, matte cel shading, warm interior colors and cool night tones. '
+            'Readable expressions and gestures, illustrated backgrounds with depth. '
+            'Avoid glossy rendering, photographic skin, movie still aesthetics, '
+            '3D models, exaggerated caricatures and monochrome navy palettes. '
             'No lettering, captions, logos or watermarks. '
             'Vertical composition for a YouTube Short. '
             'Keep important subjects inside the central '
@@ -492,7 +470,15 @@ def render(episode, voice_seconds):
     print('Rendering video...', flush=True)
 
     scene_count = 8
-    each = voice_seconds / scene_count
+    weights = episode.get('scene_weights', [])
+    if not isinstance(weights, list) or len(weights) != 8 or not all(
+        type(w) in (int, float) and math.isfinite(w) and w > 0 for w in weights
+    ):
+        weights = [1] * 8
+    moves = episode.get('camera_moves', [])
+    if not isinstance(moves, list) or len(moves) != 8:
+        moves = ['push', 'left', 'pull', 'right', 'hold', 'up', 'push', 'down']
+    total_weight = sum(weights)
     clips = []
 
     for i in range(1, scene_count + 1):
@@ -501,18 +487,22 @@ def render(episode, voice_seconds):
         dst = OUT / f'clip_{i:02}.mp4'
         clips.append(dst)
 
-        frames = math.ceil(each * FPS)
-
+        each = voice_seconds * weights[i-1] / total_weight
+        frames = max(1, math.ceil(each * FPS))
+        progress = f'min(on/{max(1, frames-1)},1)'
+        move = moves[i-1]
+        z = f'1.04+0.12*{progress}' if move == 'push' else (
+            f'1.16-0.12*{progress}' if move == 'pull' else '1.12')
+        x = 'iw/2-iw/zoom/2'
+        y = 'ih/2-ih/zoom/2'
+        if move in ('left', 'right'):
+            x = f'(iw-iw/zoom)*({progress})' if move == 'right' else f'(iw-iw/zoom)*(1-{progress})'
+        if move in ('up', 'down'):
+            y = f'(ih-ih/zoom)*({progress})' if move == 'down' else f'(ih-ih/zoom)*(1-{progress})'
         vf = (
-            'scale=1200:2134:'
-            'force_original_aspect_ratio=increase,'
-            'crop=1200:2134,'
-            "zoompan=z='min(zoom+0.0004,1.12)':"
-            "d=1:"
-            "x='iw/2-(iw/zoom/2)':"
-            "y='ih/2-(ih/zoom/2)':"
-            f's=1080x1920:fps={FPS},'
-            'setpts=PTS-STARTPTS'
+            'scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840,'
+            f"zoompan=z='{z}':d=1:x='{x}':y='{y}':"
+            f's=1080x1920:fps={FPS},setpts=PTS-STARTPTS'
         )
 
         run(
@@ -572,6 +562,18 @@ def render(episode, voice_seconds):
     music = Path('assets/mystery_music.mp3')
     soundtrack = music if music.is_file() else ambient
 
+    # Optional locally licensed sound effects, aligned to scene starts.
+    cues = episode.get('sound_cues', [])
+    effects = []
+    if isinstance(cues, list) and len(cues) == 8:
+        elapsed = 0.0
+        for weight, cue in zip(weights, cues):
+            if cue in ('wind', 'heartbeat', 'tick', 'knock'):
+                asset = Path('assets') / f'{cue}.wav'
+                if asset.is_file():
+                    effects.append((asset, round(elapsed * 1000)))
+            elapsed += voice_seconds * weight / total_weight
+
     inputs = [
         '-i', OUT / 'joined.mp4',
         '-i', OUT / 'voice.mp3',
@@ -599,12 +601,14 @@ def render(episode, voice_seconds):
     else:
         filters.append('[base]null[art]')
 
-    filters += [
-        '[art]ass=output/subtitles.ass[v]',
-        '[3:a]volume=0.15[m]',
-        '[1:a][m]amix=inputs=2:'
-        'duration=first:dropout_transition=0[a]'
-    ]
+    filters += ['[art]ass=output/subtitles.ass[v]', '[3:a]volume=0.08[m]']
+    audio_labels = '[1:a][m]'
+    next_index = 5 if choice else 4
+    for j, (asset, delay) in enumerate(effects):
+        inputs += ['-i', asset]
+        filters.append(f'[{next_index+j}:a]volume=0.18,adelay={delay}:all=1[sfx{j}]')
+        audio_labels += f'[sfx{j}]'
+    filters.append(audio_labels + f'amix=inputs={2+len(effects)}:duration=first:normalize=0,alimiter=limit=0.95:level=false[a]')
 
     run(
         'ffmpeg', '-hide_banner',
