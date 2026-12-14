@@ -3,6 +3,12 @@ name: US Mystery Serial - 2 per day
 
 on:
   workflow_dispatch:
+    inputs:
+      test_only:
+        description: 'Generate test video without YouTube upload'
+        type: boolean
+        default: true
+
   schedule:
     - cron: '0 12 * * *'
     - cron: '0 13 * * *'
@@ -73,19 +79,50 @@ jobs:
       - name: Install dependencies
         if: steps.gate.outputs.publish == 'true'
         run: |
+          python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
+
+      - name: Validate Fish Audio configuration
+        if: steps.gate.outputs.publish == 'true'
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_VOICE_ID: ${{ vars.FISH_VOICE_ID }}
+          FISH_MODEL: ${{ vars.FISH_MODEL || 's3-pro-free' }}
+        run: |
+          if [ -z "$FISH_API_KEY" ]; then
+            echo "::error::FISH_API_KEY is missing"
+            exit 1
+          fi
+
+          if [ -z "$FISH_VOICE_ID" ]; then
+            echo "::error::FISH_VOICE_ID is missing"
+            exit 1
+          fi
+
+          if [ "$FISH_MODEL" != "s3-pro-free" ] && [ "$FISH_MODEL" != "s3-pro" ]; then
+            echo "::error::Invalid Fish Audio model"
+            exit 1
+          fi
+
+          echo "Fish Audio configuration ready"
+          echo "Fish Audio model: $FISH_MODEL"
 
       - name: Generate video
         if: steps.gate.outputs.publish == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python generate_short.py
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_VOICE_ID: ${{ vars.FISH_VOICE_ID }}
+          FISH_MODEL: ${{ vars.FISH_MODEL || 's3-pro-free' }}
+        run: |
+          python generate_short.py
 
       - name: Validate video
         if: steps.gate.outputs.publish == 'true'
         run: |
           test -s output/short.mp4
+          test -s output/voice.mp3
           ffprobe -v error output/short.mp4
 
       - name: Save video artifact
@@ -95,25 +132,34 @@ jobs:
           name: serial-short-${{ github.run_id }}
           path: |
             output/short.mp4
+            output/voice.mp3
+            output/voice_raw.mp3
+            output/script.txt
+            output/script_clean.txt
+            output/fish_script.txt
+            output/subtitles.ass
             output/episode.json
             output/next_state.json
           retention-days: 7
 
       - name: Upload to YouTube
-        if: steps.gate.outputs.publish == 'true'
+        if: steps.gate.outputs.publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.test_only == false)
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'private' }}
-        run: python upload_youtube.py
+        run: |
+          python upload_youtube.py
 
       - name: Commit continuity after upload
-        if: steps.gate.outputs.publish == 'true'
+        if: steps.gate.outputs.publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.test_only == false)
         run: |
           cp output/next_state.json story_state.json
+
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
           git add story_state.json
 
           if git diff --cached --quiet; then
