@@ -451,26 +451,41 @@ def _make_episode(state, part):
         except (ValueError, TypeError, KeyError):
             return False
 
-    best = episode if valid_candidate(episode) else None
+    if not valid_candidate(episode):
+        raise ValueError('Invalid initial episode structure')
+    if part == 1:
+        episode['recap'] = ''
+    if not is_choice:
+        episode['options'] = None
+    best = episode
     for attempt in range(4):
-        if best is not None and 100 <= spoken_count(best) <= 140:
+        count = spoken_count(best)
+        if 100 <= count <= 140:
             break
-        candidate = best if best is not None else episode
-        count = spoken_count(candidate)
-        print(f'Spoken words: {count}; revision {attempt + 1}/4', flush=True)
+        overhead = count - len(re.sub(r'\[[^\]]+\]', '', best['narration']).split())
+        target = max(35, 120 - overhead)
+        print(f'Spoken words: {count}; revision {attempt + 1}/4; narration target: {target}', flush=True)
         revised = _ask_ai(
-            'Revise this episode to approximately 120 total spoken words, including recap, '
-            'choices and the 11-word choice call to action when applicable. '
-            'Preserve plot, canon, all keys, eight visual beats, scene weights, camera moves '
-            'and sound cues. Keep recap empty for part 1 and options null for non-choice parts. '
-            'Use only supported emotional tags.',
-            {'episode': candidate, 'current_spoken_words': count, 'target_spoken_words': 120,
-             'part': part, 'is_choice_part': is_choice, 'is_finale': is_finale},
-            max_tokens=3500)
-        if valid_candidate(revised) and (best is None or abs(spoken_count(revised)-120) < abs(spoken_count(best)-120)):
-            best = revised
-    if best is None or not 90 <= spoken_count(best) <= 150:
-        raise ValueError('Episode outside safe spoken word budget after revisions; no upload')
+            'Rewrite ONLY the narration as a concise spoken script. Return a JSON object '
+            'with exactly one key: narration. Match target_narration_words closely. '
+            'Preserve every essential clue, event, chronological order and ending. '
+            'Do not repeat recap or choices. Use only [soft], [whispering], [emphasis], '
+            '[angry], [sad], [breathy], [excited] as optional emotion tags. '
+            'Tags do not count as words.',
+            {'narration': best['narration'], 'summary': best['summary'],
+             'target_narration_words': target, 'is_finale': is_finale},
+            max_tokens=1000)
+        narration = revised.get('narration')
+        if not isinstance(narration, str) or not narration.strip():
+            print('Revision missing narration; retrying', flush=True)
+            continue
+        candidate = dict(best, narration=narration.strip())
+        revised_count = spoken_count(candidate)
+        print(f'Revised spoken words: {revised_count}', flush=True)
+        if abs(revised_count - 120) < abs(count - 120):
+            best = candidate
+    if not 90 <= spoken_count(best) <= 150:
+        raise ValueError(f'Episode outside safe spoken word budget: {spoken_count(best)}; no upload')
     episode = best
     print(f'Accepted spoken words: {spoken_count(episode)}', flush=True)
     if part == 1:
