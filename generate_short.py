@@ -10,7 +10,7 @@ import requests
 from pathlib import Path
 from openai import OpenAI
 from PIL import Image, ImageDraw, ImageFont
-from story_engine import generate_next, write_draft
+from story_engine import generate_next, write_draft, shorten_episode
 
 OUT = Path('output')
 OUT.mkdir(exist_ok=True)
@@ -302,7 +302,7 @@ def synthesize(text):
 
     # Never rush narration to fit the duration limit.
     if original > 89.5:
-        raise RuntimeError('Narration too long; regenerate shorter script, not faster speech.')
+        return original  # Caller will shorten and retry before rendering.
     filters = ['highpass=f=65', 'volume=0.85', 'alimiter=limit=0.9:level=false']
     if original < 45:
         filters.append(f'apad=pad_dur={46-original:.3f}')
@@ -657,7 +657,25 @@ def main():
         flush=True
     )
 
-    seconds = synthesize(script)
+    # Avoid paying for very long narration; this is a revision trigger, not a rejection.
+    def count_words(text):
+        return len(re.sub(r'\[[^\]]+\]', '', text).split())
+
+    if count_words(script) > 190:
+        episode = shorten_episode(episode, next_state, 115)
+        script = write_draft(episode, next_state)
+
+    for attempt in range(4):
+        seconds = synthesize(script)
+        if seconds <= 89.5:
+            break
+        if attempt == 3:
+            raise RuntimeError(f'Narration still {seconds:.1f}s after 4 audio attempts; no images charged')
+        words = count_words(episode['narration'])
+        target = max(35, min(125, int(words * 70 / seconds)))
+        print(f'Audio {seconds:.1f}s; compressing narration toward {target} words', flush=True)
+        episode = shorten_episode(episode, next_state, target)
+        script = write_draft(episode, next_state)
 
     print(
         f'Final voice duration: {seconds:.1f}s',
