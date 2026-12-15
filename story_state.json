@@ -1,5 +1,5 @@
 {
-  "next_part": 9,
+  "next_part": 10,
   "series_id": 2,
   "series_plan": {
     "title": "The Hollow at Maren's Bluff",
@@ -177,7 +177,14 @@
       "summary": "Delia confronts Harriet Olle at her home and covertly records Harriet's telling slip — 'Edmund should have let the past stay buried' — establishing implied foreknowledge of the murder. Paulette confirms the monofilament fiber matches a commercial crab-trap gauge sold exclusively at a local supplier where Garrett Olle's company holds a standing account, linking him directly to the locked-door mechanism. Sheriff Creed arrives at Delia's inn room off-duty and orders her to leave Maren's Bluff by morning, confirming he is protecting Garrett and signaling the situation is approaching its breaking point.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 9,
+      "episode_title": "The Hollow at Maren's Bluff — Part 9: 'The Weight of Records'",
+      "summary": "Delia transmits her full compiled evidence package to the state attorney general's office and a journalist contact before dawn. When Garrett engineers a fabricated dock-theft arrest to isolate Felix, Delia reaches the sheriff's office in time to legally block the detention. Creed, alone with Delia in the holding area, admits for the first time that he did not know Garrett intended to commit murder — the first break in the cover-up's inner circle.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 8
+  "last_completed_part": 9
 }
