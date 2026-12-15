@@ -340,7 +340,7 @@ def _make_episode(state, part):
         'Return keys: '
         'episode_title (string), '
         'recap (string, empty for part 1, otherwise a brief recap), '
-        'narration (string, natural and engaging spoken story), '
+        'narration (string, compact spoken story, aim for 100-130 words, not a hard limit), '
         'summary (string, 1-3 sentences of new canon), '
         'visual_beats (array of exactly 8 short '
         'scene descriptions), '
@@ -735,3 +735,23 @@ if __name__ == '__main__':
     print(
         'Not uploaded; story_state.json unchanged.'
     )
+
+def shorten_episode(episode, next_state, target_words):
+    """Compress spoken prose without changing plot or branch selection."""
+    import copy
+    revised = copy.deepcopy(episode)
+    result = _ask_ai(
+        'Compress ONLY the narration and recap into a short spoken story. '
+        'Keep every essential event, clue, ending, and existing A/B choices. '
+        'Do not add events or change the selected branch. Keep the emotional tags. '
+        'Return only narration and recap as JSON strings. '
+        'Aim for the supplied narration word target; use one short recap sentence.',
+        {'narration': episode['narration'], 'recap': episode.get('recap', ''),
+         'options': episode.get('options'), 'summary': episode['summary'],
+         'target_narration_words': target_words}, max_tokens=1200)
+    revised['narration'] = _require_text(result, 'narration')
+    if episode['part'] > 1:
+        revised['recap'] = _require_text(result, 'recap')
+    else:
+        revised['recap'] = ''
+    return revised
