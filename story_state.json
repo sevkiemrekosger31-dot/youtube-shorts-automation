@@ -1,5 +1,5 @@
 {
-  "next_part": 10,
+  "next_part": 1,
   "series_id": 2,
   "series_plan": {
     "title": "The Hollow at Maren's Bluff",
@@ -184,7 +184,14 @@
       "summary": "Delia transmits her full compiled evidence package to the state attorney general's office and a journalist contact before dawn. When Garrett engineers a fabricated dock-theft arrest to isolate Felix, Delia reaches the sheriff's office in time to legally block the detention. Creed, alone with Delia in the holding area, admits for the first time that he did not know Garrett intended to commit murder — the first break in the cover-up's inner circle.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 10,
+      "episode_title": "The Hollow at Maren's Bluff — Part 10: 'The Lamp Room'",
+      "summary": "State investigators authenticate Raymond Maro's 1962 survey documents at the lighthouse, formally establishing the Olle land grant fraud. Garrett Olle is arrested at his development office and Harriet Olle is taken into custody at her home; Sheriff Creed submits a written statement confessing to destroying evidence and pressuring his deputy, and is charged as an accessory. As the state team works inside the lighthouse, Delia and Felix stand on the basalt headland and watch the automated lamp room light sweep across the water for the first time since Edmund Maro's death — the series' final image.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 9
+  "last_completed_part": 10
 }
