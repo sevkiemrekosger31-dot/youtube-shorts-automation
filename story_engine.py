@@ -339,11 +339,8 @@ def _make_episode(state, part):
 
         'Return keys: '
         'episode_title (string), '
-        'recap (string, 0 words for part 1, otherwise '
-        'a short recap of at most 10 words), '
-        'narration (string, approximately 100-120 '
-        'spoken words excluding recap, emotional '
-        'direction tags and options), '
+        'recap (string, empty for part 1, otherwise a brief recap), '
+        'narration (string, natural and engaging spoken story), '
         'summary (string, 1-3 sentences of new canon), '
         'visual_beats (array of exactly 8 short '
         'scene descriptions), '
@@ -372,8 +369,9 @@ def _make_episode(state, part):
         'Finale must resolve the central mystery and '
         'must NOT contain a cliffhanger or A/B options. '
 
-        'Total spoken words including recap and choices must be 100-140. '
-        'Keep each choice under 7 words. Use deliberate pauses at revelations. '
+        'Aim for approximately 45-90 seconds of total narration including recap and choices, '
+        'as a flexible pacing guideline, not a strict limit. Prioritize story quality. '
+        'Keep choices concise. Use deliberate pauses at revelations. '
         'Use only [soft], [whispering], [emphasis], [angry], [sad], [breathy], [excited] tags. '
         'Return also scene_weights (8 positive numbers proportional to spoken duration), '
         'camera_moves (8 values chosen from push, pull, left, right, up, down, hold), '
@@ -457,37 +455,7 @@ def _make_episode(state, part):
         episode['recap'] = ''
     if not is_choice:
         episode['options'] = None
-    best = episode
-    for attempt in range(4):
-        count = spoken_count(best)
-        if 100 <= count <= 140:
-            break
-        overhead = count - len(re.sub(r'\[[^\]]+\]', '', best['narration']).split())
-        target = max(35, 120 - overhead)
-        print(f'Spoken words: {count}; revision {attempt + 1}/4; narration target: {target}', flush=True)
-        revised = _ask_ai(
-            'Rewrite ONLY the narration as a concise spoken script. Return a JSON object '
-            'with exactly one key: narration. Match target_narration_words closely. '
-            'Preserve every essential clue, event, chronological order and ending. '
-            'Do not repeat recap or choices. Use only [soft], [whispering], [emphasis], '
-            '[angry], [sad], [breathy], [excited] as optional emotion tags. '
-            'Tags do not count as words.',
-            {'narration': best['narration'], 'summary': best['summary'],
-             'target_narration_words': target, 'is_finale': is_finale},
-            max_tokens=1000)
-        narration = revised.get('narration')
-        if not isinstance(narration, str) or not narration.strip():
-            print('Revision missing narration; retrying', flush=True)
-            continue
-        candidate = dict(best, narration=narration.strip())
-        revised_count = spoken_count(candidate)
-        print(f'Revised spoken words: {revised_count}', flush=True)
-        if abs(revised_count - 120) < abs(count - 120):
-            best = candidate
-    if not 90 <= spoken_count(best) <= 150:
-        raise ValueError(f'Episode outside safe spoken word budget: {spoken_count(best)}; no upload')
-    episode = best
-    print(f'Accepted spoken words: {spoken_count(episode)}', flush=True)
+    print(f'Spoken words (informational only): {spoken_count(episode)}', flush=True)
     if part == 1:
         episode['recap'] = ''
 
