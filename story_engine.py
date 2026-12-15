@@ -341,7 +341,7 @@ def _make_episode(state, part):
         'episode_title (string), '
         'recap (string, 0 words for part 1, otherwise '
         'a short recap of at most 10 words), '
-        'narration (string, approximately 90-110 '
+        'narration (string, approximately 100-120 '
         'spoken words excluding recap, emotional '
         'direction tags and options), '
         'summary (string, 1-3 sentences of new canon), '
@@ -428,28 +428,53 @@ def _make_episode(state, part):
 
     def spoken_count(candidate):
         options = candidate.get('options') or {}
-        text = ' '.join([candidate.get('recap', ''), candidate['narration'],
-                         *[str(options.get(k, '')) for k in ('A', 'B')]])
-        return len(re.sub(r'\[[^\]]+\]', '', text).split()) + (10 if is_choice else 0)
+        text = ' '.join([candidate.get('recap', '') if part > 1 else '',
+                         candidate['narration']])
+        if is_choice:
+            text += (' What should happen next? A: ' + str(options.get('A', ''))
+                     + ' Or B: ' + str(options.get('B', '')) + ' Comment A or B.')
+        return len(re.sub(r'\[[^\]]+\]', '', text).split())
 
-    for attempt in range(2):
-        if 100 <= spoken_count(episode) <= 140:
+    def valid_candidate(candidate):
+        try:
+            for key in ('episode_title', 'narration', 'summary'):
+                _require_text(candidate, key)
+            if part > 1:
+                _require_text(candidate, 'recap')
+            if not isinstance(candidate.get('visual_beats'), list) or len(candidate['visual_beats']) != 8:
+                return False
+            if is_choice:
+                options = candidate.get('options')
+                if not isinstance(options, dict) or any(not isinstance(options.get(k), str) or not options[k].strip() for k in ('A', 'B')):
+                    return False
+            return True
+        except (ValueError, TypeError, KeyError):
+            return False
+
+    best = episode if valid_candidate(episode) else None
+    for attempt in range(4):
+        if best is not None and 100 <= spoken_count(best) <= 140:
             break
-        episode = _ask_ai(
-            'Revise this episode to 100-140 total spoken words including recap and choices. '
-            'Preserve plot, canon, all keys, eight visual beats, camera moves and sound cues. '
-            'Use short expressive sentences and only supported emotional tags.',
-            episode, max_tokens=3500)
-    if not 100 <= spoken_count(episode) <= 140:
-        raise ValueError('Episode outside spoken word budget; no upload')
-    if len(episode.get('visual_beats', [])) != 8:
-        raise ValueError('Expected eight revised visual beats')
-    for key in ('episode_title', 'narration', 'summary'):
-        _require_text(episode, key)
+        candidate = best if best is not None else episode
+        count = spoken_count(candidate)
+        print(f'Spoken words: {count}; revision {attempt + 1}/4', flush=True)
+        revised = _ask_ai(
+            'Revise this episode to approximately 120 total spoken words, including recap, '
+            'choices and the 11-word choice call to action when applicable. '
+            'Preserve plot, canon, all keys, eight visual beats, scene weights, camera moves '
+            'and sound cues. Keep recap empty for part 1 and options null for non-choice parts. '
+            'Use only supported emotional tags.',
+            {'episode': candidate, 'current_spoken_words': count, 'target_spoken_words': 120,
+             'part': part, 'is_choice_part': is_choice, 'is_finale': is_finale},
+            max_tokens=3500)
+        if valid_candidate(revised) and (best is None or abs(spoken_count(revised)-120) < abs(spoken_count(best)-120)):
+            best = revised
+    if best is None or not 90 <= spoken_count(best) <= 150:
+        raise ValueError('Episode outside safe spoken word budget after revisions; no upload')
+    episode = best
+    print(f'Accepted spoken words: {spoken_count(episode)}', flush=True)
     if part == 1:
         episode['recap'] = ''
-    else:
-        _require_text(episode, 'recap')
 
     if is_choice:
         options = episode.get('options')
