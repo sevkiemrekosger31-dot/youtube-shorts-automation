@@ -1,197 +1,128 @@
 {
-  "next_part": 1,
-  "series_id": 2,
+  "next_part": 2,
+  "series_id": 3,
   "series_plan": {
-    "title": "The Hollow at Maren's Bluff",
-    "premise": "When the reclusive lighthouse keeper of a small Pacific Northwest coastal town is found dead inside a locked lighthouse—his body arranged to look like a suicide—newly arrived public defender Delia Voss begins to suspect the death is connected to a decades-old land fraud that could expose half the town's founding families. As Delia digs deeper, she realizes the killer is still watching, and the next arranged death may be her own.",
+    "title": "The Hollow at Pembrook",
+    "premise": "When a renowned folklorist vanishes from the isolated Appalachian town of Pembrook, West Virginia, her estranged daughter — a disgraced forensic linguist — returns to find the investigation stalled, the locals tight-lipped, and her mother's field recordings filled with voices that shouldn't exist. As she peels back the town's layered silences, she discovers the disappearance is entangled with a decades-old land fraud, a buried identity, and a secret society that uses local legend as a weapon of control.",
     "total_parts": 10,
     "characters": [
       {
-        "name": "Delia Voss",
+        "name": "Nora Vass",
         "age": 34,
-        "appearance": "Lean build, sharp brown eyes behind wire-rimmed glasses, dark auburn hair pulled into a loose bun with strands escaping around her jaw",
-        "clothing": "Worn olive field jacket over a white collared shirt, dark jeans, scuffed ankle boots",
-        "voice": "Even and measured, with a habit of going very quiet before asking the most dangerous questions",
-        "role": "Protagonist — newly appointed public defender who was reassigned to Maren's Bluff under murky circumstances she doesn't yet fully understand"
+        "appearance": "Lean, sharp-jawed, dark circles under perceptive hazel eyes, a small scar along her left collarbone from a childhood fall",
+        "clothing": "Worn olive field jacket over a gray thermal, dark jeans, mud-caked hiking boots",
+        "voice": "Measured and low, with a Mid-Atlantic accent she trained herself out of a mountain drawl",
+        "role": "Protagonist — estranged daughter of the missing folklorist, former forensic linguist fired after testifying against a colleague"
       },
       {
-        "name": "Sheriff Nolan Creed",
+        "name": "Dr. Ruth Vass",
+        "age": 61,
+        "appearance": "Silver-streaked dark hair kept in a loose braid, sun-browned skin, wide expressive hands, one hearing aid in her right ear",
+        "clothing": "Layered linen shirts, corduroy trousers, battered field recorder always clipped to her belt",
+        "voice": "Warm, unhurried, Appalachian cadence she never lost",
+        "role": "The missing folklorist — present only in photographs, letters, and her audio recordings"
+      },
+      {
+        "name": "Sheriff Dale Coombs",
         "age": 52,
-        "appearance": "Stocky, ruddy-faced, salt-and-pepper flat-top, a scar bisecting his left eyebrow",
-        "clothing": "Tan sheriff's uniform, aviator sunglasses perpetually pushed onto his forehead, mud-caked boots",
-        "voice": "Slow, genial baritone that carries a faint warning under every syllable",
-        "role": "Town authority — cooperative on the surface, quietly obstructive beneath it; has secrets worth protecting"
+        "appearance": "Barrel-chested, ruddy complexion, thinning sandy hair under a worn-brim hat, a permanent squint from years of outdoor work",
+        "clothing": "Olive-tan uniform perpetually wrinkled at the elbows, a turquoise bolo tie as his only affectation",
+        "voice": "Slow, cordial, with the deliberate pace of someone who chooses every word carefully",
+        "role": "Local sheriff — appears cooperative but controls the pace and scope of information released to outsiders"
       },
       {
-        "name": "Harriet Olle",
-        "age": 71,
-        "appearance": "Small, sparrow-boned, white hair in a severe chignon, pale gray eyes that miss nothing",
-        "clothing": "High-collared wool dresses in muted greens and grays, sensible leather flats",
-        "voice": "Precise and clipped, old East Coast money with the warmth sanded off",
-        "role": "Town matriarch — chair of the Maren's Bluff Historical Preservation Council; sits at the center of the land records and the cover-up"
+        "name": "Maren Lyle",
+        "age": 29,
+        "appearance": "Round face, freckled pale skin, copper-red hair in a practical braid, quick brown eyes that rarely stay still",
+        "clothing": "Flannel shirts tucked into work trousers, canvas sneakers in all weather",
+        "voice": "Bright and fast, with a nervous laugh that punctuates uncomfortable silences",
+        "role": "Ruth's research assistant — the last person to see Ruth before she vanished, now working at the town's general store"
       },
       {
-        "name": "Felix Maro",
-        "age": 28,
-        "appearance": "Tall, lanky, sun-bleached hair shaved close on the sides, restless dark eyes, a fading bruise often somewhere on his face",
-        "clothing": "Faded canvas work shirt, cargo pants, rubber-soled dock boots",
-        "voice": "Quick, jumpy cadence, as though he expects to be interrupted",
-        "role": "Witness and reluctant ally — nephew of the dead lighthouse keeper, works odd jobs on the docks; knows more than he admits"
+        "name": "Ezra Toll",
+        "age": 67,
+        "appearance": "Gaunt and tall, deep-set gray eyes, a right hand with two fingers missing to a mill accident, white stubble on a hollow-cheeked face",
+        "clothing": "Black suspenders over faded work shirts, heavy boots regardless of season",
+        "voice": "Raspy and sparse, rarely offers more than four words when two will do",
+        "role": "Town patriarch and owner of the old Toll Mill — holds the foundational secret of Pembrook's land rights"
       },
       {
-        "name": "Paulette Suen",
-        "age": 45,
-        "appearance": "Medium height, broad shoulders, close-cropped black hair with a streak of silver, reading glasses always perched on her head",
-        "clothing": "Practical fleece vest over flannel, waterproof trousers, hiking boots",
-        "voice": "Dry and unhurried, with an undertow of sardonic humor",
-        "role": "County medical examiner — based one town over, pulled in for the lighthouse case; becomes Delia's most reliable source of truth"
+        "name": "Cassie Dunn",
+        "age": 41,
+        "appearance": "Medium build, natural locs pinned back with a wood barrette, strong hands stained with ink and soil, reading glasses always pushed up on her forehead",
+        "clothing": "Earth-toned wrap blouses, wide-leg trousers, sensible flats",
+        "voice": "Precise and academic with flashes of sardonic warmth",
+        "role": "County archivist and secret correspondence partner of Ruth — the second-most-knowledgeable person about Pembrook's buried history"
       },
       {
-        "name": "Garrett Olle",
-        "age": 44,
-        "appearance": "Broad-shouldered, angular jaw, steel-blue eyes, prematurely silver hair worn swept back",
-        "clothing": "Expensive casual — merino crewnecks, pressed chinos, leather loafers always slightly too clean for the coast",
-        "voice": "Smooth, rehearsed, the kind of confidence that has never been seriously challenged",
-        "role": "Harriet's son — real estate developer and de facto economic ruler of Maren's Bluff; the architect of the present-day fraud"
-      },
-      {
-        "name": "Wren Daly",
+        "name": "Owen Falk",
         "age": 38,
-        "appearance": "Slight, freckled, copper-red hair in a messy braid, nervous hands that never quite stay still",
-        "clothing": "Oversized knit sweaters, corduroy trousers, canvas sneakers",
-        "voice": "Soft and slightly breathless, with sudden bursts of unexpected bluntness",
-        "role": "Town archivist and librarian — the keeper of records Garrett wants destroyed; ally who doesn't know how much danger she's in"
+        "appearance": "Athletic build going soft, blond hair kept too neat for the town, blue eyes that smile a beat before the rest of his face does",
+        "clothing": "Pressed flannel, clean boots, a wristwatch that costs more than it should in Pembrook",
+        "voice": "Enthusiastic and approachable, an outsider's warmth that feels slightly rehearsed",
+        "role": "Real estate developer from Charleston — has been in Pembrook three weeks, negotiating land purchase from the Toll family"
       }
     ],
     "locations": [
       {
-        "name": "Maren's Bluff Lighthouse",
-        "visual_description": "A flat 2D illustration of a weathered white-and-red striped lighthouse perched on a black basalt headland; fog perpetually blurs the upper lamp room; a rusted iron door at the base, a narrow spiral silhouette visible through the tower's cutaway"
+        "name": "Pembrook, WV — Main Street",
+        "visual_description": "A hand-drawn two-block corridor of clapboard storefronts in muted greens and grays, power lines sagging between wooden poles, a rusted water tower reading 'PEMBROOK EST. 1891' visible at the far end, perpetually overcast sky rendered in layered pencil-gray washes"
       },
       {
-        "name": "The Cormorant Inn",
-        "visual_description": "A flat 2D two-story shingled building in faded seafoam green, neon vacancy sign buzzing in a salt-filmed window, a covered porch with one rocking chair and a stack of old newspapers; Delia's base of operations"
+        "name": "Ruth's Rented Cabin",
+        "visual_description": "A modest one-story wood cabin at the forest's edge, crooked chimney, a covered porch with boxes of field notebooks stacked under a tarp, warm amber light glowing through curtained windows even when no one is inside"
       },
       {
-        "name": "Maren's Bluff Sheriff's Office",
-        "visual_description": "A flat 2D squat concrete-block building with a hand-painted badge on the door, a single holding cell visible through a barred side window, bulletin board inside crowded with flyers and one very conspicuously empty evidence hook"
+        "name": "The Toll Mill",
+        "visual_description": "A massive derelict grist mill on the creek bend, warped timber walls, a frozen waterwheel overtaken by moss, interior cross-hatched with shafts of light through broken planks, rafters hung with old burlap grain sacks like suspended shadows"
       },
       {
-        "name": "Town Archive and Library",
-        "visual_description": "A flat 2D converted Victorian house with bay windows full of map tubes and stacked ledgers; warm amber light spills from inside against the perpetual gray coast light; a hand-lettered sign reading MAREN'S BLUFF HISTORICAL ARCHIVE"
+        "name": "Pembrook County Archive",
+        "visual_description": "A converted church hall, tall arched windows with the glass gone amber from age, shelving units crammed with deed boxes and ledger spines in faded ink, Cassie's desk an island of organized chaos in the center, a single pendant lamp creating a warm cone of light"
       },
       {
-        "name": "Garrett Olle's Development Office",
-        "visual_description": "A flat 2D sleek glass-and-steel insert shoved between two old clapboard storefronts, floor-to-ceiling renderings of a future marina resort visible through the window, a keypad lock on the door"
+        "name": "The Hallow Road",
+        "visual_description": "A narrow unpaved road winding up the ridge behind Pembrook, canopied by bare-limbed trees drawn in tight ink hatching, the asphalt giving way to packed earth then to gravel, with handmade warning signs nailed to trunks at intervals that locals say mark where the ridge becomes federal land"
       },
       {
-        "name": "The Cannery Docks",
-        "visual_description": "A flat 2D long wooden dock stretching into slate-gray water, idle rusted crab pots stacked in towers, a corrugated tin cannery shed at the end, single bare bulb swaying over the entrance"
+        "name": "Coombs' Sheriff Station",
+        "visual_description": "A squat brick building with frosted glass windows, a single holding cell visible through an interior window, walls covered in topographic maps pinned with colored tacks, the front desk perpetually stacked with folders that are never in the same order twice"
       },
       {
-        "name": "Paulette's Mobile Examination Unit",
-        "visual_description": "A flat 2D white cargo van parked on the bluff road, side panels folded out to reveal a compact field lab with clip-on task lighting; evidence bags hang on a small rail; always parked slightly apart from every other vehicle"
+        "name": "The Vantage Point — Ridge Overlook",
+        "visual_description": "A flat granite shelf jutting over the valley where Pembrook sits, drawn from above to show the town as a loose cluster of small rectangles in a fold between ridges, the surrounding forest rendered in dense stippling, a rusted survey marker at the edge of the rock"
       }
     ],
-    "mystery_solution": "Garrett Olle murdered lighthouse keeper Edmund Maro to prevent him from delivering a box of original 1962 land survey documents to a state title attorney. Those documents prove that the Olle family forged the original coastal land grants, invalidating Garrett's current resort development permits and exposing decades of fraudulent property sales that enriched the Olle family and, by extension, funded Sheriff Creed's campaigns. Edmund had kept the documents hidden inside the lighthouse's lamp housing for thirty years, entrusted to him by his late brother (Felix's father) who had discovered the fraud while working as a surveyor. Garrett entered the lighthouse using a master key obtained from Harriet—who chairs the Historical Preservation Council and holds emergency access keys to all protected structures—staged Edmund's death as a suicide by hanging, then locked the iron door from the outside using a length of fishing line looped through the interior bolt mechanism, pulling it taut and snapping the line after the door closed, leaving the bolt in the locked position with only a tiny frayed fiber caught in the door hinge. Sheriff Creed did not plan the murder but destroyed the initial scene photographs and pressured the first deputy on scene to file a suicide report, making him an accessory after the fact. Harriet knew what her son intended and said nothing, providing the key; she is charged as a co-conspirator. The land documents, which Felix had unknowingly taken from the lighthouse the morning before Edmund's death thinking they were his uncle's personal papers, are recovered from a waterproof tube inside Felix's bunk at the cannery, and they constitute the conclusive evidence.",
+    "mystery_solution": "Ruth Vass did not vanish involuntarily at first — she staged her own disappearance to protect evidence she had uncovered. While cataloguing Appalachian folk songs, she discovered that the 'Old Hollow Song,' sung for generations in Pembrook, contains encoded land-boundary descriptions that prove the Toll family's original 1891 land deed was forged, and that over 1,400 acres of ridge land the Tolls sold piecemeal over a century legally belong to a collective of seven original Melungeon settler families, most of whose descendants still live in the county. Owen Falk's development deal with Ezra Toll is built on this fraudulent foundation. When Ruth confronted Ezra with her findings, Ezra told his son-in-law Sheriff Dale Coombs, who pressured Ruth to destroy her recordings and leave Pembrook. Instead, Ruth hid her master recordings and evidence inside the Toll Mill's sealed grain chamber and went to stay with Cassie Dunn, who lives forty miles away in the next county — a plan Maren Lyle knew about but was threatened into silence. The true danger escalates when Owen Falk discovers what Ruth found and, unlike Coombs, is willing to act with real violence to protect a $9 million development deal. In the finale, Nora uses her forensic linguistics training to decode the song's embedded boundary language, recovers her mother's recordings, reunites with Ruth at Cassie's home, and exposes the fraud publicly — leading to Falk's arrest for intimidation and evidence tampering, Coombs' resignation, and Ezra Toll facing civil proceedings, while the descendant families begin the legal process of land reclamation.",
     "episode_outline": [
-      "Part 1 — 'Arrival': Delia Voss drives into Maren's Bluff on a gray Tuesday, her reassignment papers vague and her predecessor's office stripped bare. She checks into the Cormorant Inn and that evening sees the lighthouse beam go dark. By morning, Sheriff Creed announces that lighthouse keeper Edmund Maro has been found dead inside a locked lighthouse—apparent suicide. Delia, with no client yet and no reason to stay, finds herself unable to leave. DECISION: Does Delia formally request access to the scene, risking antagonizing Creed on day one, or does she wait and observe from a distance?",
-      "Part 2 — 'The Iron Door': Delia visits the lighthouse exterior and notices the rusted iron door shows no signs of forced entry and that the bolt, visible through a gap, is fully thrown from inside. She introduces herself to Felix Maro at the docks, who is visibly shaken and mentions his uncle had recently told him he was going to 'set something right.' Delia meets Paulette Suen, who quietly flags that the ligature marks on Edmund's neck are inconsistent with the beam height from which he allegedly hung. The first fair clue is planted: Paulette photographs a tiny frayed fiber caught in the door hinge.",
-      "Part 3 — 'Preservation': Delia visits the Town Archive, where Wren Daly shows her the library's holdings on the Olle family land grants—and shows her a gap in the records where the original 1962 coastal surveys should be filed but are missing. Harriet Olle appears unannounced and, with quiet authority, suggests Delia focus on settling into her new post rather than 'stirring grief.' Garrett stops by afterward and offers to buy Delia dinner, charming and watchful. That night, Delia finds her room at the Cormorant has been searched—nothing taken, but her files are slightly reordered.",
-      "Part 4 — 'Surveyor's Ghost': Wren covertly shares a 1989 newspaper obituary for Raymond Maro—Felix's father—a surveyor who died in a fishing accident shortly after filing a complaint with the state land office. The complaint number exists in state records but the complaint itself has been purged. Felix reveals to Delia that his uncle gave him a waterproof tube the morning before he died, telling him to 'keep it safe and don't look inside.' Felix has the tube but hasn't opened it. DECISION: Does Delia convince Felix to open the tube now and risk whoever is watching them acting immediately, or does she help him secure it and work around it?",
-      "Part 5 — 'Chain of Title': Paulette delivers her informal findings to Delia: the fiber in the hinge is consistent with monofilament fishing line, suggesting the bolt was manipulated from outside after the door closed. Delia researches door-bolt mechanisms and reconstructs the fishing-line trick in her room. Meanwhile, Garrett publicly announces an accelerated timeline for his marina resort. Creed warns Delia—politely, firmly—that she is developing a reputation for making the town uncomfortable. Wren discovers that the Historical Preservation Council holds master keys to all protected coastal structures and that Harriet signed out the lighthouse key two days before Edmund's death.",
-      "Part 6 — 'Controlled Burn': Someone sets a small fire in the archive's storage annex overnight, destroying one filing cabinet. Wren is unharmed but shaken. The destroyed cabinet, she realizes, contained copies of Garrett's development permit applications. Delia now understands the killer is eliminating documentation trails in real time. She confronts Creed with Paulette's fiber evidence; Creed dismisses it and reveals he knows Paulette's examination was unofficial. Delia realizes Creed has been monitoring her movements. DECISION: Does Delia go directly to the state attorney general's office with what she has—fragmentary but suggestive—or does she stay and find the survey documents first to make the case airtight?",
-      "Part 7 — 'The Tube': Delia and Felix open the waterproof tube at the Cannery Docks after hours. Inside are rolled survey maps dated 1962, annotated in a careful hand identifying deliberate boundary falsifications, and a handwritten letter from Raymond Maro to the state land office explaining the fraud in precise detail. The documents clearly show the Olle coastal grants are invalid. Before they can photograph everything, headlights sweep across the cannery windows. They hide the tube back in Felix's bunk and slip out the back as Garrett's car idles outside. Felix is badly frightened; Delia is now certain Garrett committed the murder.",
-      "Part 8 — 'Accessories': Delia traces the signed key log and confronts Harriet privately at her home. Harriet neither confirms nor denies but makes a single revealing slip: she says Edmund 'should have let the past stay buried'—a phrase that implies foreknowledge. Delia records the conversation on her phone. Paulette, running a quiet analysis, confirms the monofilament fiber matches a specific gauge of commercial crab-trap line sold at only one Maren's Bluff supplier—and Garrett's development company has a standing account there. Creed appears at Delia's inn room door that evening, off-duty, and tells her to leave town by morning 'for her own good.'",
-      "Part 9 — 'The Weight of Records': Delia refuses to leave. She sends a secure digital copy of her case notes, Paulette's findings, Harriet's recorded statement, and photographs of the survey documents to the state attorney general's office and a journalist contact. Garrett, realizing the documents exist and that Delia has seen them, moves to have Felix arrested on a fabricated dock-theft charge to separate them. Delia gets to the sheriff's office in time to be present during Felix's detention, legally preventing Creed from holding him without charge. In the holding area, Creed quietly tells Delia that he 'didn't know what Garrett planned to do'—the first crack in the wall.",
-      "Part 10 — 'The Lamp Room': State investigators arrive in Maren's Bluff. Delia walks them through the lighthouse with Paulette, reconstructing the locked-room method with the monofilament for the official record. Felix produces the waterproof tube; the 1962 survey documents are authenticated on-site. Garrett is arrested at his development office. Harriet is taken into custody at her home, composed and silent. Creed, in a written statement, confirms he destroyed the scene photographs and pressured his deputy, and is charged as an accessory. At the closed lighthouse, as the state team works, Delia stands on the basalt headland and watches the lamp room light activate on its automated timer—the beam sweeping across the gray water for the first time since Edmund Maro died. Felix stands beside her. Neither speaks for a long moment. The series ends."
+      "Part 1 — 'Signal and Noise': Nora Vass arrives in Pembrook by bus after a three-week silence from her mother Ruth; Sheriff Coombs greets her with friendly deflection, the case filed as a voluntary absence; Nora enters Ruth's unlocked cabin to find it oddly tidy — too tidy — except for a single field recorder left on the kitchen table, its last recording a half-sung folk melody that cuts off mid-phrase; the episode ends with Nora playing the recording and hearing, beneath the music, her mother whispering a single phrase: 'Don't let them quiet the song.' DECISION: Does Nora hand the recorder to Coombs as evidence, or keep it private and investigate independently?",
+      "Part 2 — 'The Last Witness': Nora tracks down Maren Lyle at the general store; Maren is visibly frightened and insists Ruth left of her own accord; Nora notices Maren's hands shake only when Owen Falk's name comes up in a seemingly casual remark; Owen himself appears, introduces himself with practiced ease, and offers Nora condolences and a dinner invitation she declines; that night Nora finds a torn page from Ruth's notebook tucked inside a field guide on the cabin shelf — it lists seven family surnames above the words 'original grant, oral transmission.'",
+      "Part 3 — 'Deed and Descent': Nora visits the County Archive and meets Cassie Dunn, who is guarded at first; when Nora mentions the seven surnames, Cassie's composure cracks slightly and she pulls a 19th-century deed map from a restricted box — the land boundaries drawn on it do not match the modern county survey; Cassie admits Ruth had been corresponding with her for six months about the discrepancy but claims she doesn't know where Ruth went; Ezra Toll arrives to 'check on something' and his brief, cold acknowledgment of Nora makes clear he knows exactly who she is and why she is there.",
+      "Part 4 — 'Frequencies': Nora applies forensic linguistics to Ruth's recordings, isolating audio layers; beneath the folk melody she identifies rhythmic stress patterns that do not match natural speech — they match a mnemonic encoding technique used in pre-literate land transmission traditions; she brings her finding to Maren, who finally breaks partially, admitting Ruth told her 'the song is a map' before she vanished; Maren refuses to say more and asks Nora to leave before Falk sees them together; that evening Nora's cabin window is broken from outside and the field recorder is missing from where she left it on the table. DECISION: Does Nora confront Coombs about the break-in and risk alerting the people who took the recorder, or pursue Falk directly?",
+      "Part 5 — 'The Mill and the Missing Eight Bars': Nora retraces Ruth's last documented fieldwork site — the Toll Mill — where Ruth had recorded a local elder singing the full version of the Hollow Song; inside the mill Nora finds a surveyor's iron pin driven into the floor with a slip of paper bearing Ruth's handwriting: eight bars of musical notation; she photographs them before Ezra Toll appears behind her, lantern in hand, and tells her the mill is private property; his demeanor is not threatening but sorrowful — he says, 'Your mother found something that should have stayed buried, and now it can't be unburied'; Nora leaves shaken, now certain Ezra knows where Ruth is.",
+      "Part 6 — 'Controlled Burn': Coombs officially closes the missing-person case, citing a postcard allegedly sent by Ruth from Morgantown; Nora examines a copy and identifies the handwriting as a close but imperfect imitation of her mother's — the loop on the lowercase 'g' is wrong; she brings this to Cassie, who finally fully reveals her role: she has been in contact with Ruth, who is safe, but Cassie was sworn to secrecy for Ruth's protection; she will not say where Ruth is but gives Nora a listening task — to decode the full song using the eight bars and Ruth's earlier recordings; Owen Falk approaches Nora outside the archive and drops the pretense of friendliness, warning her that 'unresolved property disputes ruin towns and families alike.'",
+      "Part 7 — 'The Hollow Song, Decoded': Working through the night, Nora reconstructs the full Hollow Song from Ruth's recordings and the eight-bar fragment; using phonemic stress mapping, she isolates 23 embedded phrases that describe precise land boundaries — creek bends, ridge markers, stone cairns — corresponding to the seven original family grants that predate the Toll deed by eleven years; she cross-references with Cassie's deed map and the match is exact; the Toll land deed is a forgery built over a legitimate prior claim; Nora now understands what Ruth found and why it is dangerous: Owen Falk's $9 million development deal collapses if the original grants are legally recognized. DECISION: Does Nora go public with the decoded song immediately, or use it as leverage to force Maren and Cassie to bring her directly to Ruth?",
+      "Part 8 — 'Silence Has an Author': Nora confronts Maren with the full decoded evidence and makes clear she isn't leaving without her mother's location; Maren reveals that Falk threatened her family's home — which sits on disputed land — if she said anything; she gives Nora the address: Cassie's farmhouse, forty miles east; simultaneously Coombs visits Nora's cabin 'to check in' and finds her notes on the forged deed; his reaction is not anger but exhaustion — he confirms he knew about the fraud for years because Ezra is his father-in-law; he did not hurt Ruth and genuinely does not want anyone harmed, but he has been suppressing the investigation to protect Ezra; Nora realizes Coombs is compromised but not dangerous — Falk is the real threat.",
+      "Part 9 — 'What the Creek Remembers': Nora drives to Cassie's farmhouse and reunites with Ruth, who is unharmed but shaken; Ruth reveals that the hidden master recordings are still inside the Toll Mill's sealed grain chamber — she hid them there before fleeing because she couldn't risk carrying them; Falk, tracking Nora's movements, arrives at the farmhouse with a lawyer and a thinly veiled threat to have all three women charged with trespassing and theft of Toll property; Nora stalls him by suggesting a 'sit-down meeting' at the mill the following morning to 'resolve the dispute quietly'; after Falk leaves, Nora, Ruth, and Cassie spend the night preparing — documenting everything they have and sending encrypted copies to a law professor Ruth knows at WVU.",
+      "Part 10 — 'The Grant, Restored': At the mill meeting, Nora retrieves the master recordings from the grain chamber while Ruth keeps Falk talking; Falk attempts to physically seize the recorder and in doing so assaults Nora in front of Cassie, Maren, and — critically — Coombs, whom Nora had called that morning and who arrives in time to witness the act; Falk is arrested for assault and evidence tampering; the recordings and Nora's decoded analysis are submitted to the WVU law professor and subsequently to the state attorney general; Coombs resigns before he can be formally charged, leaving a written confession of his role in suppressing the investigation; Ezra Toll faces civil proceedings initiated by attorneys representing four of the seven original settler family lines still active in the county; the final scene shows Nora and Ruth sitting on the cabin porch at dusk, the field recorder between them, playing the Hollow Song in full — no longer a secret, now a deed."
     ],
     "decision_parts": [
       1,
       4,
-      6
+      7
     ]
   },
   "episodes": [
     {
       "part": 1,
-      "episode_title": "The Hollow at Maren's Bluff — Part 1: 'Arrival'",
-      "summary": "Delia Voss arrives in Maren's Bluff on a gray Tuesday to find her predecessor's office stripped bare and her reassignment unexplained. That night she watches the lighthouse beam die; by morning, Sheriff Creed announces lighthouse keeper Edmund Maro is dead inside a locked tower—apparent suicide—and Delia, despite having no client, cannot make herself leave.",
+      "episode_title": "Signal and Noise",
+      "summary": "Nora Vass arrives in Pembrook to find her mother Ruth listed as a voluntary absence by Sheriff Coombs. Ruth's cabin is suspiciously tidy, and a field recorder left on the kitchen table contains a half-finished folk melody followed by a hidden whispered warning: 'Don't let them quiet the song.' Nora must now decide whether to surrender the recorder to Coombs as official evidence or keep it hidden and investigate alone.",
       "options": {
-        "A": "Delia walks directly to the sheriff's office and formally requests access to the lighthouse as a legal observer — planting her flag on day one and forcing Creed to either comply or show his hand early.",
-        "B": "Delia holds back — she circles the lighthouse on foot from the public bluff path, observing without announcing herself, buying time to understand what she's walking into before Creed knows she's looking."
+        "A": "Nora hands the recorder to Coombs, keeping it in official channels — but risks losing the only evidence she has.",
+        "B": "Nora keeps the recorder hidden and begins her own investigation, trusting no one in Pembrook."
       },
       "selected_option": "B"
-    },
-    {
-      "part": 2,
-      "episode_title": "The Hollow at Maren's Bluff — Part 2: 'The Iron Door'",
-      "summary": "Delia examines the lighthouse exterior and confirms the iron door bolt is thrown from the inside with no signs of forced entry. Medical examiner Paulette Suen shares unofficial findings — the ligature marks contradict the stated suicide method — and photographs a small fiber caught in the door hinge. At the cannery docks, Felix Maro tells Delia that his uncle Edmund said he intended to 'set something right' in the days before his death.",
-      "options": null,
-      "selected_option": null
-    },
-    {
-      "part": 3,
-      "episode_title": "The Hollow at Maren's Bluff — Part 3: 'Preservation'",
-      "summary": "Delia confirms that the original 1962 coastal survey documents are missing from the Town Archive, photographing the empty filing slot before Harriet Olle arrives to warn her off and Garrett Olle follows to charm her. That night, Delia returns to the Cormorant Inn to find her room has been silently searched — her files subtly reordered — making clear she is already being watched and that the people with something to hide know she is looking.",
-      "options": null,
-      "selected_option": null
-    },
-    {
-      "part": 4,
-      "episode_title": "The Hollow at Maren's Bluff — Part 4: 'Surveyor's Ghost'",
-      "summary": "Wren reveals that Felix's father Raymond Maro, a surveyor, died in 1989 shortly after filing a state land complaint that has since been purged from official records. Felix discloses that Edmund gave him a sealed waterproof tube the morning before his death with instructions not to open it, and that the tube is currently hidden in the cannery shed.",
-      "options": {
-        "A": "Delia convinces Felix to open the tube right now, tonight, inside the cannery — they need to know what they're protecting before whoever searched her room makes another move.",
-        "B": "Delia tells Felix not to open it yet — they move the tube somewhere away from the docks, somewhere it can't be traced back to him, and work around it until the case is stronger."
-      },
-      "selected_option": "A"
-    },
-    {
-      "part": 5,
-      "episode_title": "The Hollow at Maren's Bluff — Part 5: 'Chain of Title'",
-      "summary": "Paulette confirms the hinge fiber is consistent with monofilament fishing line, allowing Delia to physically reconstruct the locked-door method. Wren discovers that Harriet Olle signed out the Historical Preservation Council's lighthouse master key two days before Edmund's death, establishing a direct link between the Olle family and access to the locked lighthouse.",
-      "options": null,
-      "selected_option": null
-    },
-    {
-      "part": 6,
-      "episode_title": "The Hollow at Maren's Bluff — Part 6: 'Controlled Burn'",
-      "summary": "An overnight arson destroys archived copies of Garrett Olle's development permit applications. When Delia confronts Sheriff Creed with Paulette's fiber evidence, he dismisses it and casually recites a detailed log of her movements, confirming he has been surveilling her since her arrival. Delia must now choose between alerting the state attorney general with her current fragmentary evidence or remaining in Maren's Bluff to retrieve the 1962 survey documents and build an airtight case.",
-      "options": {
-        "A": "Delia contacts the state attorney general's office tonight — she sends everything she has, fragmentary or not, before another fire can be set and before Creed can manufacture a reason to remove her from Maren's Bluff.",
-        "B": "Delia holds the line — she goes back to Felix first, gets the survey documents photographed and secured, and builds the case until it's too solid for anyone to dismiss before she makes the call to the state."
-      },
-      "selected_option": "B"
-    },
-    {
-      "part": 7,
-      "episode_title": "The Hollow at Maren's Bluff — Part 7: 'The Tube'",
-      "summary": "Delia and Felix open the waterproof tube at the Cannery Docks and discover the 1962 survey maps annotated by Raymond Maro, alongside his handwritten letter to the state land office detailing the Olle land grant fraud. Before Delia can finish photographing them, Garrett Olle's car appears outside; they conceal the tube in Felix's bunk and escape through the back. Delia now has partial photographic evidence of the documents and is certain Garrett murdered Edmund Maro.",
-      "options": null,
-      "selected_option": null
-    },
-    {
-      "part": 8,
-      "episode_title": "The Hollow at Maren's Bluff — Part 8: 'Accessories'",
-      "summary": "Delia confronts Harriet Olle at her home and covertly records Harriet's telling slip — 'Edmund should have let the past stay buried' — establishing implied foreknowledge of the murder. Paulette confirms the monofilament fiber matches a commercial crab-trap gauge sold exclusively at a local supplier where Garrett Olle's company holds a standing account, linking him directly to the locked-door mechanism. Sheriff Creed arrives at Delia's inn room off-duty and orders her to leave Maren's Bluff by morning, confirming he is protecting Garrett and signaling the situation is approaching its breaking point.",
-      "options": null,
-      "selected_option": null
-    },
-    {
-      "part": 9,
-      "episode_title": "The Hollow at Maren's Bluff — Part 9: 'The Weight of Records'",
-      "summary": "Delia transmits her full compiled evidence package to the state attorney general's office and a journalist contact before dawn. When Garrett engineers a fabricated dock-theft arrest to isolate Felix, Delia reaches the sheriff's office in time to legally block the detention. Creed, alone with Delia in the holding area, admits for the first time that he did not know Garrett intended to commit murder — the first break in the cover-up's inner circle.",
-      "options": null,
-      "selected_option": null
-    },
-    {
-      "part": 10,
-      "episode_title": "The Hollow at Maren's Bluff — Part 10: 'The Lamp Room'",
-      "summary": "State investigators authenticate Raymond Maro's 1962 survey documents at the lighthouse, formally establishing the Olle land grant fraud. Garrett Olle is arrested at his development office and Harriet Olle is taken into custody at her home; Sheriff Creed submits a written statement confessing to destroying evidence and pressuring his deputy, and is charged as an accessory. As the state team works inside the lighthouse, Delia and Felix stand on the basalt headland and watch the automated lamp room light sweep across the water for the first time since Edmund Maro's death — the series' final image.",
-      "options": null,
-      "selected_option": null
     }
   ],
-  "last_completed_part": 10
+  "last_completed_part": 1
 }
