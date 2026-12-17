@@ -99,7 +99,7 @@ jobs:
            git('push','origin','HEAD:main')
           places='diner kitchen bus park library classroom laundry home street'.split()
           props='letter key book soup flowers watch ball gift ticket'.split()
-          people='man woman elder child waiter cook traveler father'.split()
+          people='man woman elder child waiter cook traveler father lady aunt youngster junior neighbor brother'.split()
           shots='close two wide enter walk give detail seat tears hold'.split()
           moods='soft angry sad happy shocked calm urgent'.split()
           def norm(x):return ' '.join(re.findall('[a-z0-9]+',x.lower()))
@@ -184,9 +184,34 @@ jobs:
              elif b[4]!='N' and i%3==1:b[1]='close'
            return normalize(d)
 
+          def align(d,profiles):
+           # Match actual dialogue, titles and explicit subjects to available voices and artwork.
+           require(isinstance(profiles,dict) and set(profiles)==set('ABC'),'describe each character voice')
+           original=d['cast'];used=set();matched={}
+           for key in 'ABC':
+            gender=str(profiles[key]).lower()
+            require(gender in ('male','female','child'),'character voice profile')
+            genders=[]
+            for b in d['beats']:
+             line=b[-1].lower()
+             if b[4]=='N' and b[2]==key:
+              if re.match(r'^(she |the woman |the girl |miss |mrs\. |ms\. )',line):genders.append('female')
+              if re.match(r'^(he |the man |the boy |mr\. )',line):genders.append('male')
+             if b[4]!='N' and b[3]==key:
+              if re.search(r"\b(miss [a-z]|ms\. |mrs\. |ma'am)",line):genders.append('female')
+              if re.search(r'\bmr\. ',line):genders.append('male')
+            if len(set(genders))==1 and gender!='child':gender=genders[0]
+            candidates={'male':['man','elder','father','traveler','cook','waiter','neighbor','brother'],'female':['woman','lady','aunt'],'child':['child','youngster','junior']}[gender]
+            choice=original[key]
+            if choice in candidates and choice not in used:matched[key]=choice
+            else:matched[key]=next(x for x in candidates if x not in used)
+            used.add(matched[key])
+           d['cast']=matched
+           return d
+
           def review(d,model,key,h):
            brief="""You are the continuity editor and voice director for a short US English animated film. Check the entire draft against its cast, physical setting and props. Review family ties, who is present or absent, invented backstory, who knows what and who owns/receives the single prop. Every change of possession must happen on screen. Remove any conflicting account or unexplained jump. No one should say they lost a parent who then appears without explanation. Keep each voice natural. Use contractions. Honor the seed object and remove false details in the plot synopsis. The final line must be a specific, plain-English insight earned by an action in the film. Avoid riddles, forced analogies and slogans. Match the scene to the line. A close only shows the primary actor. A two, wide or seat shows both. Use hold when the primary actor holds the object, give ONLY when primary passes it to secondary, detail for the object ALONE with narration. Use 2 to 5 suitable object shots. Correct any direction of handoff. Reserve the end shot for the moral. Check spoken dialogue fits each character. Keep the story unless it cannot be fixed.
-          Return only one JSON object {"ok":true,"edits":[[zero_based_index,[location,shot,primary,secondary,speaker,mood,spoken_text]]],"plot":"accurate one-sentence synopsis, no spoilers"}. Provide only lines that need changing as full replacements. An empty edits list is fine when clean. ok means coherent AFTER applying edits. If unsalvageable return {"ok":false,"edits":[]}. Preserve the cast and number of lines. Never make two changes to the same index. No line over sixteen words. Only narrator N or primary can speak. Use these exact options: """
+          Infer the gender and age class of each ACTUAL speaker from the words, titles and pronouns in the story after edits, even if the original visual cast label was wrong. Use child for children and male or female for adults. Fill profiles with actual inferred values. Return only one JSON object {"ok":true,"profiles":{"A":"male","B":"female","C":"child"},"edits":[[zero_based_index,[location,shot,primary,secondary,speaker,mood,spoken_text]]],"plot":"accurate one-sentence synopsis, no spoilers"}. Provide only lines that need changing as full replacements. An empty edits list is fine when clean. ok means coherent AFTER applying edits. If unsalvageable return {"ok":false,"edits":[]}. Preserve the cast and number of lines. Never make two changes to the same index. No line over sixteen words. Only narrator N or primary can speak. Use these exact options: """
            draft={**d,'beats':list(enumerate(d['beats']))}
            prompt=brief+str(dict(locations=places,shots=shots+['end'],moods=moods))+'\n'+json.dumps(draft)
            r=requests.post('https://api.anthropic.com/v1/messages',headers={'x-api-key':key,'anthropic-version':'2023-06-01'},json={'model':model,'max_tokens':3600,'messages':[{'role':'user','content':prompt}]},timeout=(10,160))
@@ -200,7 +225,10 @@ jobs:
             changed.add(index);d['beats'][index]=line
            if reply.get('plot'):d['plot']=reply['plot']
            print('Continuity review complete. Revised beats:',len(changed),flush=True)
-           return validate(direct(d,d['cast'],d['beats'][0][0],d['prop']),h)
+           direct(d,d['cast'],d['beats'][0][0],d['prop'])
+           align(d,reply['profiles'])
+           print('Validated character designs:',d['cast'])
+           return validate(d,h)
 
           def generate():
            h=read()
@@ -216,7 +244,7 @@ jobs:
            rng.shuffle(designs);cast=dict(zip('ABC',designs))
            recent=[(v['title'],v['plot'],v['last']) for v in h[-24:]]
            spec=f"""Write an original US English KarmaVibe animated short for a general adult audience. A complete realistic fictional human drama about {motif}. Start at {lead}, build around a {symbol}. Tie the object to a concrete memory and show it again with new meaning. No unexplained change of location, family history or object ownership. Keep a clear timeline. Use natural spoken contractions and a clear simple closing sentence understandable to a teenager, no obscure metaphor. Create a specific conflict in the first line, a fair surprising reveal, and an earned act of change on screen. End with one concise original sentence of wisdom. American idioms and names. Distinct voices. No series, A/B choice, hashtags, slogans, stage instructions, quotation marks around dialogue, celebrity, brands, explicit content, medical advice, factual claims, secret billionaire, recycled soup story or cliffhanger. No promotional language. Avoid plots and lessons in this recent list: {json.dumps(recent)}.
-          Output ONLY a JSON object. title is a suspenseful natural title under 80 characters without spoilers. plot is a 1-2 sentence synopsis under 260 characters. Use EXACTLY prop {symbol} and cast {json.dumps(cast)}. Keep these roles. The book design is a book of poems. Ticket is an admission ticket. Ball is a baseball. The watch is a wristwatch. Letter is an envelope. Use their assigned object only. 'elder' is an older man, 'father' is a bearded adult man, 'traveler' is a hooded man. N is a female narrator. 'beats' is an array of 32-36 arrays. Each MUST contain exactly 7 strings in order:
+          Output ONLY a JSON object. title is a suspenseful natural title under 80 characters without spoilers. plot is a 1-2 sentence synopsis under 260 characters. Use EXACTLY prop {symbol} and cast {json.dumps(cast)}. Keep these roles. Do not assign female names or pronouns to men, or male names or pronouns to women. The book design is a book of poems. Ticket is an admission ticket. Ball is a baseball. The watch is a wristwatch. Letter is an envelope. Use their assigned object only. 'elder' is an older man, 'father' is a bearded adult man, 'traveler' is a hooded man. N is a female narrator. 'beats' is an array of 32-36 arrays. Each MUST contain exactly 7 strings in order:
           [location,shot,primary,secondary,speaker,emotion,spoken English]
           location from {places}. shot from {shots}. primary and secondary are distinct letters A B C. speaker must be primary for dialogue, or N for narration. emotion from {moods}. MANDATORY: give each of A, B and C at least two direct speaking lines in addition to the narration. Put a line from each in the first twelve beats. Include all four letters A, B, C and N as speakers in field five. Example dialogue beat: ["park","two","B","A","B","soft","Are you sure about this?"] and narration beat: ["park","wide","B","C","N","calm","She took a step back."]. Never put prop names in their own field. Show speaker first. Use two-person shots, intimate close-ups, purposeful motion, and at least two settings. 'give' hands over the prop, 'hold' displays it, 'detail' is a close-up of the prop, 'enter' or 'walk' makes the primary character walk. Use these only when motivated. Only use 'seat' in interiors. Never repeat a shot more than twice consecutively. Prove the emotional change in the action before the moral. First line 3-9 words. Most lines 7-11 words. No line above 16 words. Spell out numbers. 200-235 spoken words total. The very last beat alone uses shot 'end' and speaker N with original moral under 76 characters. No other fields."""
            key=env.get('ANTHROPIC_API_KEY','').strip()
@@ -345,7 +373,7 @@ jobs:
           voices={'N':'af_heart'}
           used=set(voices.values())
           for role,design in D['cast'].items():
-           candidates={'woman':['af_bella'],'child':['af_sky'],'elder':['am_michael'],'cook':['am_onyx'],'father':['am_onyx'],'man':['am_fenrir'],'waiter':['am_fenrir'],'traveler':['am_echo']}[design]
+           candidates={'lady':['af_nova'],'aunt':['af_sarah'],'youngster':['af_jessica'],'junior':['af_river'],'neighbor':['am_liam'],'brother':['am_eric'],'woman':['af_bella'],'child':['af_sky'],'elder':['am_michael'],'cook':['am_onyx'],'father':['am_onyx'],'man':['am_fenrir'],'waiter':['am_fenrir'],'traveler':['am_echo']}[design]
            voices[role]=next(k for k in candidates+['am_echo','am_eric','am_liam'] if k not in used)
            used.add(voices[role])
           for i,(place,s,person,other,speaker,mood,txt) in enumerate(D['beats']):
@@ -597,9 +625,11 @@ jobs:
             L('a55437',31,(-66,12),(-45,-15,-35,-20,-4,-32+closed*21))
             L('ffb97e',24,(-66,8),(-45,-18,-35,-25,-4,-37+closed*21))
           def person(kind,x,y,z,flip=1,tilt=0,mood=0,speak=0,reach=0,cry=0,gaze=0,stride=0):
-           old=kind in ('old','hasan');silver=kind=='old'; chef=kind=='chef';mum=kind=='mum';kid=kind=='kid'; guest=kind=='guest'
+           old=kind in ('old','hasan');silver=kind=='old'; chef=kind=='chef';mum=kind in ('mum','lady','aunt');kid=kind in ('kid','youngster','junior'); guest=kind=='guest'
            hair='e4dac0' if silver else '504040' if old else '241923' if not chef else '534644'
            jacket,light={'old':('293443','465968'),'hasan':('5e342f','a5583a'),'mum':('6e3034','aa4b39'),'chef':('bc997e','fff2d0'),'guest':('203644','385962'),'kid':('b05525','f89933')}.get(kind,('ac8069','fff0ce'))
+           if kind=='lady':hair='854335'
+           if kind=='aunt':hair='957267'
            if kind not in ('wait','chef'):jacket,light=palette[(seed+list(kinds.values()).index(kind))%len(palette)]
            skin='ffbb7d';sh='d9774d';ink='41202a'
            with at(x,y,z,flip=flip):
@@ -608,7 +638,9 @@ jobs:
             for i in (-1,1):
              with at(i*45,345,1,stride*i):
               L('232333',68,(0,-15),(0,108),(0,231));E(17,237,54,23,'191622')
-            if mum:E(-45,19,83,135,'2a1923')
+            if mum:E(-45,19,83,135,hair)
+            if kind=='lady':E(-81,-68,56,52,hair)
+            if kind=='aunt':E(-74,59,56,62,hair)
             P(grad(90,228,light,jacket),(-124,386),(-118,217,-165,133,-47,92),(36,88),(116,112,99,214,114,386))
             P('9b4939',(-49,53),(28,63),(33,126),(0,160),(-49,108))
             if kind in ('wait','chef'):
@@ -692,6 +724,10 @@ jobs:
                dy=mood*(1 if i==0 else -1)
                L('bf663b',9,(-19,-22+dy*9),(0,-28,10,-22,19,-22-dy*8))
                L(hair if not chef else '3a2731',9,(-20,-25+dy*9),(0,-31,10,-25,19,-25-dy*8))
+             if kind in ('lady','neighbor','junior'):
+              for xx in (-12,58):
+               c.arc(xx,0,25,0,2*pi);color('433043');c.set_line_width(3);c.stroke()
+              L('433043',4,(13,0),(33,0));L('433043',4,(-37,0),(-66,-6))
              P('df7245',(27,-10),(44,14),(51,21,46,27,24,26))
              L('b95836',2.4,(46,18),(52,27,36,30,27,27))
              L('ffde94',3,(28,-2),(36,15))
@@ -723,7 +759,7 @@ jobs:
            data=np.load(f'speech/{i}.npy')
            return np.sqrt(np.mean(np.pad(data,(440,882))[:(len(data)//882+1)*882].reshape(-1,882)**2,axis=1))
           D=json.load(open('episode.json'));seed=D['seed']
-          kinds=dict(man='plain',woman='mum',elder='old',child='kid',waiter='wait',cook='chef',traveler='guest',father='hasan')
+          kinds=dict(man='plain',woman='mum',elder='old',child='kid',waiter='wait',cook='chef',traveler='guest',father='hasan',lady='lady',aunt='aunt',youngster='youngster',junior='junior',neighbor='neighbor',brother='brother')
           palette=[('314558','527b8a'),('7c3837','bb5042'),('874228','de843f'),('224143','3d8179'),('4c3158','805785'),('3a3959','496296'),('733431','ac6554'),('4e633a','86a24f')]
           def backdrop(loc,t):
            if loc in ('bus','street'):
@@ -845,7 +881,7 @@ jobs:
             kind=kinds[D['cast'][key]];main=key==A
             expression=dict(angry=-.9,happy=.98,sad=-.65,shocked=-.34,soft=.19,urgent=-.6,calm=.01)[m] if main else (.55 if m=='happy' else -.12)
             tilt=.14 if m=='sad' else -.045 if m=='shocked' else .02
-            if kind=='kid' and scene not in ('tears','close'):y+=102;z*=.81
+            if kind in ('kid','junior','youngster') and scene not in ('tears','close'):y+=102;z*=.81
             person(kind,x,y+4*sin(3*t+x*.008)+abs(walk)*17,z,f,tilt+.036*sin(4*t),-.87 if m=='angry' else .71 if m in ('sad','shocked') else .1,talk if key==speaker else 0,reach,ease(u*1.25) if scene=='tears' and main else 0,-.29+.22*sin(t*2.6),walk)
            f=1 if A<B else -1
            if scene in ('walk','enter'): f=1 if (seed+i)%2 else -1
