@@ -1,170 +1,865 @@
-
-name: US Mystery Serial - 2 per day
-
+name: KarmaVibe - US Stories
 on:
+  schedule:
+    - cron: '0 8 * * *'
+      timezone: 'America/New_York'
+    - cron: '0 19 * * *'
+      timezone: 'America/New_York'
   workflow_dispatch:
     inputs:
       test_only:
-        description: 'Generate test video without YouTube upload'
+        description: 'Preview only (no YouTube upload)'
         type: boolean
         default: true
-
-  schedule:
-    - cron: '0 12 * * *'
-    - cron: '0 13 * * *'
-    - cron: '0 23 * * *'
-    - cron: '0 0 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/generate-short.yml']
 
 permissions:
   contents: write
-
+  actions: read
 concurrency:
   group: youtube-shorts-serial
   cancel-in-progress: false
-
 jobs:
-  generate-video:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-
+  video:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PUBLISH: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.test_only == false)) && 'true' || 'false' }}
+      YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'public' }}
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      WORKERS: '2'
     steps:
-      - name: Gate to US Eastern publishing hours
-        id: gate
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          SCHEDULE: ${{ github.event.schedule }}
-        run: |
-          OFFSET=$(TZ=America/New_York date +%z)
-
-          echo "Event: $EVENT_NAME"
-          echo "Schedule: $SCHEDULE"
-          echo "New York time: $(TZ=America/New_York date)"
-          echo "UTC offset: $OFFSET"
-
-          PUBLISH=false
-
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            PUBLISH=true
-          elif [ "$OFFSET" = "-0400" ]; then
-            if [ "$SCHEDULE" = "0 12 * * *" ] || [ "$SCHEDULE" = "0 23 * * *" ]; then
-              PUBLISH=true
-            fi
-          elif [ "$OFFSET" = "-0500" ]; then
-            if [ "$SCHEDULE" = "0 13 * * *" ] || [ "$SCHEDULE" = "0 0 * * *" ]; then
-              PUBLISH=true
-            fi
-          fi
-
-          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
-          echo "Publish decision: $PUBLISH"
-
-      - name: Checkout
-        if: steps.gate.outputs.publish == 'true'
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
+          ref: main
+          path: ledger
+          sparse-checkout: .karmavibe
           persist-credentials: true
-
-      - name: Set up Python
-        if: steps.gate.outputs.publish == 'true'
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
-
-      - name: Install FFmpeg and fonts
-        if: steps.gate.outputs.publish == 'true'
-        run: |
-          sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ffmpeg fonts-dejavu-core
-
-      - name: Install dependencies
-        if: steps.gate.outputs.publish == 'true'
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
-
-      - name: Validate Fish Audio configuration
-        if: steps.gate.outputs.publish == 'true'
+          python-version: '3.12'
+      - name: Install API clients
+        run: python -m pip install --disable-pip-version-check 'requests>=2.32,<3' 'google-api-python-client>=2.120,<3' 'google-auth-httplib2>=0.2'
+      - name: Check existing upload record
+        id: record
         env:
-          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
-          FISH_VOICE_ID: ${{ vars.FISH_VOICE_ID }}
-          FISH_MODEL: ${{ vars.FISH_MODEL || 's3-pro-free' }}
+          GH_TOKEN: ${{ github.token }}
+          CRON: ${{ github.event.schedule }}
         run: |
-          if [ -z "$FISH_API_KEY" ]; then
-            echo "::error::FISH_API_KEY is missing"
-            exit 1
+          set -euo pipefail
+          cat > plan.py <<'KARMA_SOURCE'
+          import os,json,re,sys,datetime,hashlib,random,time,subprocess
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          from difflib import SequenceMatcher
+          import requests
+          env=os.environ
+          ledger=Path('ledger/.karmavibe/history.json')
+          def read():
+           return json.loads(ledger.read_text()) if ledger.exists() else []
+          def write(obj,path):
+           Path(path).write_text(json.dumps(obj,indent=2,ensure_ascii=False)+'\n')
+          def require(ok,msg):
+           if not ok:raise ValueError(msg)
+          def slot():
+           run=env['GITHUB_RUN_ID']
+           if env.get('GITHUB_EVENT_NAME')!='schedule':return 'manual-'+run
+           hour=int(env['CRON'].split()[1])
+           dt=datetime.datetime.fromisoformat(env['START'].replace('Z','+00:00')).astimezone(ZoneInfo('America/New_York'))
+           if dt.hour<hour:dt-=datetime.timedelta(days=1)
+           return f'{dt.date()}-{hour:02d}'
+          def begin():
+           s=slot()
+           if any(v['slot']==s for v in read()):
+            print('Already reserved or published. Check YouTube Studio before any retry.')
+            with open(env['GITHUB_OUTPUT'],'a') as f: print('skip=true',file=f)
+            return
+           Path('slot').write_text(s)
+           print('KarmaVibe slot',s)
+          def remember(stage):
+           h=read();s=Path('slot').read_text()
+           if stage=='reserved':
+            require(not any(v['slot']==s for v in h),'Already reserved')
+            d=json.loads(Path('episode.json').read_text())
+            h.append(dict(slot=s,run=env['GITHUB_RUN_ID'],title=d['title'],plot=d['plot'],last=d['beats'][-1][-1],opening=d['beats'][0][-1],status=stage))
+           else:
+            require(h[-1]['slot']==s and h[-1]['status']=='reserved','Missing reservation')
+            h[-1].update(json.loads(Path('receipt.json').read_text()),status=stage)
+           ledger.parent.mkdir(exist_ok=True)
+           write(h[-1000:],ledger)
+           def git(*args):subprocess.run(['git','-C','ledger',*args],check=True)
+           git('config','user.name','github-actions[bot]')
+           git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
+           git('add','--','.karmavibe/history.json')
+           git('commit','-m',f'KarmaVibe {s} {stage}')
+           git('push','origin','HEAD:main')
+          places='diner kitchen bus park library classroom laundry home street'.split()
+          props='letter key book soup flowers watch ball gift ticket'.split()
+          people='man woman elder child waiter cook traveler father'.split()
+          shots='close two wide enter walk give detail seat tears hold'.split()
+          moods='soft angry sad happy shocked calm urgent'.split()
+          def norm(x):return ' '.join(re.findall('[a-z0-9]+',x.lower()))
+          def validate(d,h):
+           for k,m in [('title',87),('plot',320)]:
+            require(isinstance(d[k],str) and 5<=len(d[k])<=m and not re.search(r'[<>\n#]',d[k]),k+' length or punctuation')
+           require(not re.search(r'\b(part\s*\d|episode\s*\d|to be continued|true story)\b',d['title'],re.I),'standalone title')
+           cast=d['cast'];bs=d['beats']
+           require(set(cast)==set('ABC') and len(set(cast.values()))==3 and set(cast.values())<=set(people),'three different roles')
+           require(d['prop'] in props,'prop')
+           require(22<=len(bs)<=43,'use 28 to 36 beats')
+           seen=set();lines=[]
+           for i,b in enumerate(bs):
+            place,shot,person,other,speaker,mood,txt=b
+            require(place in places and mood in moods and shot in shots+['end'],'invalid place, shot or emotion')
+            require((shot=='end')==(i==len(bs)-1),'end only on last beat')
+            require(person in cast and other in cast and other!=person,'two distinct actor letters')
+            require(speaker in [person,'N'],'primary person must match dialogue speaker')
+            require(isinstance(txt,str) and 1<=len(txt.split())<=19 and len(txt)<=116 and not re.search(r'[\n<>\[\]{}|*#]',txt),'short spoken English only, up to 19 words per line')
+            require(not re.search(r'\b(like and subscribe|part two|follow for|to be continued|vote below)\b',txt,re.I),'no CTA')
+            seen.add(speaker);lines.append(txt)
+           require(bs[-1][4]=='N' and len(lines[-1])<=83,'ending needs 83 characters or less and N')
+           require(set('NABC')==seen,'all three characters and narrator must speak')
+           require(155<=len(' '.join(lines).split())<=270,'target 200-235 words')
+           require(len(set(b[0] for b in bs))>=2 and len(set(b[1] for b in bs))>=6,'vary settings and shots')
+           require(len(lines[0].split())<=11,'short opening')
+           for v in h[-120:]:
+            for k,txt in [('title',d['title']),('plot',d['plot']),('last',lines[-1]),('opening',lines[0])]:
+             require(SequenceMatcher(None,norm(v[k]),norm(txt)).ratio()<.87,'too similar to a prior '+k)
+           return d
+          def generate():
+           h=read()
+           if h and h[-1]['status']=='reserved':print('::warning::Previous upload has no confirmation. Verify in Studio.')
+           seed=int(hashlib.sha256((Path('slot').read_text()+env['GITHUB_RUN_ID']).encode()).hexdigest()[:12],16)
+           rng=random.Random(seed)
+           topics=['returning trust','grief and a promise','sibling rivalry','the cost of pride','quiet generosity','a missed birthday','learning to listen','the invisible night shift','a difficult apology','an unexpected friendship','choosing honesty','a second chance','the courage to say no','gratitude','loneliness','misjudging a neighbor','repairing a family tradition','forgiving yourself','sharing credit','a promise to a stranger']
+           motif=rng.choice(topics)
+           lead=rng.choice(places);symbol=rng.choice(props)
+           recent=[(v['title'],v['plot'],v['last']) for v in h[-24:]]
+           spec=f"""Write an original US English KarmaVibe animated short for a general adult audience. A complete realistic fictional human drama about {motif}. Start at {lead}, build around a {symbol}. Tie the object to a concrete memory and show it again with new meaning. Create a specific conflict in the first line, a fair surprising reveal, and an earned act of change on screen. End with one concise original sentence of wisdom. American idioms and names. Distinct voices. No series, A/B choice, hashtags, slogans, stage instructions, quotation marks around dialogue, celebrity, brands, explicit content, medical advice, factual claims, secret billionaire, recycled soup story or cliffhanger. No promotional language. Avoid plots and lessons in this recent list: {json.dumps(recent)}.
+          Output ONLY a JSON object. title is a suspenseful natural title under 80 characters without spoilers. plot is a 1-2 sentence synopsis under 260 characters. prop is one of {props}. cast maps letters A B C to three DIFFERENT designs chosen from {people}. 'elder' is an older man, 'father' is a bearded adult man, 'traveler' is a hooded man. N is a female narrator. 'beats' is an array of 28-36 arrays. Each MUST contain exactly 7 strings in order:
+          [location,shot,primary,secondary,speaker,emotion,spoken English]
+          location from {places}. shot from {shots}. primary and secondary are distinct letters A B C. speaker must be primary for dialogue, or N for narration. emotion from {moods}. Use all four voices. Show speaker first. Use two-person shots, intimate close-ups, purposeful motion, and at least two settings. 'give' hands over the prop, 'hold' displays it, 'detail' is a close-up of the prop, 'enter' or 'walk' makes the primary character walk. Use these only when motivated. Only use 'seat' in interiors. Never repeat a shot more than twice consecutively. Prove the emotional change in the action before the moral. First line 3-9 words. Most lines 5-10 words. No line above 16 words. Spell out numbers. 200-235 spoken words total. The very last beat alone uses shot 'end' and speaker N with original moral under 76 characters. No other fields."""
+           key=env.get('ANTHROPIC_API_KEY','').strip()
+           require(key,'Missing ANTHROPIC_API_KEY')
+           error=''
+           for attempt in range(3):
+            try:
+             resp=requests.post('https://api.anthropic.com/v1/messages',headers={'x-api-key':key,'anthropic-version':'2023-06-01'},json={'model':env.get('CLAUDE_MODEL') or 'claude-sonnet-4-6','max_tokens':5200,'messages':[{'role':'user','content':spec+error}]},timeout=(10,160))
+             if resp.status_code in (429,500,502,503,504,529):raise ValueError('Temporary API error '+str(resp.status_code))
+             if not resp.ok:raise RuntimeError('Claude HTTP '+str(resp.status_code)+' — check model, key and credit balance.')
+             raw=''.join(p['text'] for p in resp.json()['content'] if p['type']=='text')
+             obj=validate(json.loads(raw[raw.index('{'):raw.rindex('}')+1]),h)
+             obj['seed']=seed;write(obj,'episode.json')
+             print('Validated story with',len(obj['beats']),'beats');return
+            except (ValueError,KeyError,IndexError,TypeError,AttributeError,requests.RequestException) as e:
+             error='\nRegenerate. Fix this validation error: '+str(e)[:140]
+             print('Story validation failed on attempt',attempt+1,repr(error))
+             if attempt<2:time.sleep(4*(attempt+1))
+           raise RuntimeError('No valid original story after 3 attempts. Skipping upload.')
+          if __name__=='__main__':
+           cmd=sys.argv[1]
+           if cmd=='start':begin()
+           elif cmd=='generate':generate()
+           elif cmd in ('reserved','uploaded'):remember(cmd)
+          KARMA_SOURCE
+          cat > youtube.py <<'KARMA_SOURCE'
+          import sys, os, json, re
+          from pathlib import Path
+          from google.auth.transport.requests import Request
+          from google.oauth2.credentials import Credentials
+          from googleapiclient.discovery import build
+          from googleapiclient.http import MediaFileUpload
+          def oauth():
+           names=['YOUTUBE_CLIENT_ID','YOUTUBE_CLIENT_SECRET','YOUTUBE_REFRESH_TOKEN']
+           for k in names:
+            if not os.getenv(k,'').strip():raise RuntimeError('Missing '+k)
+           a,b,c=[os.environ[k].strip() for k in names]
+           cred=Credentials(token=None,client_id=a,client_secret=b,refresh_token=c,token_uri='https://oauth2.googleapis.com/token',scopes=['https://www.googleapis.com/auth/youtube.upload'])
+           try:cred.refresh(Request())
+           except Exception:raise RuntimeError('YouTube OAuth refresh failed. Check the KarmaVibe OAuth credentials.') from None
+           return cred
+          def prepare(d,privacy):
+           if privacy not in ['private','public','unlisted']:raise ValueError('Invalid YOUTUBE_PRIVACY')
+           return dict(snippet=dict(title=d['title'].strip()+' #Shorts',description=d['plot']+'\n\nAn original AI-assisted animated story from KarmaVibe. Characters and events are fictional.\n\n#KarmaVibe #Shorts #LifeLessons',categoryId='24',defaultLanguage='en',defaultAudioLanguage='en-US',tags=['short story','emotional animation','life lessons','KarmaVibe']),status=dict(privacyStatus=privacy,selfDeclaredMadeForKids=False))
+          def main():
+           creds=oauth()
+           if sys.argv[1]=='check':
+            print('YouTube OAuth refresh succeeded. No upload in this step.');return
+           if sys.argv[1]!='publish' or os.environ.get('PUBLISH')!='true' or os.environ.get('GITHUB_REF')!='refs/heads/main':raise RuntimeError('Upload not authorized for this run')
+           d=json.loads(Path('episode.json').read_text())
+           meta=prepare(d,os.environ['YOUTUBE_PRIVACY'].strip().lower())
+           y=build('youtube','v3',credentials=creds,cache_discovery=False)
+           import plan
+           plan.remember('reserved')
+           try:
+            req=y.videos().insert(part='snippet,status',body=meta,media_body=MediaFileUpload('short.mp4',mimetype='video/mp4',resumable=True,chunksize=5*1024*1024))
+            response=None
+            while response is None:_,response=req.next_chunk(num_retries=3)
+           except Exception as error:
+            code=getattr(getattr(error,'resp',None),'status','unknown')
+            raise RuntimeError('YouTube upload did not confirm. HTTP '+str(code)+'. Check Studio before retrying this slot.') from None
+           vid=response['id']
+           if not re.fullmatch('[A-Za-z0-9_-]{6,20}',vid):raise RuntimeError('Invalid video ID')
+           actual=response.get('status',{}).get('privacyStatus','unknown')
+           plan.write(dict(video_id=vid,privacy=actual),'receipt.json')
+           print('YouTube:',vid,'visibility:',actual)
+           plan.remember('uploaded')
+           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:print('Uploaded https://youtu.be/'+vid+' ('+actual+')',file=f)
+           if meta['status']['privacyStatus']!=actual:raise RuntimeError('Video exists, visibility differs. Review YouTube Studio, do not re-upload.')
+          if __name__=='__main__':main()
+          KARMA_SOURCE
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            START=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+            export START
           fi
-
-          if [ -z "$FISH_VOICE_ID" ]; then
-            echo "::error::FISH_VOICE_ID is missing"
-            exit 1
-          fi
-
-          if [ "$FISH_MODEL" != "s3-pro-free" ] && [ "$FISH_MODEL" != "s3-pro" ]; then
-            echo "::error::Invalid Fish Audio model"
-            exit 1
-          fi
-
-          echo "Fish Audio configuration ready"
-          echo "Fish Audio model: $FISH_MODEL"
-
-      - name: Generate video
-        if: steps.gate.outputs.publish == 'true'
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
-          FISH_VOICE_ID: ${{ vars.FISH_VOICE_ID }}
-          FISH_MODEL: ${{ vars.FISH_MODEL || 's3-pro-free' }}
-        run: |
-          python generate_short.py
-
-      - name: Validate video
-        if: steps.gate.outputs.publish == 'true'
-        run: |
-          test -s output/short.mp4
-          test -s output/voice.mp3
-          ffprobe -v error output/short.mp4
-
-      - name: Save video artifact
-        if: steps.gate.outputs.publish == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: serial-short-${{ github.run_id }}
-          path: |
-            output/short.mp4
-            output/voice.mp3
-            output/voice_raw.mp3
-            output/script.txt
-            output/script_clean.txt
-            output/fish_script.txt
-            output/subtitles.ass
-            output/episode.json
-            output/next_state.json
-          retention-days: 7
-
-      - name: Upload to YouTube
-        if: steps.gate.outputs.publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.test_only == false)
+          python plan.py start
+      - name: Verify KarmaVibe OAuth without uploading
+        if: steps.record.outputs.skip != 'true'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'private' }}
         run: |
-          python upload_youtube.py
-
-      - name: Commit continuity after upload
-        if: steps.gate.outputs.publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.test_only == false)
+          set -euo pipefail
+          python youtube.py check
+      - name: Write a standalone American story
+        if: steps.record.outputs.skip != 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL || 'claude-sonnet-4-6' }}
         run: |
-          cp output/next_state.json story_state.json
-
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-
-          git add story_state.json
-
-          if git diff --cached --quiet; then
-            echo "No continuity changes to commit."
-          else
-            git commit -m 'Advance mystery serial after upload'
-            git push
-          fi
+          set -euo pipefail
+          python plan.py generate
+      - name: Install rendering tools
+        if: steps.record.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libsndfile1
+          python -m pip install --disable-pip-version-check kokoro-onnx==0.6.1 'numpy>=2.0.2,<3' 'scipy>=1.14,<2' 'pillow>=11,<14' cairocffi==1.7.1
+      - name: Fetch and verify English voices
+        if: steps.record.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          base="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
+          for file in kokoro-v1.0.onnx voices-v1.0.bin; do
+            curl --fail --silent --show-error --location --retry 4 --max-time 360 "$base/$file" -o "$file"
+          done
+          echo '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  kokoro-v1.0.onnx' | sha256sum --check
+          echo 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin' | sha256sum --check
+      - name: Record US English voices
+        if: steps.record.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          cat > voice.py <<'KARMA_SOURCE'
+          import numpy as np, json, os, onnxruntime as ort
+          from kokoro_onnx import Kokoro
+          from scipy.signal import resample_poly
+          opt=ort.SessionOptions();opt.intra_op_num_threads=2;opt.inter_op_num_threads=1
+          v=Kokoro.from_session(ort.InferenceSession("kokoro-v1.0.onnx",sess_options=opt,providers=['CPUExecutionProvider']),'voices-v1.0.bin')
+          os.makedirs('speech',exist_ok=True)
+          R=22050
+          t=.1; seg=[]
+          D=json.load(open('episode.json'))
+          voices={'N':'af_heart'}
+          used=set(voices.values())
+          for role,design in D['cast'].items():
+           candidates={'woman':['af_bella'],'child':['af_sky'],'elder':['am_michael'],'cook':['am_onyx'],'father':['am_onyx'],'man':['am_fenrir'],'waiter':['am_fenrir'],'traveler':['am_echo']}[design]
+           voices[role]=next(k for k in candidates+['am_echo','am_eric','am_liam'] if k not in used)
+           used.add(voices[role])
+          for i,(place,s,person,other,speaker,mood,txt) in enumerate(D['beats']):
+           speed={'angry':1.045,'soft':.95,'sad':.94,'urgent':1.065,'shocked':.98,'calm':1.01,'happy':1.02}[mood]
+           if s=='end':speed=.925
+           if D['cast'].get(speaker)=='elder':speed*=.95
+           a,sr=v.create(txt,voice=voices[speaker],speed=speed,lang='en-us')
+           a=resample_poly(a,R,sr)
+           ix=np.where(abs(a)>.008)[0]
+           if not len(ix):raise ValueError('Empty dialogue')
+           a=a[max(0,ix[0]-950):ix[-1]+1250];a=a*np.minimum(2,.13/np.sqrt(np.mean(a*a)))
+           dur=len(a)/R
+           if not .16<dur<13:raise ValueError('Unusable voice segment')
+           np.save(f'speech/{i}.npy',a)
+           delay=1.2 if s=='end' else .55 if s=='tears' or txt.endswith('?') or i==len(D['beats'])-2 else .32 if mood in ('soft','sad') else .21
+           seg.append([s,txt,t,dur,t+dur+delay]);t=seg[-1][4]
+           print('Audio',i+1,round(t,1))
+          if not 48<t<150:raise ValueError('Outside duration limits')
+          json.dump(seg,open('times','w'))
+          KARMA_SOURCE
+          python -u voice.py
+      - name: Compose piano and scene sounds
+        if: steps.record.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          cat > music.py <<'KARMA_SOURCE'
+          import numpy as np,json
+          from scipy import signal as sg
+          from scipy.io import wavfile as wav
+          R=22050;S=json.load(open('times'));N=round(np.ceil(S[-1][4]*24)/24*R)
+          T=[row[2] for row in S]+[N/R]
+          n=np.arange(N)/R
+          random=np.random.default_rng(89)
+          def noise(size):return random.standard_normal(size)
+          def filt(a,f,typ='lowpass'):
+           return sg.sosfilt(sg.butter(2,f,btype=typ,fs=R,output='sos'),a)
+          def add(b,t,a):
+           start=round(R*t);m=min(len(a),len(b)-start)
+           if m>0:b[start:start+m]+=a[:m]
+          def arr(d):return np.arange(round(d*R))/R
+          def wet(a,d,decay,amp):
+           t=arr(d);imp=noise(len(t))*np.exp(-decay*t);imp[:350]=0
+           imp/=np.linalg.norm(imp);return a+amp*sg.fftconvolve(a,imp)[:N]
+          voice=np.zeros(N);music=voice.copy();fx=music.copy()
+          for i,(s,txt,start,d,e) in enumerate(S):
+           a=np.load(f'speech/{i}.npy')
+           a=filt(a,83,'highpass')
+           a+=.09*filt(a,2500,'highpass')
+           a=.59*np.tanh(a*2.23)
+           a*=.151/np.sqrt(np.mean(a*a));a[:210]*=np.linspace(0,1,210);a[-321:]*=np.linspace(1,0,321)
+           add(voice,start,a*(.91 if i in (23,29,34) else 1))
+          def note(t,m,lev=.04,len_=3.5):
+           u=arr(len_);f=440*2**((m-69)/12)
+           a=np.zeros(len(u))
+           for j,l in enumerate([1,.32,.113,.066,.037,.019],1):
+            p=2*np.pi*f*j*(1+.00019*j*j)*u
+            a+=l*(.55*np.sin(p)+.45*np.sin(p*1.0021))*np.exp(-u*(1+j*.34))
+           a*=(1-np.exp(-135*u))*np.minimum(1,(len_-u)*5)
+           add(music,t,lev*a)
+          def pad(t,m,lev,d):
+           u=arr(d);f=440*2**((m-69)/12);p=2*np.pi*f*u
+           y=np.sin(p+.21*np.sin(32*u))+.5*np.sin(p*1.005)+.25*np.sin(2.003*p)
+           add(music,t,y*lev*np.sin(np.pi*u/d)**1.4)
+          ch={'d':[38,45,53,57,64,65],'b':[34,41,50,53,60,62],'f':[41,48,53,57,60,67],'c':[36,43,52,55,62,64],'a':[33,40,52,55,61,64],'g':[31,38,50,53,58,62]}
+          def theme(st,step,keys,mel,vol=1):
+           for j,k in enumerate(keys):
+            time=st+j*step
+            a=ch[k]
+            for m in a[:4]:pad(time,m,.009*vol,step*1.46)
+            for b,k in [(0,0),(.25,2),(.375,3),(.76,4)]:
+             note(time+step*b,a[k],vol*(.066 if k==0 else .027))
+            for index,m in enumerate(mel[j]):
+             if m:note(time+.045+index*step/4,m,vol*.045)
+          D=json.load(open('episode.json'))
+          beats=D['beats']
+          rng=np.random.default_rng(D['seed'])
+          step=3.08+float(rng.random())*.6
+          progression=rng.choice(['dbfcbgca','fbcdgbcf','dgbcfbca','bfcdgcfa'])
+          for j,t in enumerate(np.arange(.45,T[-2]-.9,step)):
+           chord=ch[progression[j%8]]
+           for m in chord[:4]:pad(t,m,.008,step*1.39)
+           for ix,offset in [(0,0),(2,.25),(3,.375),(4,.75)]:note(t+offset*step,chord[ix],.046 if not ix else .023)
+           note(t+.05,int(rng.choice(chord[3:]))+12,.032)
+           if j%2:note(t+.49*step,int(rng.choice(chord[3:]))+12,.022)
+          for j,m in enumerate([41,48,57,60,65,69,72]):note(T[-2]+j*.085,m,.034)
+          rain=np.zeros(N)
+          def clink(t,f,vol):
+           u=arr(.44)
+           add(fx,t,vol*(np.sin(6.283*f*u)+.41*np.sin(6.283*f*1.49*u))*np.exp(-10*u)*(1-np.exp(-1200*u)))
+          for i,b in enumerate(beats):
+           loc,shot,primary,secondary,speaker,mood,txt=b
+           t=T[i];stop=T[i+1];start=int(t*R);end=int(stop*R)
+           rain[start:end]=.014 if loc in ('street','bus') else .003
+           if shot in ('walk','enter'):
+            for tick in np.arange(t+.12,min(stop,t+1.34 if shot=='enter' else stop),.31):
+             u=arr(.26);add(fx,tick,.32*filt(noise(len(u)),390)*np.exp(-23*u))
+           if shot=='give':
+            if D['prop'] in ('soup','key','watch'):clink((t+stop)/2,1203,.046)
+            else:
+             u=arr(.34);add(fx,(t+stop)/2,.025*filt(noise(len(u)),2600)*np.sin(u*9.24)**2)
+           if shot=='tears':music[start:end]*=.34
+           if shot=='enter' and loc=='diner':
+            clink(t,1450,.028);clink(t+.12,1831,.023)
+          def channel():
+           storm=filt(noise(N),[300,8200],'bandpass')+2*filt(noise(N),550)
+           return .82*(wet(voice,.42,13,.052)+wet(music,2,2.6,.4)+wet(fx,1,6,.21)+rain*storm/np.std(storm))
+          out=np.array([channel(),channel()]).T
+          out*=np.interp(n,[0,.07,T[-1]-.8,T[-1]],[0,1,1,0])[:,None]
+          if not np.isfinite(out).all() or np.std(out)<.035:raise RuntimeError('Audio check failed')
+          wav.write('mix.wav',R,np.int16(out*32767/max(1.,np.max(abs(out))/.94)))
+          KARMA_SOURCE
+          python music.py
+      - name: Animate scenes and captions
+        if: steps.record.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          cat > art.py <<'KARMA_SOURCE'
+          import cairocffi as ca, numpy as np, math, random, json,sys,os,io
+          from math import sin,cos,pi
+          from functools import lru_cache
+          from PIL import Image,ImageDraw,ImageFont
+          from contextlib import contextmanager
+          W,H=720,1280
+          S=json.load(open('times'))
+          @lru_cache(None)
+          def rgb(s):return tuple(i/255 for i in bytes.fromhex(s))
+          def color(s,a=1):
+           if isinstance(s,str):c.set_source_rgba(*rgb(s),a)
+           else:c.set_source(s)
+          def fill(s,a=1):
+           color(s,a);c.fill()
+          def grad(y,h,*cols,x=0,w=0):
+           g=ca.LinearGradient(x,y,x+w,y+h)
+           for i,col in enumerate(cols):g.add_color_stop_rgb(i/(len(cols)-1),*rgb(col))
+           return g
+          def glow(x,y,r,col,a):
+           z=ca.RadialGradient(x,y,0,x,y,r);v=rgb(col)
+           for i,b in [(0,a),(.36,a*.49),(1,0)]:z.add_color_stop_rgba(i,*v,b)
+           c.set_source(z);c.rectangle(x-r,y-r,r*2,r*2);c.fill()
+          @contextmanager
+          def at(x=0,y=0,z=1,rot=0,flip=1):
+           c.save();c.translate(x,y);c.rotate(rot);c.scale(z*flip,z);yield;c.restore()
+          def R(x,y,w,h,s,a=1):c.rectangle(x,y,w,h);fill(s,a)
+          def E(x,y,w,h,s,a=1,angle=0):
+           c.save();c.translate(x,y);c.rotate(angle);c.scale(max(.01,w),max(.01,h));c.arc(0,0,1,0,2*pi);c.restore();fill(s,a)
+          def path(args):
+           c.move_to(*args[0])
+           for p in args[1:]:
+            if len(p)==2:c.line_to(*p)
+            else:c.curve_to(*p)
+          def P(s,*args,a=1):path(args);fill(s,a)
+          def L(s,d,*args,a=1):
+           path(args);color(s,a);c.set_line_width(d);c.stroke()
+          def label(x,y,t,z,s,font='DejaVu Serif'):
+           c.select_font_face(font,0,1);c.set_font_size(z);ext=c.text_extents(t);color(s);c.move_to(x-ext[2]/2-ext[0],y);c.show_text(t)
+          def ease(t):
+           t=min(1,max(0,t));return t*t*(3-2*t)
+          def rain(t,d=1):
+           for i in range(110*d):
+            x=(i*183.33-t*119)%920-80;y=(i*741.77+t*(610+i%5*108))%1500-85
+            L('dcfaff',1+i%2,(x,y),(x-5,y+20+i%5*4),a=.09+.055*(i%4))
+          def pendant(x,y,z=1):
+           with at(x,y,z):
+            R(-3,-600,6,605,'281d20');E(0,35,43,50,'fff3bd')
+            P('442329',(-90,32),(-61,18,-64,-33,-13,-34),(-12,-59),(12,-59),(13,-34),(67,-28,54,10,90,32))
+            E(0,33,90,10,'ffa74b');E(0,33,77,8,'fff9c0');glow(0,50,230,'ffc258',.5)
+          def city(t):
+           R(-600,-500,2000,2500,grad(0,1130,'0c1b33','3e7480','153044','0c1729'))
+           for i in range(13):
+            x=i*105-270;h=165+(i*161)%294;R(x,h,106,875-h,'132b40' if i%3 else '1e3b4e')
+            for j in range(3):
+             for k in range(6):
+              if (i*211+j*17+k*3)%7<=1:R(x+10+30*j,h+60*k+18,14,25,'ffca72',.28+.13*(i%4))
+           for x,y in [(78,568),(564,478),(320,617),(704,630),(443,700)]:
+            R(x,y,7,300,'101c2b');E(x,y,19,11,'fffad3');glow(x,y,100,'ffbc55',.8)
+            for j in range(14):E(x+12*sin(j*2),870+j*24,10+j*1.8,2.7,'ffc384',.43-j*.02)
+           for i in range(45):E((i*193)%830-35,500+(i*171.3)%325,6+i%14,6+i%14,['9ce1fa','ffe6ab','ff9637'][i%3],.05+.1*(i%3))
+           rain(t)
+          def cafe(t,kind='front'):
+           R(-700,-600,2200,2400,grad(0,1250,'231722','844630','3f2328','150f1a'))
+           if kind=='kitchen':
+            for i in range(14):
+             for j in range(10):R(i*79-200,j*69+80,76,66,['9b6341','895135','a6653a'][i*j%3])
+            for y in (270,504):
+             R(-90,y,990,34,'442427');R(-90,y,990,5,'dea363')
+             for j in range(6):
+              x=j*140+40
+              for u in range(3+j%3):E(x,y-9-11*u,58,11,'533535');E(x,y-15-11*u,58,10,'dfbf94')
+            R(-99,637,960,540,'231620');glow(380,480,610,'ffb340',.22)
+           else:
+            c.save();c.rectangle(-55,68,830,730);c.clip();city(t);c.restore()
+            for x in (-10,190,525,715):
+             R(x-13,50,26,754,'311d22');R(x-9,55,3,750,'b16c3e')
+            for y in (75,302,792):
+             R(-80,y,900,22,'362129');R(-80,y,900,4,'c0824c')
+            for i in range(27):
+             x=(i*175.8)%734;y=(i*318.22+t*15)%625+120
+             E(x,y,2,4,'e2efff',.29);L('a8daec',1,(x,y),(x,y-23),a=.22)
+            for x in (-30,745):glow(x,420,298,'fe9d3c',.44)
+            R(-200,808,1200,217,'472529')
+            for j in range(24):R(j*53-210,810,5,214,'271722')
+           for x in (90,625):pendant(x,127 if x==625 else 205,.77 if x==90 else .95)
+          def table(y):
+           R(-460,y,1600,900,grad(y,400,'ad5931','733521','331820'))
+           for j in range(28):
+            x=(j*238)%1271-270;b=y+8+(j*43)%345;L('482124' if j%2 else 'f8af62',j%4+1,(x,b),(x+140,b+1,x+50,b+3,x+397,b-3),a=.24)
+           L('efa966',5,(-460,y),(1120,y))
+          def coin(x,y,z):
+           with at(x,y,z):
+            E(0,5,30,21,'633020');E(0,0,30,21,'ffda76');E(1,0,25,17,'b77d40');E(0,0,19,14,'e4b570');label(0,8,'1',20,'8d4e27')
+          def citrus(x,y,z=1,rot=0):
+           with at(x,y,z,rot):
+            E(0,3,54,33,'8d5324');E(0,-1,54,33,'ffc013');E(0,-3,51,29,'fffbc7');E(0,-3,44,24,'ffdc39')
+            for i in range(10):
+             a=i*pi/5;L('fffacf',2,(0,-3),(45*cos(a),-3+24*sin(a)))
+            E(0,-3,7,4,'fffbd0');E(-14,-17,9,2,'fffef0',.9,-.21)
+          def steam(x,y,z,t):
+           with at(x,y,z):
+            for i in range(4):
+             q=(i*.25+t*.35)%1;b=sin(t*2+i)*26;u=i*47-72
+             L('fff9dc',7+7*q,(u,-15-86*q),(u+b,-60-95*q,u-40,-73-140*q,u+5+b,-118-127*q),a=.29*sin(q*pi))
+          def bowl(x,y,z,t,n=0):
+           with at(x,y,z):
+            E(0,113,208,57,'271322',.48);E(0,100,197,58,'9f6953');E(0,94,199,58,'ffe8bf');E(0,94,181,48,'c09477');E(0,96,177,43,'f1cca1')
+            P(grad(0,114,'fff5db','edc39b','885345'),(-150,0),(-141,151,141,151,150,0))
+            L('2f6265',7,(-148,16),(-84,67,86,67,148,16))
+            E(0,0,151,44,'ffefd0');E(0,0,141,37,'ae5628');E(0,6,137,31,grad(-26,62,'dc6124','ffae2f','ffe177'))
+            for i in range(24):
+             a=i*4.301;r=(i*17)%109;E(r*cos(a),r*sin(a)*.2+6,3+i%5,1+i%3,['ae451f','70812a','ffed90'][i%3],.87,a*.08)
+            L('fff6bd',3,(-124,9),(-98,21,-90,20,-70,22),a=.87)
+            if n:citrus(87,118,.78,-.22)
+            if n==2:citrus(132,101,.81,.2)
+            steam(0,-18,1,t)
+          def palm(x,y,z,flip=1,closed=0,coins=False):
+           with at(x,y,z,flip=flip):
+            P('a65637',(-120,-19),(-49,-20),(-12,-47,25,-29,64,-24),(122,-36,142,-4,96,14),(14,62,3,66,-58,34),(-120,37))
+            for j in range(4):
+             b=-28+j*13
+             L('a75237',25,(4,b),(84-j*4,b-7),(112-j*8,b-16))
+             L('f5ac6c',20,(2,b-2),(83-j*4,b-9),(112-j*8,b-18))
+            E(-3,1,71,43,'ec995f');L('bf643a',3,(-45,-4),(-17,5,-13,21,-11,31))
+            if coins:
+             for u,v in [(52,-13),(5,-20),(23,1),(-18,6)]:coin(u,v,.74)
+            for j in range(4):
+             b=-28+j*13
+             if closed>.08:
+              L('af5938',25,(106-j*6,b-14),(105-j*5-115*closed,b-15))
+              L('eea061',20,(106-j*6,b-16),(105-j*5-115*closed,b-17))
+            L('a55437',31,(-66,12),(-45,-15,-35,-20,-4,-32+closed*21))
+            L('ffb97e',24,(-66,8),(-45,-18,-35,-25,-4,-37+closed*21))
+          def person(kind,x,y,z,flip=1,tilt=0,mood=0,speak=0,reach=0,cry=0,gaze=0,stride=0):
+           old=kind in ('old','hasan');silver=kind=='old'; chef=kind=='chef';mum=kind=='mum';kid=kind=='kid'; guest=kind=='guest'
+           hair='e4dac0' if silver else '504040' if old else '241923' if not chef else '534644'
+           jacket,light={'old':('293443','465968'),'hasan':('5e342f','a5583a'),'mum':('6e3034','aa4b39'),'chef':('bc997e','fff2d0'),'guest':('203644','385962'),'kid':('b05525','f89933')}.get(kind,('ac8069','fff0ce'))
+           if kind not in ('wait','chef'):jacket,light=palette[(seed+list(kinds.values()).index(kind))%len(palette)]
+           skin='ffbb7d';sh='d9774d';ink='41202a'
+           with at(x,y,z,flip=flip):
+            if stride:
+             L(jacket,58,(62,157),(95,244),(125-120*stride,327));E(125-120*stride,342,23,32,skin)
+            for i in (-1,1):
+             with at(i*45,345,1,stride*i):
+              L('232333',68,(0,-15),(0,108),(0,231));E(17,237,54,23,'191622')
+            if mum:E(-45,19,83,135,'2a1923')
+            P(grad(90,228,light,jacket),(-124,386),(-118,217,-165,133,-47,92),(36,88),(116,112,99,214,114,386))
+            P('9b4939',(-49,53),(28,63),(33,126),(0,160),(-49,108))
+            if kind in ('wait','chef'):
+             P('ffedce',(-63,87),(9,144),(-13,162),(-76,103))
+             P('fff2d4',(32,90),(11,145),(49,154),(51,108))
+             if not chef and not silver:
+              L('142334',15,(-59,112),(-44,195));L('142334',15,(52,114),(69,200))
+              P('1a3441',(-55,181),(72,181),(95,320),(112,358),(112,395),(-110,395),(-103,312))
+              L('b08258',2,(-47,190),(64,190));E(-42,197,5,5,'ffb241');E(60,197,5,5,'ffb241')
+              P('261522',(-14,122),(9,132),(33,122),(31,148),(9,140),(-14,150))
+             else:
+              for k in range(3):
+               for j in [-1,1]:E(8+39*j,186+45*k,6,6,'422232')
+            elif old or guest:
+             P('192838',(-60,110),(6,164),(50,121),(26,384),(-21,384))
+             P(light,(-65,82),(-99,127),(-60,153),(-82,177),(-6,284),(-34,113))
+             P(light,(39,91),(81,126),(59,148),(80,161),(24,256))
+             if old:
+              P('882c2a',(-61,92),(46,109),(44,230),(17,226),(1,151),(-64,125))
+              L('bc4431',28,(-66,92),(-47,131,9,139,52,108))
+              L('f07c41',3,(-70,96),(-50,128,-7,133,40,116))
+             else:L('445c61',27,(-67,86),(-30,141,50,113,63,85))
+            else:
+             L('ffcca1' if mum else 'ffcf53',22,(-55,98),(-52,153,44,161,42,98))
+            if reach:
+             xx=83+116*reach;yy=308-131*reach
+             L(jacket,62,(-103,153),(-77,260),(xx-42,yy+6));L(light,49,(-108,151),(-78,249),(xx-42,yy))
+             palm(xx,yy,.49,1,.15)
+            else:
+             L(jacket,63,(-99,157),(-116,263),(-110+stride*96,367))
+             L(light,41,(-110,151),(-129,253),(-121+stride*96,350))
+             E(-110+stride*96,394,23,32,skin)
+            with at(0,71,1,tilt+.018*sin(T*2)):
+             c.translate(0,-71)
+             if guest:E(-20,-5,101,131,'162837')
+             if chef:
+              for a,b in [(-77,-107),(-50,-134),(-14,-145),(27,-140),(62,-127),(80,-98)]:E(a,b,40,43,'ffefd6')
+              R(-94,-103,185,48,'debea4');R(-90,-99,181,34,'fff3da')
+             E(-15,-24,91,94,hair)
+             P(grad(-71,153,'f09558',skin,'f9aa71'),(-72,-58),(-34,-120,62,-104,75,-53),(80,-29,75,-13,80,11),(83,56,70,90,27,96),(-22,105,-65,67,-74,25))
+             P(sh,(-74,-33),(-18,-103,55,-45,76,-40),(66,-65,53,-96,4,-95),(-71,-101),(-76,-22))
+             P(sh,(-67,-40),(-38,-26,-59,71,9,91),(-45,84,-72,49,-74,28))
+             if not chef and not silver:
+              P(hair,(-83,11),(-113,-45,-77,-114,-27,-119),(3,-121,6,-145,45,-124),(70,-114,90,-128,87,-139),(107,-94,81,-76,71,-72),(18,-40,-25,-80,-47,-40),(-61,-15),(-61,13))
+              if not old and not guest:
+               P(hair,(-70,-55),(-50,-99,19,-150,80,-99),(93,-86,97,-68,90,-58),(67,-87,20,-46,-22,-56),(-11,-52,-7,-48,-4,-44),(-39,-40,-47,-55,-70,-29))
+               L('6b3c33',6,(-73,-72),(-22,-137,27,-91,63,-114))
+               L('58312b',3,(-65,-67),(-13,-102,20,-79,51,-96))
+             E(-70,16,21,26,sh);E(-70,13,19,23,skin);L(sh,5,(-79,10),(-78,0,-60,8,-69,23))
+             if old or guest:
+              beard='d4c6ae' if silver else hair
+              P(beard,(-58,21),(-12,65,-10,37,23,41),(48,50,59,27,78,23),(84,67,66,105,29,111),(-26,108,-51,81,-58,21))
+              if old:
+               P('9c7c67' if silver else '35242a',(-55,43),(-19,109,50,111,73,68),(39,132,-37,110,-55,43))
+              if silver:
+               P(grad(-122,79,'737575','383c47'),(-105,-40),(-110,-139,18,-153,86,-85),(100,-70),(56,-48),(-54,-44))
+               L('b79970',3,(-98,-61),(-38,-74,43,-70,88,-79))
+               P('262733',(-68,-47),(0,-67,122,-85,117,-65),(112,-48,40,-49,-68,-47))
+               L('cca771',2,(-88,-87),(-50,-132,56,-106,76,-80))
+             if guest:
+              P('314655',(-106,11),(-156,-189,66,-177,94,-42),(63,-53,-21,-107,-67,-27),(-88,31))
+              L('64969a',4,(-116,-47),(-76,-162,55,-142,87,-61))
+             if old or chef:
+              for j in range(2):L('c56c4a',1.4,(-17,-43+j*6),(4,-40+j*5,32,-45+j*6,45,-43+j*6),a=.77)
+             blink=abs((T+.31*z)%3.44-1.72)<.073
+             for i,(ex,ew) in enumerate([(-12,17),(58,12)]):
+              ey=0 if i==0 else -2
+              E(ex-5,ey+20,ew+4,8,'f56242',.32)
+              with at(ex,ey,ew/17):
+               if blink:L(ink,4,(-17,1),(0,5),(16,1))
+               else:
+                E(0,0,18,12,'fff4d9')
+                u=6+gaze*8;E(u,0,9.3,11,'64322b');E(u,1,6.6,9,'231824');E(u+3,-4,2.5,2.5,'fff6c8')
+                L(ink,4,(-18,0),(-13,-15,11,-16,18,-4))
+               if old or chef:L('c06b4b',1.6,(-17,13),(-3,19,6,16,13,13))
+               if cry:
+                E(1,10,11,3,'f5fffa',.91)
+                if i==0:
+                 yy=11+50*ease(cry)
+                 L('fffade',3,(-5,11),(-9,yy),a=.71);E(-9,yy,4,6,'ddfffe',.85)
+               dy=mood*(1 if i==0 else -1)
+               L('bf663b',9,(-19,-22+dy*9),(0,-28,10,-22,19,-22-dy*8))
+               L(hair if not chef else '3a2731',9,(-20,-25+dy*9),(0,-31,10,-25,19,-25-dy*8))
+             P('df7245',(27,-10),(44,14),(51,21,46,27,24,26))
+             L('b95836',2.4,(46,18),(52,27,36,30,27,27))
+             L('ffde94',3,(28,-2),(36,15))
+             smile=expression
+             yy=54 if old or chef else 51
+             if speak>.09:
+              E(31,yy,13+speak*4,3+speak*9,ink)
+              E(30,yy+3+speak*5,9*speak,3*speak,'d97166')
+              L('fff4d7',2+speak*2,(22,yy-4*speak),(40,yy-5*speak))
+             else:L(ink,3.2,(10,yy),(21,yy+9*smile,39,yy+9*smile,48,yy-2))
+             if old or chef:
+              for f in [-1,1]:
+               with at(31,34,1,0,f):P(hair,(0,3),(16,-5,19,10,39,14),(27,22,5,17,0,9))
+             if old or guest:
+              for u,b in [(-76,-70),(-56,21),(61,-57)]:E(u,b+5*sin(T*2+u),1.7,5,'b8f1ff',.68)
+          def chair(x,y,z):
+           with at(x,y,z):
+            for u in [-1,1]:
+             L('381923',23,(u*103,0),(u*115,434));L('ab5931',12,(u*103,0),(u*115,434))
+            R(-119,0,238,85,'603124');R(-119,0,238,65,'a4562b')
+            L('f19b55',5,(-112,6),(114,6));R(-132,230,261,35,'612620');R(-132,225,261,19,'cf7843')
+          def stop():
+           R(-100,144,1020,68,'122333');R(-100,152,1020,9,'728897');R(593,211,31,799,'162738')
+           R(-100,211,694,686,'74bfc6',.1);R(10,210,24,795,'122435')
+           R(-32,744,704,95,'452d2c');R(-34,852,707,34,'452d2c');R(-34,852,707,5,'c07f49')
+           R(486,241,191,107,'f8dfa7');R(495,250,173,89,'254256');label(580,309,'BUS STOP',29,'fff4cb','DejaVu Sans')
+          @lru_cache(None)
+          def volume(i):
+           data=np.load(f'speech/{i}.npy')
+           return np.sqrt(np.mean(np.pad(data,(440,882))[:(len(data)//882+1)*882].reshape(-1,882)**2,axis=1))
+          D=json.load(open('episode.json'));seed=D['seed']
+          kinds=dict(man='plain',woman='mum',elder='old',child='kid',waiter='wait',cook='chef',traveler='guest',father='hasan')
+          palette=[('314558','527b8a'),('7c3837','bb5042'),('874228','de843f'),('224143','3d8179'),('4c3158','805785'),('3a3959','496296'),('733431','ac6554'),('4e633a','86a24f')]
+          def backdrop(loc,t):
+           if loc in ('bus','street'):
+            city(t)
+            if loc=='bus':stop()
+            else:
+             for x in [-60,207,470]:
+              R(x,194,254,622,'452533');R(x+17,270,218,439,grad(270,469,'e8af53','a64f31'))
+              R(x+123,270,10,435,'452533');R(x+21,510,221,11,'452533')
+             R(-150,127,1200,111,'251a2d');label(358,207,'MAIN STREET',46,'fee2a9')
+           elif loc=='park':
+            R(-200,-150,1200,1680,grad(-80,1197,'386573','ffbd69','995241'))
+            E(511,330,109,109,'fff3c4');glow(513,325,391,'ffdb68',.65)
+            for j in range(9):
+             x=j*108-84;R(x,360,18,503,'443139')
+             for k in range(3):E(x+28*cos(k*4),350+86*sin(j*4+k),100,100,['465948','88603a','326057'][(k+j)%3])
+            R(-132,740,1050,560,'385443');P('b48155',(223,740),(449,740),(942,1296),(-257,1296))
+            for x in (115,551):R(x,592,24,298,'382633')
+            for y in (594,653,759):R(59,y,562,49,'753c2e');R(59,y,562,8,'c57b4a')
+            for j in range(22):E((j*117+t*55)%859-70,(j*193+t*79)%1000,8,3,'ffc05a',.8,j+t*2)
+           elif loc in ('library','classroom','laundry','home'):
+            R(-230,-220,1300,1790,grad(0,1010,'452535','b26443','341c2a'))
+            if loc=='library':
+             for j in range(4):
+              for k in range(20):
+               x=k*46-89;y=j*166+240;h=102+(k*19+j*33)%54
+               R(x,y-h,42,h,palette[(k*5+j+seed)%8][0]);R(x,y-h+13,42,5,'ffdc93',.62);R(x+14,y-h+33,14,46,'ffdc93',.34)
+              R(-180,y,1090,17,'3c2128');R(-180,y,1090,4,'d29753')
+            elif loc=='classroom':
+             R(21,203,678,476,'ba8148');R(36,218,648,443,'274744')
+             label(360,302,'A   B   C      1   2   3',45,'dfdbbc')
+             for x in (147,369,575):chair(x,642,.8)
+            elif loc=='laundry':
+             label(360,212,'LAUNDRY',55,'fff4ce')
+             for x in (-50,220,490):
+              R(x,274,259,529,'a0a6a3');R(x+11,285,237,79,'f5d59b')
+              E(x+129,509,114,120,'eae0c7');E(x+129,509,99,104,'273c51')
+              E(x+129,509,86,47,'7397a3',.81,t*2)
+            else:
+             R(123,113,478,516,'5a3332');R(143,134,438,457,grad(132,458,'284363','faaf62'))
+             R(353,130,16,465,'382531');R(143,346,438,17,'382531')
+             for x in (39,357,675):E(x,824,200,195,'7f3530');E(x,764,186,162,'aa5943')
+             R(-82,862,915,98,'723030')
+            pendant(97,137,.79);glow(602,284,338,'ffd272',.26)
+           else:cafe(t,'kitchen' if loc=='kitchen' else 'front')
+          def item(x,y,z,ang=0):
+           with at(x,y,z,ang):
+            p=D['prop']
+            if p=='soup':bowl(0,0,.63,T,2)
+            if p=='key':
+             L('814829',27,(-50,9),(82,9));L('efb650',19,(-50,5),(82,5));E(-61,4,46,46,'fcd57e');E(-61,4,26,26,'693b30')
+             for u in (45,73):R(u,8,14,29,'e2a448')
+            if p in ('letter','ticket'):
+             R(-99,-60,198,136,'995436');R(-99,-63,198,127,'ffe9b0')
+             if p=='letter':
+              P('efc48d',(-99,-62),(0,23),(99,-62));E(0,12,19,19,'be4433')
+             else:
+              label(0,-4,'ADMIT ONE',23,'692b2a');R(-72,19,144,10,'c17c41')
+            if p=='book':
+             R(-77,-98,154,201,'15283c');R(-69,-94,145,193,'ead8bc');R(-74,-103,145,186,'306084');R(-63,-103,7,185,'193149')
+             for y in (-83,59):R(-49,y,104,3,'f4b861')
+             label(2,1,'POEMS',22,'ffeab1');P('bb4036',(27,75),(45,75),(45,117),(36,111),(27,117))
+            if p=='ball':
+             E(0,1,86,86,'eee4cc')
+             for f in (1,-1):
+              with at(flip=f):
+               L('bc4631',5,(43,-73),(9,-18,9,18,43,73))
+               for j in range(-3,4):L('bc4631',3,(10+j*j*2,j*15),(30+j*j*2,j*15+3))
+            if p=='watch':
+             R(-29,-107,58,216,'67392c');E(0,0,71,71,'bd853f');E(0,0,62,62,'fff3d1');L('43252a',7,(0,-44),(0,0),(35,15));E(0,0,7,7,'e44f27')
+            if p=='gift':
+             R(-92,-42,184,123,'b53c31');R(-101,-63,202,37,'e55c36');R(-14,-64,28,146,'f9bc43')
+             for f in (-1,1):E(28*f,-75,36,14,'ffce57',1,-.55*f)
+            if p=='flowers':
+             for k in range(5):
+              x=37*k-74;y=-79+abs(k-2)*28;L('50814a',9,(0,93),(x,y))
+              for j in range(6):E(x+19*cos(j*1.047),y+18*sin(j*1.047),16,16,['e65342','ff9845','fff2b0'][k%3])
+              E(x,y,13,13,'9d492d')
+             R(-25,45,50,16,'d43132')
+          def lines(txt,size,width):
+           while True:
+            f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',size)
+            rows=['']
+            for w in txt.split():
+             if f.getlength((rows[-1]+' '+w).strip())>width:rows.append(w)
+             else:rows[-1]=(rows[-1]+' '+w).strip()
+            if len(rows)<=3 and all(f.getlength(r)<=width for r in rows):return f,rows
+            size-=2
+            if size<14:raise ValueError('Caption too long')
+          @lru_cache(None)
+          def caption(txt,end,dialog):
+           w=604
+           f,rows=lines(txt,45 if end else 43,w)
+           im=Image.new('RGBA',(W,300));d=ImageDraw.Draw(im)
+           for k,row in enumerate(rows):
+            y=150+(k-(len(rows)-1)/2)*(f.size+12)
+            d.text((349,y),row,font=f,fill='#ffdc82' if dialog or end and k==len(rows)-1 else '#fffaf1',anchor='mm',stroke_width=4,stroke_fill='#160d1b')
+           buf=io.BytesIO();im.save(buf,format='PNG');buf.seek(0);return ca.ImageSurface.create_from_png(buf)
+          @lru_cache(None)
+          def split(i):
+           txt=S[i][1];words=txt.split()
+           if len(txt)<46 or len(words)<5 or S[i][0]=='end':return [txt],2
+           k=min(range(2,len(words)-1),key=lambda k:abs(len(' '.join(words[:k]))-len(txt)/2)-(5 if words[k-1][-1] in ',.?!' else 0))
+           a,b=' '.join(words[:k]),' '.join(words[k:]);wave=volume(i)
+           fraction=len(a)/len(txt)
+           j=min(range(len(wave)),key=lambda j:abs(j/len(wave)-fraction)**2+.22*wave[j])
+           return [a,b],j/len(wave)
+          def frame(t):
+           global c,scene,T,expression
+           T=t;i=next((j for j,b in enumerate(S) if t<b[4]),len(S)-1)
+           loc,scene,A,B,speaker,m,txt=D['beats'][i]
+           _,_,start,d,end=S[i];v=max(0,t-start);u=v/d;q=ease(v/(end-start))
+           surf=ca.ImageSurface(ca.FORMAT_RGB24,W,H);c=ca.Context(surf);c.set_line_cap(1);c.set_line_join(1)
+           talk=0
+           if speaker!='N' and u<1:
+            wave=volume(i);talk=min(1,wave[int(u*len(wave))]*13)*(.19+.78*abs(sin(t*14.7)))
+           def who(key,x,y,z,f,reach=0,walk=0):
+            global expression
+            kind=kinds[D['cast'][key]];main=key==A
+            expression=dict(angry=-.9,happy=.98,sad=-.65,shocked=-.34,soft=.19,urgent=-.6,calm=.01)[m] if main else (.55 if m=='happy' else -.12)
+            tilt=.14 if m=='sad' else -.045 if m=='shocked' else .02
+            if kind=='kid' and scene not in ('tears','close'):y+=102;z*=.81
+            person(kind,x,y+4*sin(3*t+x*.008)+abs(walk)*17,z,f,tilt+.036*sin(4*t),-.87 if m=='angry' else .71 if m in ('sad','shocked') else .1,talk if key==speaker else 0,reach,ease(u*1.25) if scene=='tears' and main else 0,-.29+.22*sin(t*2.6),walk)
+           f=1 if (i+seed)%2 else -1
+           def X(x):return x if f==1 else W-x
+           with at(360,515,1.02+.08*(q if i%3 else 1-q)):
+            c.translate(-360,-515);backdrop(loc,t)
+            if scene in ('detail','end'):
+             table(532);item(357,605,1.61+.15*q,.06*sin(t));glow(440,528,269,'ffdc85',.18)
+            elif scene in ('close','tears','hold'):
+             who(A,X(300),427,1.75 if scene=='hold' else 2.16,f,.28 if scene=='hold' else 0)
+             if scene=='hold':item(X(453),736-34*q,1.06,f*.09)
+            elif scene in ('walk','enter'):
+             if scene=='enter':who(B,X(587),449,1.01,-f)
+             who(A,X((-90+329*ease(v/1.4)) if scene=='enter' else 87+511*q),404,1.06,f,0,.75*sin(10*t) if scene=='walk' or v<1.35 else 0)
+            else:
+             size=1 if scene=='wide' else 1.32
+             if scene=='seat':
+              chair(158,552,1.15);chair(568,552,1.15)
+             who(B,X(556),483,size,-f,.16+.47*q if scene=='give' else 0)
+             who(A,X(171),441,size,f,.76-.36*q if scene=='give' else .12 if m=='angry' else 0)
+             if scene=='give':item(X(294+142*q),685-26*sin(q*pi),.79,-f*.12)
+             if scene=='seat' or loc in ('kitchen','diner','library','home','classroom') and scene!='wide':table(826)
+            if loc in ('bus','street'):rain(t+7)
+           g=ca.LinearGradient(0,0,0,H)
+           for b,a in [(0,.42),(.22,0),(.57,0),(.78,.51),(1,1)]:g.add_color_stop_rgba(b,.055,.034,.071,a)
+           R(0,0,W,H,g)
+           if scene=='end':
+            R(0,0,W,H,'170e1b',.62)
+            c.set_source_surface(caption(txt,True,False),0,211);c.paint()
+            label(360,916,'KarmaVibe',38,'fff8d3','DejaVu Serif')
+            R(0,0,W,H,'170e1b',ease((t-end+.63)/.63))
+           else:
+            chunks,cut=split(i)
+            c.set_source_surface(caption(chunks[int(len(chunks)>1 and u>cut)],False,speaker!='N'),0,799);c.paint()
+            with at(88,77,.27):citrus(0,0,1,-.25)
+            label(192,86,'KarmaVibe',26,'fff1cc','DejaVu Sans')
+           return surf
+          if __name__=='__main__':
+           for idx in range(int(sys.argv[1]),int(sys.argv[2])):sys.stdout.buffer.write(frame(idx/24).get_data())
+          KARMA_SOURCE
+          cat > render <<'KARMA_SOURCE'
+          set -euo pipefail
+          frames=$(python -c 'import json,math; print(math.ceil(json.load(open("times"))[-1][4]*24))')
+          workers=${WORKERS:-2}
+          pids=()
+          : > concat
+          for ((j=0;j<workers;j++)); do
+            printf "file 'part%s.mp4'\n" "$j" >> concat
+            (python art.py $((frames*j/workers)) $((frames*(j+1)/workers)) | ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgr0 -video_size 720x1280 -r 24 -i - -filter_threads 1 -c:v libx264 -threads 2 -pix_fmt yuv420p -crf 17 -preset veryfast -g 48 "part$j.mp4") &
+            pids+=("$!")
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          ffmpeg -v error -y -f concat -safe 0 -i concat -c copy picture.mp4
+          KARMA_SOURCE
+          bash render
+      - name: Check video and audio
+        if: steps.record.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          cat > finish <<'KARMA_SOURCE'
+          set -euo pipefail
+          ffmpeg -loglevel error -y -i picture.mp4 -i mix.wav -c:v copy -c:a aac -b:a 160k -ar 44100 -movflags +faststart short.mp4
+          ffprobe -v error -show_entries stream=codec_name,duration,nb_frames,width,height -of json short.mp4 > report.json
+          python - <<'PY'
+          import json, math
+          v,a=json.load(open('report.json'))['streams']
+          assert v['codec_name']=='h264' and (v['width'],v['height']) == (720,1280)
+          assert a['codec_name']=='aac' and abs(float(v['duration'])-float(a['duration']))<.08
+          assert int(v['nb_frames'])==math.ceil(json.load(open('times'))[-1][4]*24)
+          print(v,a)
+          PY
+          ffmpeg -v error -xerror -i short.mp4 -f null -
+          KARMA_SOURCE
+          bash finish
+      - name: Save the movie and script
+        if: steps.record.outputs.skip != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: KarmaVibe-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            short.mp4
+            episode.json
+            report.json
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
+      - name: Upload once and confirm YouTube visibility
+        if: steps.record.outputs.skip != 'true' && env.PUBLISH == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python youtube.py publish
