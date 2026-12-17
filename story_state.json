@@ -1,5 +1,5 @@
 {
-  "next_part": 3,
+  "next_part": 4,
   "series_id": 3,
   "series_plan": {
     "title": "The Hollow at Pembrook",
@@ -129,7 +129,14 @@
       "summary": "Nora interviews Maren Lyle at the general store and notices Maren's physical fear response is specific to Owen Falk's name. Falk introduces himself with practiced warmth and offers a dinner invitation Nora refuses. Back at the cabin, Nora discovers a torn page from Ruth's notebook hidden inside a field guide, listing seven family surnames alongside the words 'original grant, oral transmission,' suggesting Ruth had uncovered a significant land rights connection tied to oral folk tradition.",
       "options": null,
       "selected_option": null
+    },
+    {
+      "part": 3,
+      "episode_title": "Deed and Descent",
+      "summary": "Nora visits the Pembrook County Archive and meets Cassie Dunn, who reveals she has been corresponding with Ruth for six months about a 19th-century deed map whose land boundaries do not match the modern county survey. Cassie claims she does not know Ruth's current location. Ezra Toll arrives mid-conversation and acknowledges Nora with a cold, knowing look that makes clear he is fully aware of what she is searching for.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 2
+  "last_completed_part": 3
 }
