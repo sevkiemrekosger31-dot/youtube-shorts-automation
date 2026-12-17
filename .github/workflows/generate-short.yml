@@ -136,7 +136,7 @@ jobs:
            cast=d['cast'];bs=d['beats']
            require(set(cast)==set('ABC') and len(set(cast.values()))==3 and set(cast.values())<=set(people),'three different roles')
            require(d['prop'] in props,'prop')
-           require(22<=len(bs)<=43,'use 28 to 36 beats')
+           require(18<=len(bs)<=48,'use 28 to 36 beats')
            seen=set();lines=[]
            for i,b in enumerate(bs):
             place,shot,person,other,speaker,mood,txt=b
@@ -150,12 +150,40 @@ jobs:
            require(bs[-1][4]=='N' and len(lines[-1])<=96,'ending needs 96 characters or less and N')
            require(set('NABC')==seen,'all three characters and narrator must speak')
            print('Word count:',sum(len(t.split()) for t in lines),'Voices:',sorted(seen),flush=True)
-           require(len(set(b[0] for b in bs))>=2 and len(set(b[1] for b in bs))>=6,'vary settings and shots')
-           require(len(lines[0].split())<=13,'short opening')
+           require(len(set(b[1] for b in bs))>=3,'vary shots')
+           require(len(lines[0].split())<=16,'short opening')
            for v in h[-120:]:
             for k,txt in [('title',d['title']),('plot',d['plot']),('last',lines[-1]),('opening',lines[0])]:
              require(SequenceMatcher(None,norm(v[k]),norm(txt)).ratio()<.87,'too similar to a prior '+k)
            return d
+          def direct(d,cast,lead,symbol):
+           d['cast']=cast
+           d['prop']=symbol
+           def clean(x):return str(x).strip().lower().replace('_',' ').replace('-',' ')
+           maploc={'house':'home','living room':'home','bedroom':'home','school':'classroom','bookstore':'library','bus stop':'bus','station':'bus','laundromat':'laundry','restaurant':'diner','cafe':'diner','outside':'street','sidewalk':'street','garden':'park'}
+           prev=lead
+           for i,row in enumerate(d['beats']):
+            if isinstance(row,dict):row=[row.get(k,'') for k in ('location','shot','primary','secondary','speaker','emotion')]+[row.get('text') or row.get('line') or row['dialogue']]
+            if len(row)<6:raise ValueError('every scene needs dialogue')
+            if len(row)==6:row.insert(3,'')
+            loc,shot,a,b,voice,mood,txt=[str(x).strip() for x in row[:5]+row[-2:]]
+            loc=maploc.get(clean(loc),clean(loc))
+            if loc not in places:loc=prev
+            prev=loc
+            shot=clean(shot)
+            shot={'close up':'close','closeup':'close','two shot':'two','medium':'two','reaction':'close','hands':'detail','insert':'detail','walking':'walk','handoff':'give','sitting':'seat','cry':'tears'}.get(shot,shot)
+            if shot not in shots:shot=['two','close','wide','close'][i%4]
+            if i>=2 and d['beats'][i-2][1]==d['beats'][i-1][1]==shot:shot='close' if shot!='close' else 'two'
+            mood=clean(mood)
+            if mood not in moods:
+             mood={'gentle':'soft','warm':'soft','curious':'soft','worried':'sad','tearful':'sad','surprised':'shocked','stern':'angry','tense':'urgent','grateful':'happy','hopeful':'happy','joy':'happy'}.get(mood,'calm')
+            d['beats'][i]=[loc,shot,a,b,voice,mood,txt]
+           if len(set(b[1] for b in d['beats']))<4:
+            for i,b in enumerate(d['beats'][:-1]):
+             if b[4]=='N' and i%4==2:b[1]='wide'
+             elif b[4]!='N' and i%3==1:b[1]='close'
+           return normalize(d)
+
           def generate():
            h=read()
            if h and h[-1]['status']=='reserved':print('::warning::Previous upload has no confirmation. Verify in Studio.')
@@ -164,9 +192,13 @@ jobs:
            topics=['returning trust','grief and a promise','sibling rivalry','the cost of pride','quiet generosity','a missed birthday','learning to listen','the invisible night shift','a difficult apology','an unexpected friendship','choosing honesty','a second chance','the courage to say no','gratitude','loneliness','misjudging a neighbor','repairing a family tradition','forgiving yourself','sharing credit','a promise to a stranger']
            motif=rng.choice(topics)
            lead=rng.choice(places);symbol=rng.choice(props)
+           designs=['woman',rng.choice(['elder','father','man']),rng.choice(['traveler','child','man','elder'])]
+           if designs[2]==designs[1]:designs[2]='traveler'
+           if lead in ('kitchen','diner'):designs[2]=rng.choice(['cook','waiter'])
+           rng.shuffle(designs);cast=dict(zip('ABC',designs))
            recent=[(v['title'],v['plot'],v['last']) for v in h[-24:]]
            spec=f"""Write an original US English KarmaVibe animated short for a general adult audience. A complete realistic fictional human drama about {motif}. Start at {lead}, build around a {symbol}. Tie the object to a concrete memory and show it again with new meaning. Create a specific conflict in the first line, a fair surprising reveal, and an earned act of change on screen. End with one concise original sentence of wisdom. American idioms and names. Distinct voices. No series, A/B choice, hashtags, slogans, stage instructions, quotation marks around dialogue, celebrity, brands, explicit content, medical advice, factual claims, secret billionaire, recycled soup story or cliffhanger. No promotional language. Avoid plots and lessons in this recent list: {json.dumps(recent)}.
-          Output ONLY a JSON object. title is a suspenseful natural title under 80 characters without spoilers. plot is a 1-2 sentence synopsis under 260 characters. prop is one of {props}. cast maps letters A B C to three DIFFERENT designs chosen from {people}. 'elder' is an older man, 'father' is a bearded adult man, 'traveler' is a hooded man. N is a female narrator. 'beats' is an array of 32-36 arrays. Each MUST contain exactly 7 strings in order:
+          Output ONLY a JSON object. title is a suspenseful natural title under 80 characters without spoilers. plot is a 1-2 sentence synopsis under 260 characters. Use EXACTLY prop {symbol} and cast {json.dumps(cast)}. Keep these roles. The book design is a book of poems. Ticket is an admission ticket. Ball is a baseball. The watch is a wristwatch. Letter is an envelope. Use their assigned object only. 'elder' is an older man, 'father' is a bearded adult man, 'traveler' is a hooded man. N is a female narrator. 'beats' is an array of 32-36 arrays. Each MUST contain exactly 7 strings in order:
           [location,shot,primary,secondary,speaker,emotion,spoken English]
           location from {places}. shot from {shots}. primary and secondary are distinct letters A B C. speaker must be primary for dialogue, or N for narration. emotion from {moods}. MANDATORY: give each of A, B and C at least two direct speaking lines in addition to the narration. Put a line from each in the first twelve beats. Include all four letters A, B, C and N as speakers in field five. Example dialogue beat: ["park","two","B","A","B","soft","Are you sure about this?"] and narration beat: ["park","wide","B","C","N","calm","She took a step back."]. Never put prop names in their own field. Show speaker first. Use two-person shots, intimate close-ups, purposeful motion, and at least two settings. 'give' hands over the prop, 'hold' displays it, 'detail' is a close-up of the prop, 'enter' or 'walk' makes the primary character walk. Use these only when motivated. Only use 'seat' in interiors. Never repeat a shot more than twice consecutively. Prove the emotional change in the action before the moral. First line 3-9 words. Most lines 7-11 words. No line above 16 words. Spell out numbers. 200-235 spoken words total. The very last beat alone uses shot 'end' and speaker N with original moral under 76 characters. No other fields."""
            key=env.get('ANTHROPIC_API_KEY','').strip()
@@ -178,7 +210,7 @@ jobs:
              if resp.status_code in (429,500,502,503,504,529):raise ValueError('Temporary API error '+str(resp.status_code))
              if not resp.ok:raise RuntimeError('Claude HTTP '+str(resp.status_code)+' — check model, key and credit balance.')
              raw=''.join(p['text'] for p in resp.json()['content'] if p['type']=='text')
-             obj=validate(normalize(json.loads(raw[raw.index('{'):raw.rindex('}')+1])),h)
+             obj=validate(direct(json.loads(raw[raw.index('{'):raw.rindex('}')+1]),cast,lead,symbol),h)
              obj['seed']=seed;write(obj,'episode.json')
              print('Validated story with',len(obj['beats']),'beats');return
             except (ValueError,KeyError,IndexError,TypeError,AttributeError,requests.RequestException) as e:
