@@ -1,5 +1,5 @@
 {
-  "next_part": 2,
+  "next_part": 3,
   "series_id": 3,
   "series_plan": {
     "title": "The Hollow at Pembrook",
@@ -122,7 +122,14 @@
         "B": "Nora keeps the recorder hidden and begins her own investigation, trusting no one in Pembrook."
       },
       "selected_option": "B"
+    },
+    {
+      "part": 2,
+      "episode_title": "The Last Witness",
+      "summary": "Nora interviews Maren Lyle at the general store and notices Maren's physical fear response is specific to Owen Falk's name. Falk introduces himself with practiced warmth and offers a dinner invitation Nora refuses. Back at the cabin, Nora discovers a torn page from Ruth's notebook hidden inside a field guide, listing seven family surnames alongside the words 'original grant, oral transmission,' suggesting Ruth had uncovered a significant land rights connection tied to oral folk tradition.",
+      "options": null,
+      "selected_option": null
     }
   ],
-  "last_completed_part": 1
+  "last_completed_part": 2
 }
