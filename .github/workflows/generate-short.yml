@@ -11,9 +11,6 @@ on:
         description: 'Preview only (no YouTube upload)'
         type: boolean
         default: true
-  push:
-    branches: [main]
-    paths: ['.github/workflows/generate-short.yml']
 
 permissions:
   contents: write
@@ -227,6 +224,21 @@ jobs:
            require(result['stop_reason']=='end_turn','incomplete response: '+str(result['stop_reason']))
            return json.loads(''.join(p['text'] for p in result['content'] if p['type']=='text'))
 
+          def match_prop(d):
+           # The writer sometimes replaces the seed object during revision.
+           terms={'letter':'letter envelope postcard stationery mail note', 'book':'book poem poetry poems novel journal', 'ball':'baseball ball', 'key':'key keys keychain', 'soup':'soup chowder broth', 'flowers':'flower flowers bouquet roses tulips', 'watch':'watch wristwatch timepiece', 'gift':'gift present package parcel box', 'ticket':'ticket tickets pass stub admission'}
+           scores={p:0 for p in terms}
+           for b in d['beats']:
+            words=norm(b[-1]).split()
+            for p,tags in terms.items():
+             if any(word in tags.split() for word in words):scores[p]+=4 if b[1] in ('give','hold','detail') else 1
+           best=max(scores,key=scores.get)
+           if scores[best]>=3 and scores[best]>scores[d['prop']]:d['prop']=best
+           for b in d['beats']:
+            if b[1]=='give' and ('?' in b[-1] or 'did not take' in b[-1].lower()):b[1]='hold'
+            if b[1]=='close' and re.search(r'\b(held|pressed|clutched)\b',b[-1].lower()) and any(w in norm(b[-1]).split() for w in terms[d['prop']].split()):b[1]='hold'
+           return d
+
           def review(d,model,key,h):
            brief="""You are the continuity editor and voice director for a short US English animated film. Check the entire draft against its cast, physical setting and props. Review family ties, who is present or absent, invented backstory, who knows what and who owns/receives the single prop. Every change of possession must happen on screen. Remove any conflicting account or unexplained jump. No one should say they lost a parent who then appears without explanation. Keep each voice natural. Use contractions. Honor the seed object and remove false details in the plot synopsis. The final line must be a specific, plain-English insight earned by an action in the film. Avoid riddles, forced analogies and slogans. Match the scene to the line. A close only shows the primary actor. A two, wide or seat shows both. Use hold when the primary actor holds the object, give ONLY when primary passes it to secondary, detail for the object ALONE with narration. Use 2 to 5 suitable object shots. Correct any direction of handoff. Reserve the end shot for the moral. Check spoken dialogue fits each character. Keep the story unless it cannot be fixed.
           Infer the gender and age class of each ACTUAL speaker from the words, titles and pronouns in the story after edits, even if the original visual cast label was wrong. Use child for children and male or female for adults. Fill profiles with actual inferred values. Return only one JSON object {"ok":true,"profiles":{"A":"male","B":"female","C":"child"},"edits":[{"index":0,"line":[location,shot,primary,secondary,speaker,mood,spoken_text]}],"plot":"accurate one-sentence synopsis, no spoilers"}. Provide at most eight important changes. Index from zero. Provide only lines that need changing as full replacements. An empty edits list is fine when clean. ok means coherent AFTER applying edits. If unsalvageable return {"ok":false,"edits":[]}. Preserve the cast and number of lines. Never make two changes to the same index. No line over sixteen words. Only narrator N or primary can speak. Use these exact options: """
@@ -243,6 +255,7 @@ jobs:
            print('Continuity review complete. Revised beats:',len(changed),flush=True)
            direct(d,d['cast'],d['beats'][0][0],d['prop'])
            align(d,reply['profiles'])
+           match_prop(d)
            print('Validated character designs:',d['cast'])
            return validate(d,h)
 
