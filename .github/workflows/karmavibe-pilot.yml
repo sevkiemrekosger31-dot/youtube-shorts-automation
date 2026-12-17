@@ -1,0 +1,720 @@
+# KarmaVibe pilot. Manual render only. Does not call YouTube or change the live automation.
+name: KarmaVibe - US Pilot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      WORKERS: '2'
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install rendering tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libsndfile1
+          python -m pip install --disable-pip-version-check kokoro-onnx==0.6.1 'numpy>=2.0.2,<3' 'scipy>=1.14,<2' 'pillow>=11,<14' cairocffi==1.7.1
+      - name: Fetch and verify English voices
+        run: |
+          set -euo pipefail
+          base="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
+          for file in kokoro-v1.0.onnx voices-v1.0.bin; do
+            curl --fail --silent --show-error --location --retry 4 --max-time 360 "$base/$file" -o "$file"
+          done
+          echo '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  kokoro-v1.0.onnx' | sha256sum --check
+          echo 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin' | sha256sum --check
+      - name: Record the four roles
+        run: |
+          set -euo pipefail
+          cat > story <<'PILOT_FILE'
+          wait|Sir, you can't beg for money in here.|0.43
+          old|The old man pulled his hand back.|0.19
+          room|Everyone in the diner was staring.|0.27
+          coins|Slowly, he opened his hand.|0.17
+          coins|A few coins glistened in his palm.|0.31
+          olds|I'm not here to ask for money, son.|0.4
+          olds|I wanted to pay for a bowl of soup.|0.28
+          bowl|For the next person who comes in hungry.|0.62
+          exit|He left the change on the counter and walked out.|0.21
+          waits|Ben couldn't find the words to stop him.|0.22
+          cook|The cook came out of the kitchen.|0.14
+          cooks|Was that Joe?|0.32
+          cooks|He still comes by every Friday, huh?|0.28
+          question|Ben turned around.|0.12
+          question|Wait, you know him?|0.26
+          past|Joe washed dishes here fifteen years ago.|0.22
+          family|A mom used to come in with her little boy.|0.21
+          divide|She'd order one soup and ask for two bowls.|0.32
+          young|Joe paid for a second soup out of his own pocket.|0.23
+          pair|He'd have me tell her it was a two-for-one special.|0.37
+          kid|He always put two lemon slices on the boy's plate.|0.19
+          lemon|That kid loved lemons so much, he'd eat the peel.|0.63
+          stare|Ben blinked back tears.|0.49
+          whisper|That was me. I was that kid.|0.85
+          run|He ran out into the rain.|0.08
+          road|He caught up with Joe at the bus stop.|0.34
+          sorry|Joe, I'm so sorry.|0.28
+          sorry|All those nights, you were the one feeding me.|0.46
+          look|Joe looked at him for a moment.|0.46
+          ask|Son, if you hadn't been that boy, would you still have come after me?|1.05
+          late|Later that night, a stranger stood in the doorway, soaked to the bone.|0.19
+          seat|Before the man could say a word, Ben pulled out a chair.|0.19
+          welcome|Come on in. Have a seat.|0.2
+          serve|Soup's on me tonight.|0.27
+          last|On the edge of the plate were two slices of lemon.|0.57
+          reflect|Ben apologized twice that night.|0.32
+          memory|Once with words.|0.47
+          again|And once by pulling out a chair.|0.65
+          end|You don't have to know someone's story to treat them with kindness.|1.15
+          PILOT_FILE
+          cat > voice.py <<'PILOT_FILE'
+          import numpy as np, json, os, onnxruntime as ort
+          from kokoro_onnx import Kokoro
+          from scipy.signal import resample_poly
+          opt=ort.SessionOptions();opt.intra_op_num_threads=2;opt.inter_op_num_threads=1
+          v=Kokoro.from_session(ort.InferenceSession("kokoro-v1.0.onnx",sess_options=opt,providers=['CPUExecutionProvider']),'voices-v1.0.bin')
+          os.makedirs('speech',exist_ok=True)
+          R=22050
+          t=.1; seg=[]
+          for i,line in enumerate(open('story')):
+           s,txt,delay=line.strip().split('|')
+           if i in [0,14,23,26,27,32,33]: name='am_fenrir';speed=1.01 if i!=23 else .9
+           elif i in [5,6,7,29]:name='am_michael';speed=.91
+           elif i in [11,12] or 15<=i<=21:name='am_onyx';speed=1.02
+           else:name='af_heart';speed=1.03 if i<34 else .93
+           path=f'speech/{i}.npy'
+           if os.path.exists(path):a=np.load(path)
+           else:
+            a,sr=v.create(txt,voice=name,speed=speed,lang='en-us')
+            a=resample_poly(a,R,sr)
+            ix=np.where(abs(a)>.008)[0];a=a[max(0,ix[0]-950):ix[-1]+1250];a=a*np.minimum(2,.13/np.sqrt(np.mean(a*a)))
+            np.save(path,a)
+           dur=len(a)/R
+           print(i,s,round(t,2),round(dur,2),txt,flush=True);seg.append([s,txt,t,dur,t+dur+float(delay)])
+           t=seg[-1][4]
+          print(t);json.dump(seg,open('times','w'))
+          PILOT_FILE
+          python -u voice.py
+      - name: Mix music and sound effects
+        run: |
+          set -euo pipefail
+          cat > music.py <<'PILOT_FILE'
+          import numpy as np,json
+          from scipy import signal as sg
+          from scipy.io import wavfile as wav
+          R=22050;S=json.load(open('times'));N=round(np.ceil(S[-1][4]*24)/24*R)
+          T=[row[2] for row in S]+[N/R]
+          n=np.arange(N)/R
+          random=np.random.default_rng(89)
+          def noise(size):return random.standard_normal(size)
+          def filt(a,f,typ='lowpass'):
+           return sg.sosfilt(sg.butter(2,f,btype=typ,fs=R,output='sos'),a)
+          def add(b,t,a):
+           start=round(R*t);m=min(len(a),len(b)-start)
+           if m>0:b[start:start+m]+=a[:m]
+          def arr(d):return np.arange(round(d*R))/R
+          def wet(a,d,decay,amp):
+           t=arr(d);imp=noise(len(t))*np.exp(-decay*t);imp[:350]=0
+           imp/=np.linalg.norm(imp);return a+amp*sg.fftconvolve(a,imp)[:N]
+          voice=np.zeros(N);music=voice.copy();fx=music.copy()
+          for i,(s,txt,start,d,e) in enumerate(S):
+           a=np.load(f'speech/{i}.npy')
+           a=filt(a,83,'highpass')
+           a+=.09*filt(a,2500,'highpass')
+           a=.59*np.tanh(a*2.23)
+           a*=.151/np.sqrt(np.mean(a*a));a[:210]*=np.linspace(0,1,210);a[-321:]*=np.linspace(1,0,321)
+           add(voice,start,a*(.91 if i in (23,29,34) else 1))
+          def note(t,m,lev=.04,len_=3.5):
+           u=arr(len_);f=440*2**((m-69)/12)
+           a=np.zeros(len(u))
+           for j,l in enumerate([1,.32,.113,.066,.037,.019],1):
+            p=2*np.pi*f*j*(1+.00019*j*j)*u
+            a+=l*(.55*np.sin(p)+.45*np.sin(p*1.0021))*np.exp(-u*(1+j*.34))
+           a*=(1-np.exp(-135*u))*np.minimum(1,(len_-u)*5)
+           add(music,t,lev*a)
+          def pad(t,m,lev,d):
+           u=arr(d);f=440*2**((m-69)/12);p=2*np.pi*f*u
+           y=np.sin(p+.21*np.sin(32*u))+.5*np.sin(p*1.005)+.25*np.sin(2.003*p)
+           add(music,t,y*lev*np.sin(np.pi*u/d)**1.4)
+          ch={'d':[38,45,53,57,64,65],'b':[34,41,50,53,60,62],'f':[41,48,53,57,60,67],'c':[36,43,52,55,62,64],'a':[33,40,52,55,61,64],'g':[31,38,50,53,58,62]}
+          def theme(st,step,keys,mel,vol=1):
+           for j,k in enumerate(keys):
+            time=st+j*step
+            a=ch[k]
+            for m in a[:4]:pad(time,m,.009*vol,step*1.46)
+            for b,k in [(0,0),(.25,2),(.375,3),(.76,4)]:
+             note(time+step*b,a[k],vol*(.066 if k==0 else .027))
+            for index,m in enumerate(mel[j]):
+             if m:note(time+.045+index*step/4,m,vol*.045)
+          theme(1.58,(T[15]-1.58)/9,'dbfgbadcb',[[69,0,65,64],[62,0,0,0],[60,0,67,0],[65,0,0,62],[65,0,60,0],[61,0,0,0],[62,0,65,69],[67,0,64,0],[65,0,0,0]],.77)
+          theme(T[15],(T[22]-T[15])/8,'fcbfbgca',[[72,0,69,0],[67,0,64,0],[65,69,0,70],[69,0,0,0],[65,0,62,0],[62,0,65,0],[64,0,67,72],[69,0,0,0]],.95)
+          note(T[22],62,.051);note(T[22]+.12,69,.038);note(T[23]-.2,65,.029)
+          theme(T[24]-.4,(T[29]-T[24]+.4)/5,'dbfcg',[[57,62,65,69],[70,0,65,62],[60,0,0,0],[64,0,0,0],[62,0,0,0]],.81)
+          theme(T[30],(T[35]-T[30])/5,'bfcff',[[65,0,69,0],[72,0,69,0],[67,0,64,0],[65,0,60,0],[65,0,0,0]],.88)
+          theme(T[35],(T[38]-T[35])/2,'bf',[[62,0,65,0],[69,67,65,0]],.85)
+          for j,m in enumerate([41,48,57,60,65,69,72]):note(T[38]+j*.084,m,.036)
+          music*=np.interp(n,[0,T[22]-.65,T[22]+.42,T[23],T[24],T[28],T[29],T[30],T[30]+.4,T[-1]-2,T[-1]],[1,1,.45,.34,1,1,0,0,1,1,0])
+          def clink(t,f,volume,d=.55):
+           u=arr(d)
+           a=sum(np.sin(2*np.pi*u*f*k)*b*np.exp(-u*4*k/d) for k,b in [(1,1),(1.46,.58),(2.27,.35)])*(1-np.exp(-1100*u))
+           add(fx,t,a*volume)
+          for t in [T[3]+.55,T[8]+.18,T[18]+.82]:
+           for i in range(4):clink(t+.045*i,1500+random.uniform(-280,500),.034)
+          for t in [T[2]+.4,T[7]+.1,T[15]+1,T[15]+1.4,T[17]+1.3,T[19]+1.2,T[34]]:
+           clink(t,831,.045,.36);clink(t+.107,1155,.025,.2)
+          for t in [T[9]-.72,T[24],T[30]+.4]:
+           for j,f in enumerate([1420,1805,1420]):clink(t+.126*j,f,.037,1.35)
+          for t in [*np.arange(T[24]+.1,T[26]-.48,.241),T[9]-1.2,T[9]-.8,T[9]-.38,T[31]-1.6,T[31]-.9,T[31]-.4,T[31]+.8,T[31]+1.3]:
+           u=arr(.28);a=filt(noise(len(u)),400)*np.exp(-21*u)+.1*np.sin(2*np.pi*(140-177*u)*u)*np.exp(-33*u)
+           add(fx,t,a*.37);add(fx,t+.018,filt(noise(len(u)),4100)*.062*np.exp(-29*u))
+          u=arr(.81);add(fx,T[31]+.96,.044*(filt(noise(len(u)),600)+.27*np.sin(2*np.pi*(240*u+27*u**2)))*np.sin(u*np.pi/.81)**2)
+          rain=np.interp(n,[0,T[9]-.78,T[9]-.37,T[9],T[15]-1,T[15],T[22]-.45,T[22],T[24]-.23,T[24]+.22,T[26],T[28],T[29],T[30],T[30]+.7,T[31]-.52,T[31],T[38],T[-1]],[.005,.005,.012,.006,.005,0,0,.003,.004,.026,.021,.017,.009,.013,.014,.012,.004,.004,0])
+          def channel():
+           storm=filt(noise(N),[300,8200],'bandpass')+2*filt(noise(N),550)
+           storm/=np.std(storm)
+           return .83*(wet(voice,.42,13,.052)+wet(music,2,2.6,.4)+wet(fx,1,6,.21)+rain*storm)
+          out=np.array([channel(),channel()]).T;print(out.min(),out.max(),np.std(out));wav.write('mix.wav',R,np.int16(np.clip(out,-1,1)*32767))
+          PILOT_FILE
+          python music.py
+      - name: Animate the diner story
+        run: |
+          set -euo pipefail
+          cat > art.py <<'PILOT_FILE'
+          import cairocffi as ca, numpy as np, math, random, json,sys,os,io
+          from math import sin,cos,pi
+          from functools import lru_cache
+          from PIL import Image,ImageDraw,ImageFont
+          from contextlib import contextmanager
+          W,H=720,1280
+          S=json.load(open('times'))
+          @lru_cache(None)
+          def rgb(s):return tuple(i/255 for i in bytes.fromhex(s))
+          def color(s,a=1):
+           if isinstance(s,str):c.set_source_rgba(*rgb(s),a)
+           else:c.set_source(s)
+          def fill(s,a=1):
+           color(s,a);c.fill()
+          def grad(y,h,*cols,x=0,w=0):
+           g=ca.LinearGradient(x,y,x+w,y+h)
+           for i,col in enumerate(cols):g.add_color_stop_rgb(i/(len(cols)-1),*rgb(col))
+           return g
+          def glow(x,y,r,col,a):
+           z=ca.RadialGradient(x,y,0,x,y,r);v=rgb(col)
+           for i,b in [(0,a),(.36,a*.49),(1,0)]:z.add_color_stop_rgba(i,*v,b)
+           c.set_source(z);c.rectangle(x-r,y-r,r*2,r*2);c.fill()
+          @contextmanager
+          def at(x=0,y=0,z=1,rot=0,flip=1):
+           c.save();c.translate(x,y);c.rotate(rot);c.scale(z*flip,z);yield;c.restore()
+          def R(x,y,w,h,s,a=1):c.rectangle(x,y,w,h);fill(s,a)
+          def E(x,y,w,h,s,a=1,angle=0):
+           c.save();c.translate(x,y);c.rotate(angle);c.scale(max(.01,w),max(.01,h));c.arc(0,0,1,0,2*pi);c.restore();fill(s,a)
+          def path(args):
+           c.move_to(*args[0])
+           for p in args[1:]:
+            if len(p)==2:c.line_to(*p)
+            else:c.curve_to(*p)
+          def P(s,*args,a=1):path(args);fill(s,a)
+          def L(s,d,*args,a=1):
+           path(args);color(s,a);c.set_line_width(d);c.stroke()
+          def label(x,y,t,z,s,font='DejaVu Serif'):
+           c.select_font_face(font,0,1);c.set_font_size(z);ext=c.text_extents(t);color(s);c.move_to(x-ext[2]/2-ext[0],y);c.show_text(t)
+          def ease(t):
+           t=min(1,max(0,t));return t*t*(3-2*t)
+          def rain(t,d=1):
+           for i in range(110*d):
+            x=(i*183.33-t*119)%920-80;y=(i*741.77+t*(610+i%5*108))%1500-85
+            L('dcfaff',1+i%2,(x,y),(x-5,y+20+i%5*4),a=.09+.055*(i%4))
+          def pendant(x,y,z=1):
+           with at(x,y,z):
+            R(-3,-600,6,605,'281d20');E(0,35,43,50,'fff3bd')
+            P('442329',(-90,32),(-61,18,-64,-33,-13,-34),(-12,-59),(12,-59),(13,-34),(67,-28,54,10,90,32))
+            E(0,33,90,10,'ffa74b');E(0,33,77,8,'fff9c0');glow(0,50,230,'ffc258',.5)
+          def city(t):
+           R(-600,-500,2000,2500,grad(0,1130,'0c1b33','3e7480','153044','0c1729'))
+           for i in range(13):
+            x=i*105-270;h=165+(i*161)%294;R(x,h,106,875-h,'132b40' if i%3 else '1e3b4e')
+            for j in range(3):
+             for k in range(6):
+              if (i*211+j*17+k*3)%7<=1:R(x+10+30*j,h+60*k+18,14,25,'ffca72',.28+.13*(i%4))
+           for x,y in [(78,568),(564,478),(320,617),(704,630),(443,700)]:
+            R(x,y,7,300,'101c2b');E(x,y,19,11,'fffad3');glow(x,y,100,'ffbc55',.8)
+            for j in range(14):E(x+12*sin(j*2),870+j*24,10+j*1.8,2.7,'ffc384',.43-j*.02)
+           for i in range(45):E((i*193)%830-35,500+(i*171.3)%325,6+i%14,6+i%14,['9ce1fa','ffe6ab','ff9637'][i%3],.05+.1*(i%3))
+           rain(t)
+          def cafe(t,kind='front'):
+           R(-700,-600,2200,2400,grad(0,1250,'231722','844630','3f2328','150f1a'))
+           if kind=='kitchen':
+            for i in range(14):
+             for j in range(10):R(i*79-200,j*69+80,76,66,['9b6341','895135','a6653a'][i*j%3])
+            for y in (270,504):
+             R(-90,y,990,34,'442427');R(-90,y,990,5,'dea363')
+             for j in range(6):
+              x=j*140+40
+              for u in range(3+j%3):E(x,y-9-11*u,58,11,'533535');E(x,y-15-11*u,58,10,'dfbf94')
+            R(-99,637,960,540,'231620');glow(380,480,610,'ffb340',.22)
+           else:
+            c.save();c.rectangle(-55,68,830,730);c.clip();city(t);c.restore()
+            for x in (-10,190,525,715):
+             R(x-13,50,26,754,'311d22');R(x-9,55,3,750,'b16c3e')
+            for y in (75,302,792):
+             R(-80,y,900,22,'362129');R(-80,y,900,4,'c0824c')
+            for i in range(27):
+             x=(i*175.8)%734;y=(i*318.22+t*15)%625+120
+             E(x,y,2,4,'e2efff',.29);L('a8daec',1,(x,y),(x,y-23),a=.22)
+            for x in (-30,745):glow(x,420,298,'fe9d3c',.44)
+            R(-200,808,1200,217,'472529')
+            for j in range(24):R(j*53-210,810,5,214,'271722')
+           for x in (90,625):pendant(x,127 if x==625 else 205,.77 if x==90 else .95)
+          def table(y):
+           R(-460,y,1600,900,grad(y,400,'ad5931','733521','331820'))
+           for j in range(28):
+            x=(j*238)%1271-270;b=y+8+(j*43)%345;L('482124' if j%2 else 'f8af62',j%4+1,(x,b),(x+140,b+1,x+50,b+3,x+397,b-3),a=.24)
+           L('efa966',5,(-460,y),(1120,y))
+          def coin(x,y,z):
+           with at(x,y,z):
+            E(0,5,30,21,'633020');E(0,0,30,21,'ffda76');E(1,0,25,17,'b77d40');E(0,0,19,14,'e4b570');label(0,8,'1',20,'8d4e27')
+          def citrus(x,y,z=1,rot=0):
+           with at(x,y,z,rot):
+            E(0,3,54,33,'8d5324');E(0,-1,54,33,'ffc013');E(0,-3,51,29,'fffbc7');E(0,-3,44,24,'ffdc39')
+            for i in range(10):
+             a=i*pi/5;L('fffacf',2,(0,-3),(45*cos(a),-3+24*sin(a)))
+            E(0,-3,7,4,'fffbd0');E(-14,-17,9,2,'fffef0',.9,-.21)
+          def steam(x,y,z,t):
+           with at(x,y,z):
+            for i in range(4):
+             q=(i*.25+t*.35)%1;b=sin(t*2+i)*26;u=i*47-72
+             L('fff9dc',7+7*q,(u,-15-86*q),(u+b,-60-95*q,u-40,-73-140*q,u+5+b,-118-127*q),a=.29*sin(q*pi))
+          def bowl(x,y,z,t,n=0):
+           with at(x,y,z):
+            E(0,113,208,57,'271322',.48);E(0,100,197,58,'9f6953');E(0,94,199,58,'ffe8bf');E(0,94,181,48,'c09477');E(0,96,177,43,'f1cca1')
+            P(grad(0,114,'fff5db','edc39b','885345'),(-150,0),(-141,151,141,151,150,0))
+            L('2f6265',7,(-148,16),(-84,67,86,67,148,16))
+            E(0,0,151,44,'ffefd0');E(0,0,141,37,'ae5628');E(0,6,137,31,grad(-26,62,'dc6124','ffae2f','ffe177'))
+            for i in range(24):
+             a=i*4.301;r=(i*17)%109;E(r*cos(a),r*sin(a)*.2+6,3+i%5,1+i%3,['ae451f','70812a','ffed90'][i%3],.87,a*.08)
+            L('fff6bd',3,(-124,9),(-98,21,-90,20,-70,22),a=.87)
+            if n:citrus(87,118,.78,-.22)
+            if n==2:citrus(132,101,.81,.2)
+            steam(0,-18,1,t)
+          def palm(x,y,z,flip=1,closed=0,coins=False):
+           with at(x,y,z,flip=flip):
+            P('a65637',(-120,-19),(-49,-20),(-12,-47,25,-29,64,-24),(122,-36,142,-4,96,14),(14,62,3,66,-58,34),(-120,37))
+            for j in range(4):
+             b=-28+j*13
+             L('a75237',25,(4,b),(84-j*4,b-7),(112-j*8,b-16))
+             L('f5ac6c',20,(2,b-2),(83-j*4,b-9),(112-j*8,b-18))
+            E(-3,1,71,43,'ec995f');L('bf643a',3,(-45,-4),(-17,5,-13,21,-11,31))
+            if coins:
+             for u,v in [(52,-13),(5,-20),(23,1),(-18,6)]:coin(u,v,.74)
+            for j in range(4):
+             b=-28+j*13
+             if closed>.08:
+              L('af5938',25,(106-j*6,b-14),(105-j*5-115*closed,b-15))
+              L('eea061',20,(106-j*6,b-16),(105-j*5-115*closed,b-17))
+            L('a55437',31,(-66,12),(-45,-15,-35,-20,-4,-32+closed*21))
+            L('ffb97e',24,(-66,8),(-45,-18,-35,-25,-4,-37+closed*21))
+          def person(kind,x,y,z,flip=1,tilt=0,mood=0,speak=0,reach=0,cry=0,gaze=0,stride=0):
+           old=kind in ('old','hasan');silver=kind=='old'; chef=kind=='chef';mum=kind=='mum';kid=kind=='kid'; guest=kind=='guest'
+           hair='e4dac0' if silver else '504040' if old else '241923' if not chef else '534644'
+           jacket,light={'old':('293443','465968'),'hasan':('5e342f','a5583a'),'mum':('6e3034','aa4b39'),'chef':('bc997e','fff2d0'),'guest':('203644','385962'),'kid':('b05525','f89933')}.get(kind,('ac8069','fff0ce'))
+           skin='ffbb7d';sh='d9774d';ink='41202a'
+           with at(x,y,z,flip=flip):
+            if stride:
+             L(jacket,58,(62,157),(95,244),(125-120*stride,327));E(125-120*stride,342,23,32,skin)
+            for i in (-1,1):
+             with at(i*45,345,1,stride*i):
+              L('232333',68,(0,-15),(0,108),(0,231));E(17,237,54,23,'191622')
+            if mum:E(-45,19,83,135,'2a1923')
+            P(grad(90,228,light,jacket),(-124,386),(-118,217,-165,133,-47,92),(36,88),(116,112,99,214,114,386))
+            P('9b4939',(-49,53),(28,63),(33,126),(0,160),(-49,108))
+            if not old and not mum and not guest and not kid:
+             P('ffedce',(-63,87),(9,144),(-13,162),(-76,103))
+             P('fff2d4',(32,90),(11,145),(49,154),(51,108))
+             if not chef and not silver:
+              L('142334',15,(-59,112),(-44,195));L('142334',15,(52,114),(69,200))
+              P('1a3441',(-55,181),(72,181),(95,320),(112,358),(112,395),(-110,395),(-103,312))
+              L('b08258',2,(-47,190),(64,190));E(-42,197,5,5,'ffb241');E(60,197,5,5,'ffb241')
+              P('261522',(-14,122),(9,132),(33,122),(31,148),(9,140),(-14,150))
+             else:
+              for k in range(3):
+               for j in [-1,1]:E(8+39*j,186+45*k,6,6,'422232')
+            elif old or guest:
+             P('192838',(-60,110),(6,164),(50,121),(26,384),(-21,384))
+             P(light,(-65,82),(-99,127),(-60,153),(-82,177),(-6,284),(-34,113))
+             P(light,(39,91),(81,126),(59,148),(80,161),(24,256))
+             if old:
+              P('882c2a',(-61,92),(46,109),(44,230),(17,226),(1,151),(-64,125))
+              L('bc4431',28,(-66,92),(-47,131,9,139,52,108))
+              L('f07c41',3,(-70,96),(-50,128,-7,133,40,116))
+             else:L('445c61',27,(-67,86),(-30,141,50,113,63,85))
+            else:
+             L('ffcca1' if mum else 'ffcf53',22,(-55,98),(-52,153,44,161,42,98))
+            if reach:
+             xx=83+116*reach;yy=308-131*reach
+             L(jacket,62,(-103,153),(-77,260),(xx-42,yy+6));L(light,49,(-108,151),(-78,249),(xx-42,yy))
+             palm(xx,yy,.49,1,.15)
+            else:
+             L(jacket,63,(-99,157),(-116,263),(-110+stride*96,367))
+             L(light,41,(-110,151),(-129,253),(-121+stride*96,350))
+             E(-110+stride*96,394,23,32,skin)
+            with at(0,71,1,tilt+.018*sin(T*2)):
+             c.translate(0,-71)
+             if guest:E(-20,-5,101,131,'162837')
+             if chef:
+              for a,b in [(-77,-107),(-50,-134),(-14,-145),(27,-140),(62,-127),(80,-98)]:E(a,b,40,43,'ffefd6')
+              R(-94,-103,185,48,'debea4');R(-90,-99,181,34,'fff3da')
+             E(-15,-24,91,94,hair)
+             P(grad(-71,153,'f09558',skin,'f9aa71'),(-72,-58),(-34,-120,62,-104,75,-53),(80,-29,75,-13,80,11),(83,56,70,90,27,96),(-22,105,-65,67,-74,25))
+             P(sh,(-74,-33),(-18,-103,55,-45,76,-40),(66,-65,53,-96,4,-95),(-71,-101),(-76,-22))
+             P(sh,(-67,-40),(-38,-26,-59,71,9,91),(-45,84,-72,49,-74,28))
+             if not chef and not silver:
+              P(hair,(-83,11),(-113,-45,-77,-114,-27,-119),(3,-121,6,-145,45,-124),(70,-114,90,-128,87,-139),(107,-94,81,-76,71,-72),(18,-40,-25,-80,-47,-40),(-61,-15),(-61,13))
+              if not old and not guest:
+               P(hair,(-70,-55),(-50,-99,19,-150,80,-99),(93,-86,97,-68,90,-58),(67,-87,20,-46,-22,-56),(-11,-52,-7,-48,-4,-44),(-39,-40,-47,-55,-70,-29))
+               L('6b3c33',6,(-73,-72),(-22,-137,27,-91,63,-114))
+               L('58312b',3,(-65,-67),(-13,-102,20,-79,51,-96))
+             E(-70,16,21,26,sh);E(-70,13,19,23,skin);L(sh,5,(-79,10),(-78,0,-60,8,-69,23))
+             if old or guest:
+              beard='d4c6ae' if silver else hair
+              P(beard,(-58,21),(-12,65,-10,37,23,41),(48,50,59,27,78,23),(84,67,66,105,29,111),(-26,108,-51,81,-58,21))
+              if old:
+               P('9c7c67' if silver else '35242a',(-55,43),(-19,109,50,111,73,68),(39,132,-37,110,-55,43))
+              if silver:
+               P(grad(-122,79,'737575','383c47'),(-105,-40),(-110,-139,18,-153,86,-85),(100,-70),(56,-48),(-54,-44))
+               L('b79970',3,(-98,-61),(-38,-74,43,-70,88,-79))
+               P('262733',(-68,-47),(0,-67,122,-85,117,-65),(112,-48,40,-49,-68,-47))
+               L('cca771',2,(-88,-87),(-50,-132,56,-106,76,-80))
+             if guest:
+              P('314655',(-106,11),(-156,-189,66,-177,94,-42),(63,-53,-21,-107,-67,-27),(-88,31))
+              L('64969a',4,(-116,-47),(-76,-162,55,-142,87,-61))
+             if old or chef:
+              for j in range(2):L('c56c4a',1.4,(-17,-43+j*6),(4,-40+j*5,32,-45+j*6,45,-43+j*6),a=.77)
+             blink=abs((T+.31*z)%3.44-1.72)<.073
+             for i,(ex,ew) in enumerate([(-12,17),(58,12)]):
+              ey=0 if i==0 else -2
+              E(ex-5,ey+20,ew+4,8,'f56242',.32)
+              with at(ex,ey,ew/17):
+               if blink:L(ink,4,(-17,1),(0,5),(16,1))
+               else:
+                E(0,0,18,12,'fff4d9')
+                u=6+gaze*8;E(u,0,9.3,11,'64322b');E(u,1,6.6,9,'231824');E(u+3,-4,2.5,2.5,'fff6c8')
+                L(ink,4,(-18,0),(-13,-15,11,-16,18,-4))
+               if old or chef:L('c06b4b',1.6,(-17,13),(-3,19,6,16,13,13))
+               if cry:
+                E(1,10,11,3,'f5fffa',.91)
+                if i==0:
+                 yy=11+50*ease(cry)
+                 L('fffade',3,(-5,11),(-9,yy),a=.71);E(-9,yy,4,6,'ddfffe',.85)
+               dy=mood*(1 if i==0 else -1)
+               L('bf663b',9,(-19,-22+dy*9),(0,-28,10,-22,19,-22-dy*8))
+               L(hair if not chef else '3a2731',9,(-20,-25+dy*9),(0,-31,10,-25,19,-25-dy*8))
+             P('df7245',(27,-10),(44,14),(51,21,46,27,24,26))
+             L('b95836',2.4,(46,18),(52,27,36,30,27,27))
+             L('ffde94',3,(28,-2),(36,15))
+             smile=(.94 if (kind in ('kid','mum','hasan') and scene!='room') or scene in ('welcome','serve','seat','reflect','again') else -.55 if mood>0 else mood)
+             yy=54 if old or chef else 51
+             if speak>.09:
+              E(31,yy,13+speak*4,3+speak*9,ink)
+              E(30,yy+3+speak*5,9*speak,3*speak,'d97166')
+              L('fff4d7',2+speak*2,(22,yy-4*speak),(40,yy-5*speak))
+             else:L(ink,3.2,(10,yy),(21,yy+9*smile,39,yy+9*smile,48,yy-2))
+             if old or chef:
+              for f in [-1,1]:
+               with at(31,34,1,0,f):P(hair,(0,3),(16,-5,19,10,39,14),(27,22,5,17,0,9))
+             if old or guest:
+              for u,b in [(-76,-70),(-56,21),(61,-57)]:E(u,b+5*sin(T*2+u),1.7,5,'b8f1ff',.68)
+          def chair(x,y,z):
+           with at(x,y,z):
+            for u in [-1,1]:
+             L('381923',23,(u*103,0),(u*115,434));L('ab5931',12,(u*103,0),(u*115,434))
+            R(-119,0,238,85,'603124');R(-119,0,238,65,'a4562b')
+            L('f19b55',5,(-112,6),(114,6));R(-132,230,261,35,'612620');R(-132,225,261,19,'cf7843')
+          def stop():
+           R(-100,144,1020,68,'122333');R(-100,152,1020,9,'728897');R(593,211,31,799,'162738')
+           R(-100,211,694,686,'74bfc6',.1);R(10,210,24,795,'122435')
+           R(-32,744,704,95,'452d2c');R(-34,852,707,34,'452d2c');R(-34,852,707,5,'c07f49')
+           R(486,241,191,107,'f8dfa7');R(495,250,173,89,'254256');label(580,309,'BUS STOP',29,'fff4cb','DejaVu Sans')
+          @lru_cache(None)
+          def volume(i):
+           data=np.load(f'speech/{i}.npy')
+           return np.sqrt(np.mean(np.pad(data,(440,882))[:(len(data)//882+1)*882].reshape(-1,882)**2,axis=1))
+          def sceneArt(i,u,t):
+           s=scene
+           a=0 if i==0 else S[i][2]
+           k=i
+           while k>0 and S[k-1][0]==s:k-=1
+           j=i
+           while j<len(S)-1 and S[j+1][0]==s:j+=1
+           p=max(0,(t-S[k][2])/(S[j][4]-S[k][2]));q=ease(p);v=t-S[k][2]
+           amp=min(1,max(0,u*9))*min(1,max(0,(1-u)*9))
+           talk=amp*(.13+.83*abs(sin(t*13.3)+.2*cos(t*31)))
+           if talk:talk*=min(1,volume(i)[min(len(volume(i))-1,int(u*len(volume(i))))]*12)
+           bob=sin(3*t)*3
+           flash=15<=i<=21
+           road=24<=i<=29
+           if road:
+            city(t)
+            if i>24:stop()
+            else:
+             for pos in [30,348,660]:
+              x=pos-396*q;R(x,135,310,722,'432128');R(x+14,161,276,661,grad(161,661,'ffb045','e47c32','553232'));R(x,500,296,17,'613528')
+             R(-400,98,1400,104,'412326');label(360-360*q,165,'DINER',52,'ffd790')
+           elif s in ('cook','cooks','past','young'):cafe(t,'kitchen')
+           else:cafe(t)
+           if s=='wait':
+            person('old',117,519+bob,1.35,1,.03+.15*q,.34,0,.73)
+            person('wait',516,428-bob,1.75,-1,.12+.075*sin(t*4),-1,talk,.02+.75*ease(p*2))
+            table(905);coin(380,969,1)
+           elif s=='old':
+            person('old',251+q*25,419+bob+22*q,1.88,1,.04+.24*q,.82,0,1-.98*ease(p*1.7))
+            table(981)
+           elif s=='room':
+            for x,y,z,who,f in [(515,450,1.16,'mum',-1),(205,494,1.23,'hasan',1)]:
+             chair(x,y+65,z);person(who,x,y,z,f,.27-.31*ease(p*2.2),.39,0,0,0,(-1 if f==1 else .33)*q)
+            table(730);bowl(200,778,.83,t);bowl(531,805,.84,t)
+           elif s=='coins':
+            table(286);R(-240,419,366,282,'344555')
+            palm(343+8*sin(t*2),551+bob,2.46,1,1-ease(v*1.19),True)
+            for n in range(6):
+             x0=236+n*44;y0=542+36*cos(n*5)
+             E(x0,y0,4,6,'fff9db',.7)
+            glow(360,500,285,'ffcf62',.15)
+           elif s in ('olds','look','ask'):
+            scale={'olds':2.38,'look':2.13,'ask':2.74}[s]
+            person('old',301,481+bob,scale,1,.19-.22*q if s!='ask' else .03+.04*sin(t*3),.55,talk if s!='look' else 0,0,0,-.15)
+            if s=='look':person('wait',780,427,1.51,-1,.32,.9)
+           elif s=='end':
+            table(542)
+            bowl(350,640,1.53,t,2)
+            R(-180,-200,1200,1860,'160e18',.63)
+            steam(340,630,1.35,t)
+            glow(502,789,183,'ffca3b',.32)
+            c.push_group()
+            for row,txt in enumerate(["You don't have to know","someone's story to treat","them with kindness."]):
+             label(360,346+row*68,txt,39,'fff6e1' if row<2 else 'ffdc78','DejaVu Serif')
+            label(360,954,"KarmaVibe",38,'fff5d0','DejaVu Sans')
+            c.pop_group_to_source();c.paint_with_alpha(ease(v/.32))
+            R(-180,-200,1200,1860,'160e18',ease((t-S[-1][4]+.54)/.54))
+           elif s=='reflect':
+            person('guest',210,469+bob,1.23,1,.13-.2*q,.21,0,0)
+            person('wait',537,376-bob,1.33,-1,.08+.07*sin(v*4),.19,0,.37)
+            table(738);bowl(319,810,1.13,t,2)
+           elif s=='memory':
+            city(t);stop()
+            person('old',165,505+bob,1.4,1,.02,.3)
+            person('wait',534,453-bob,1.52,-1,.2+.1*q,.49)
+            rain(t+7);R(-180,-200,1200,1860,'1e344e',.14)
+           elif s=='again':
+            person('guest',120,466+bob,1.2,1,.22-.22*q,.15)
+            person('wait',558+39*q,408+bob,1.28,-1,.1+.12*sin(pi*p),.04,0,.65-.35*q)
+            chair(254+170*q,691,1.25)
+            table(948);glow(442,730,337,'ffad43',.21)
+           elif s=='bowl':
+            table(473);bowl(360,576,1.6,t);glow(260,390,370,'ffda82',.35)
+           elif s=='exit':
+            person('old',395-620*q,435+abs(sin(t*8))*17,1.14,-1,.22,.8,0,0,0,0,sin(t*8)*.46)
+            table(782)
+            for h in range(5):coin(302+h*31,831+10*cos(h*3),1)
+           elif s in ('waits','question','stare','whisper','welcome','sorry'):
+            size={'waits':1.95,'question':2,'stare':2.45,'whisper':2.53,'welcome':2.03,'sorry':2.44}[s]
+            tilt=.05+.18*q if s in ('stare','waits') else .22-.24*q if s in ('question','welcome') else .17+.06*sin(t*3)
+            person('wait',405+q*16,460+bob,size,-1,tilt,.1 if s=='welcome' else .9,talk if i in (14,23,26,27,32) else 0,.9*q if s=='welcome' else 0,ease((t-S[22][2]-.22)/1.9) if s in ('stare','whisper') else 0,-q if s=='waits' else 0)
+           elif s in ('cook','cooks'):
+            if s=='cook':
+             person('chef',-49+301*q,426+8*sin(t*7),1.31,1,.07,.2)
+             person('wait',626,456+bob,1.36,-1,.27,.81)
+             table(890)
+            else:person('chef',304,485+bob,2.04,1,.03+.055*sin(t*4),.42,talk,0,0,-ease(p*2)*.51)
+           elif s=='past':
+            person('hasan',277,391+bob,1.59,1,.19,.25,0,.58+.25*sin(t*5))
+            table(737)
+            for k in range(7):E(126,797-17*k,112,24,'503537');E(126,791-17*k,112,24,'f1dab0')
+            E(462,759,169,61,'59363a');E(462,750,169,61,'bbaba3');E(461,748,150,54,'4c6a70')
+            for k in range(23):E(335+(k*61)%241,733+20*sin(k*38+t),9+(k*3)%15,11+k%9,'fefbea',.72)
+           elif s=='family':
+            person('mum',208,456+bob,1.48,1,.18,.5,0,.34)
+            person('kid',533,581-bob,1.02,-1,-.1+.17*q,.38)
+            table(773);bowl(358,805,.87,t)
+           elif s=='divide' or s=='pair':
+            table(462)
+            if s=='divide':
+             bowl(324,589,1.33,t)
+             with at(357,550,1,-.65+.45*q):
+              L('524144',19,(0,31),(0,-430));L('e8d6b5',8,(-3,33),(-3,-430))
+              E(0,16,53,24,'c1aaa1');E(0,13,46,18,'ffb535')
+            else:
+             bowl(181,544,.91,t);bowl(517,590-232*(1-ease(p*2.1)),.93,t+.78);glow(410,431,379,'ffbf46',.24)
+           elif s=='young':
+            person('hasan',285,435+bob,1.8,1,.13-.18*q,.3,0,.73+.18*q)
+            table(821)
+            for h in range(4):coin(331+h*33,859+10*cos(h*3),1)
+           elif s=='kid':
+            person('kid',433,395+bob,1.37,-1,.18,.12)
+            table(675);bowl(360,711,1.22,t,1)
+            e=ease(p*2.1)
+            citrus(150+370*e,537+297*e,.99,.15)
+            xx=-45+449*e-582*ease((p-.56)*3);yy=532+278*e
+            L('804330',92,(-220,578),(xx-115,yy+8))
+            palm(xx,yy,1.12,1,.72)
+           elif s=='lemon':
+            person('kid',393,428+bob,2.01,-1,.02+.09*sin(t*4),.33,0)
+            e=ease(p*2.05)-.65*ease((p-.68)*3)
+            L('eb872b',91,(605,786),(680-118*e,811-246*e))
+            palm(574-118*e,811-246*e,1.24,-1,.62)
+            citrus(411-75*e,774-252*e,1.18,-.2-.46*e)
+            table(898);bowl(333,923,1.07,t,1)
+           elif s=='run':
+            person('wait',-101+900*p,355+22*sin(17*t),1.04,1,.17,.83,0,0,0,0,.84*sin(16*t))
+           elif s=='road':
+            person('old',158,516+bob,.85,1,.19-.2*q,.34)
+            person('wait',863-373*ease(p*1.4),483+(18*sin(t*14))*(1-q),.92,-1,.15+.16*q,.74,0,0,0,0,.7*sin(t*14)*(1-q))
+           elif s=='late':
+            R(48,79,619,926,'291921');R(60,99,596,880,'131d2c');c.save();c.rectangle(79,120,559,853);c.clip();city(t);c.restore()
+            person('guest',385,495+22*sin(7*t)*(1-q),.9+.42*q,-1,.32-.2*q,.68,0,0,0,0,.43*sin(t*7)*(1-q))
+            x=70+527*ease(p*1.8)
+            R(x,112,655-x,906,'47262a');R(x+9,139,max(1,627-x),570,'264554');E(x+30,678,15,15,'e9a14c')
+           elif s=='seat':
+            person('guest',107,484+bob,1.14,1,.22-.17*q,.5)
+            person('wait',550+42*q,403+bob,1.25,-1,.04+.12*sin(pi*p),.06,0,.39+.24*(1-q))
+            chair(290+140*q,714,1.1)
+            table(978)
+           elif s in ('serve','last'):
+            if s=='serve':person('wait',371,295+bob,1.24,-1,.12,.1,talk,.43)
+            else:person('guest',352,243-42*q,1.16,-1,.08,.05)
+            e=ease((t-S[33][2])/1.64)
+            table(536);bowl(357,593-227*(1-e),1.53,t,2)
+            if s=='last':glow(503,766,140,'ffcc47',.22+.09*sin(t*3))
+           if road:rain(t+12)
+           if flash:
+            R(-120,0,1040,1390,'ff9a28',.13)
+            glow(240,240,564,'ffd369',.31)
+            for h in range(31):E((h*136+17*t)%860-60,(h*193-36*t)%1300,1+h%4,1+h%4,'fff8cd',.53)
+            if s=='past':label(360,172,'15 YEARS EARLIER',37,'fff8cd','DejaVu Sans')
+ 
+          @lru_cache(None)
+          def subtitle(i,beat):
+           s,txt,_,__,___=S[i]
+           path='/usr/share/fonts/truetype/artifacts/nunito/Nunito_700Bold.ttf'
+           if not os.path.isfile(path):path='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+           txt=chunks(i)[beat]
+           font=ImageFont.truetype(path,48 if 'nunito' in path else 42)
+           im=Image.new("RGBA",(W,324));d=ImageDraw.Draw(im)
+           words=txt.split()
+           def length(words):return font.getlength(" ".join(words))
+           def layout(words,n):
+            if n==1:return [words]
+            picks=[([words[:k]]+layout(words[k:],n-1)) for k in range(1,len(words)-n+2)]
+            return min(picks,key=lambda l:sum(length(row)**2 for row in l))
+           rows=[words]
+           for j in (2,3,4):
+            if max(length(row) for row in rows)<=608:break
+            rows=layout(words,j)
+           for k,line in enumerate(rows):
+            y=148+60*(k-(len(rows)-1)*.5)
+            col='#ffda7d' if i in [0,5,6,7,11,12,14,23,26,27,29,32,33,37] or (i==34 and k>0) else '#fffbf2'
+            d.text((350,y+3),' '.join(line),font=font,anchor='mm',fill='#170f1c',stroke_width=5,stroke_fill='#170f1c')
+            d.text((350,y),' '.join(line),font=font,anchor='mm',fill=col,stroke_width=3,stroke_fill='#170f1c')
+           f=io.BytesIO();im.save(f,format='PNG');f.seek(0);return ca.ImageSurface.create_from_png(f)
+          splits={8:'counter',15:'here',16:'in',17:'soup',18:'soup',19:'her',20:'slices',21:'much,',23:'me.',25:'Joe',27:'nights,',29:'boy,',30:'night,',31:'word,',34:'plate'}
+          @lru_cache(None)
+          def chunks(i):
+           txt=S[i][1]
+           if i not in splits:return [txt]
+           key=splits[i];k=txt.index(key)+len(key)
+           return [txt[:k].strip(),txt[k:].strip()]
+          @lru_cache(None)
+          def cut(i):
+           a=chunks(i)
+           if len(a)<2:return 2
+           wave=volume(i)
+           approx=len(a[0])/(len(a[0])+len(a[1]))
+           return min(range(len(wave)),key=lambda j:(wave[j]+.002)*.55+abs(j/len(wave)-approx)**2*1.6)/len(wave)
+          def frame(t):
+           global c,scene,T
+           T=t;i=next((i for i,seg in enumerate(S) if t<seg[4]),len(S)-1)
+           scene,txt,start,dur,end=S[i]
+           u=(t-start)/dur
+           surf=ca.ImageSurface(ca.FORMAT_RGB24,W,H);c=ca.Context(surf);c.set_line_cap(1);c.set_line_join(1)
+           k=i
+           while k>0 and S[k-1][0]==scene:k-=1
+           v=t-S[k][2]
+           zoom=1.024+.083*ease(v/4)
+           if scene=='last':zoom=1.04+.19*ease(v/3)
+           if scene=='end':zoom=1.0
+           if scene=='run':zoom=1.0
+           with at(360+6*sin(v*1.2),535,zoom):
+            c.translate(-360,-535);sceneArt(i,u,t)
+           g=ca.LinearGradient(0,0,0,H)
+           for b,alpha in [(0,.44),(.21,0),(.6,0),(.76,.52),(.95,.94),(1,1)]:g.add_color_stop_rgba(b,.055,.034,.071,alpha)
+           R(0,0,W,H,g)
+           if i in (15,22,36,37):R(0,0,W,H,'ffedcb',.82*(1-ease(v/.46)))
+           if scene!='end':
+            c.set_source_surface(subtitle(i,int(u>cut(i) and i in splits)),0,808+int(6*(1-ease(u*12))));c.paint()
+           if scene!='end':
+            with at(89,78,.28):citrus(0,0,1,-.25)
+            label(193,86,'KarmaVibe',26,'fff1cc','DejaVu Sans')
+           return surf
+          if __name__=='__main__':
+           if len(sys.argv)==1:
+            im=Image.new('RGB',(5*216,8*384))
+            for i,(s,txt,t,d,e) in enumerate(S):
+             fr=frame(t+d*.61);img=Image.frombytes('RGB',(W,H),bytes(fr.get_data()),'raw','BGRX')
+             im.paste(img.resize((216,384)),(216*(i%5),384*(i//5)))
+            im.save('proof.jpg',quality=91)
+           else:
+            for idx in range(int(sys.argv[1]),int(sys.argv[2])):sys.stdout.buffer.write(frame(idx/24).get_data())
+          PILOT_FILE
+          cat > render <<'PILOT_FILE'
+          set -euo pipefail
+          frames=$(python -c 'import json,math; print(math.ceil(json.load(open("times"))[-1][4]*24))')
+          workers=${WORKERS:-2}
+          pids=()
+          : > concat
+          for ((j=0;j<workers;j++)); do
+            printf "file 'part%s.mp4'\n" "$j" >> concat
+            (python art.py $((frames*j/workers)) $((frames*(j+1)/workers)) | ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgr0 -video_size 720x1280 -r 24 -i - -filter_threads 1 -c:v libx264 -threads 2 -pix_fmt yuv420p -crf 17 -preset veryfast -g 48 "part$j.mp4") &
+            pids+=("$!")
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          ffmpeg -v error -y -f concat -safe 0 -i concat -c copy picture.mp4
+          PILOT_FILE
+          bash render
+      - name: Encode and verify the MP4
+        run: |
+          set -euo pipefail
+          cat > finish <<'PILOT_FILE'
+          set -euo pipefail
+          ffmpeg -loglevel error -y -i picture.mp4 -i mix.wav -c:v copy -c:a aac -b:a 160k -ar 44100 -movflags +faststart Two_Slices_of_Lemon.mp4
+          ffprobe -v error -show_entries stream=codec_name,duration,nb_frames,width,height -of json Two_Slices_of_Lemon.mp4 > report.json
+          python - <<'PY'
+          import json, math
+          v,a=json.load(open('report.json'))['streams']
+          assert v['codec_name']=='h264' and (v['width'],v['height']) == (720,1280)
+          assert a['codec_name']=='aac' and abs(float(v['duration'])-float(a['duration']))<.08
+          assert int(v['nb_frames'])==math.ceil(json.load(open('times'))[-1][4]*24)
+          print(v,a)
+          PY
+          ffmpeg -v error -xerror -i Two_Slices_of_Lemon.mp4 -f null -
+          PILOT_FILE
+          bash finish
+
+      - name: Save preview for download
+        uses: actions/upload-artifact@v7
+        with:
+          name: KarmaVibe-US-Pilot
+          path: Two_Slices_of_Lemon.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
