@@ -209,18 +209,34 @@ jobs:
            d['cast']=matched
            return d
 
+          def structure(**props):
+           return dict(type='object',properties=props,required=list(props),additionalProperties=False)
+          def array(item):return dict(type='array',items=item)
+          string=dict(type='string')
+          beat=array(string)
+          draft_schema=structure(title=string,plot=string,beats=array(beat))
+          profiles=structure(**{k:dict(type='string',enum=['male','female','child']) for k in 'ABC'})
+          edit_schema=structure(ok=dict(type='boolean'),profiles=profiles,plot=string,edits=array(structure(index=dict(type='integer'),line=beat)))
+          def ask(key,model,prompt,schema):
+           body=dict(model=model,max_tokens=5400,messages=[dict(role='user',content=prompt)],
+                     output_config=dict(format=dict(type='json_schema',schema=schema)))
+           resp=requests.post('https://api.anthropic.com/v1/messages',headers={'x-api-key':key,'anthropic-version':'2023-06-01'},json=body,timeout=(10,180))
+           if resp.status_code in (429,500,502,503,504,529):raise ValueError('Temporary API error '+str(resp.status_code))
+           if not resp.ok:raise RuntimeError('Claude HTTP '+str(resp.status_code)+' — check model, key and credit balance.')
+           result=resp.json()
+           require(result['stop_reason']=='end_turn','incomplete response: '+str(result['stop_reason']))
+           return json.loads(''.join(p['text'] for p in result['content'] if p['type']=='text'))
+
           def review(d,model,key,h):
            brief="""You are the continuity editor and voice director for a short US English animated film. Check the entire draft against its cast, physical setting and props. Review family ties, who is present or absent, invented backstory, who knows what and who owns/receives the single prop. Every change of possession must happen on screen. Remove any conflicting account or unexplained jump. No one should say they lost a parent who then appears without explanation. Keep each voice natural. Use contractions. Honor the seed object and remove false details in the plot synopsis. The final line must be a specific, plain-English insight earned by an action in the film. Avoid riddles, forced analogies and slogans. Match the scene to the line. A close only shows the primary actor. A two, wide or seat shows both. Use hold when the primary actor holds the object, give ONLY when primary passes it to secondary, detail for the object ALONE with narration. Use 2 to 5 suitable object shots. Correct any direction of handoff. Reserve the end shot for the moral. Check spoken dialogue fits each character. Keep the story unless it cannot be fixed.
-          Infer the gender and age class of each ACTUAL speaker from the words, titles and pronouns in the story after edits, even if the original visual cast label was wrong. Use child for children and male or female for adults. Fill profiles with actual inferred values. Return only one JSON object {"ok":true,"profiles":{"A":"male","B":"female","C":"child"},"edits":[[zero_based_index,[location,shot,primary,secondary,speaker,mood,spoken_text]]],"plot":"accurate one-sentence synopsis, no spoilers"}. Provide only lines that need changing as full replacements. An empty edits list is fine when clean. ok means coherent AFTER applying edits. If unsalvageable return {"ok":false,"edits":[]}. Preserve the cast and number of lines. Never make two changes to the same index. No line over sixteen words. Only narrator N or primary can speak. Use these exact options: """
+          Infer the gender and age class of each ACTUAL speaker from the words, titles and pronouns in the story after edits, even if the original visual cast label was wrong. Use child for children and male or female for adults. Fill profiles with actual inferred values. Return only one JSON object {"ok":true,"profiles":{"A":"male","B":"female","C":"child"},"edits":[{"index":0,"line":[location,shot,primary,secondary,speaker,mood,spoken_text]}],"plot":"accurate one-sentence synopsis, no spoilers"}. Provide at most eight important changes. Index from zero. Provide only lines that need changing as full replacements. An empty edits list is fine when clean. ok means coherent AFTER applying edits. If unsalvageable return {"ok":false,"edits":[]}. Preserve the cast and number of lines. Never make two changes to the same index. No line over sixteen words. Only narrator N or primary can speak. Use these exact options: """
            draft={**d,'beats':list(enumerate(d['beats']))}
            prompt=brief+str(dict(locations=places,shots=shots+['end'],moods=moods))+'\n'+json.dumps(draft)
-           r=requests.post('https://api.anthropic.com/v1/messages',headers={'x-api-key':key,'anthropic-version':'2023-06-01'},json={'model':model,'max_tokens':3600,'messages':[{'role':'user','content':prompt}]},timeout=(10,160))
-           if not r.ok:raise RuntimeError('Story review HTTP '+str(r.status_code))
-           raw=''.join(p['text'] for p in r.json()['content'] if p['type']=='text')
-           reply=json.loads(raw[raw.index('{'):raw.rindex('}')+1])
+           reply=ask(key,model,prompt,edit_schema)
            require(reply['ok'] is True,'revise plot to resolve contradictions')
            changed=set()
-           for index,line in reply['edits']:
+           for patch in reply['edits']:
+            index,line=patch['index'],patch['line']
             require(type(index)==int and 0<=index<len(d['beats']) and index not in changed,'invalid review index')
             changed.add(index);d['beats'][index]=line
            if reply.get('plot'):d['plot']=reply['plot']
@@ -252,11 +268,10 @@ jobs:
            error=''
            for attempt in range(3):
             try:
-             resp=requests.post('https://api.anthropic.com/v1/messages',headers={'x-api-key':key,'anthropic-version':'2023-06-01'},json={'model':env.get('CLAUDE_MODEL') or 'claude-sonnet-4-6','max_tokens':5200,'messages':[{'role':'user','content':spec+error}]},timeout=(10,160))
-             if resp.status_code in (429,500,502,503,504,529):raise ValueError('Temporary API error '+str(resp.status_code))
-             if not resp.ok:raise RuntimeError('Claude HTTP '+str(resp.status_code)+' — check model, key and credit balance.')
-             raw=''.join(p['text'] for p in resp.json()['content'] if p['type']=='text')
-             obj=validate(direct(json.loads(raw[raw.index('{'):raw.rindex('}')+1]),cast,lead,symbol),h)
+             print('Writing draft',attempt+1,flush=True)
+             raw=ask(key,env.get('CLAUDE_MODEL') or 'claude-sonnet-4-6',spec+error,draft_schema)
+             obj=validate(direct(raw,cast,lead,symbol),h)
+             print('Reviewing story',flush=True)
              obj=review(obj,env.get('CLAUDE_MODEL') or 'claude-sonnet-4-6',key,h)
              obj['seed']=seed;write(obj,'episode.json')
              print('Validated story with',len(obj['beats']),'beats');return
