@@ -34,5 +34,16 @@
     "video_id": "8x9tgCPzGxU",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "manual-50399780691",
+    "run": "50399780691",
+    "theme": "Statue of Liberty",
+    "title": "How the Statue of Liberty Fit Into 214 Crates",
+    "plot": "Look for Lady Liberty on the New York docks in 1885. Her copper robe and the iron skeleton inside it tell the story of a remarkable Atlantic crossing.",
+    "last": "In eighteen eighty-six, New York finally gets to see what was inside those crates.",
+    "opening": "The Statue of Liberty just arrived in New York. See her anywhere?",
+    "status": "reserved"
   }
 ]
