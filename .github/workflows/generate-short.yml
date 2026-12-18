@@ -1,4 +1,4 @@
-name: KarmaVibe - US Stories
+name: KarmaVibe V3 - US Stories
 on:
   schedule:
     - cron: '0 8 * * *'
@@ -82,7 +82,7 @@ jobs:
            if stage=='reserved':
             require(not any(v['slot']==s for v in h),'Already reserved')
             d=json.loads(Path('episode.json').read_text())
-            h.append(dict(slot=s,run=env['GITHUB_RUN_ID'],title=d['title'],plot=d['plot'],last=d['beats'][-1][-1],opening=d['beats'][0][-1],status=stage))
+            h.append(dict(slot=s,run=env['GITHUB_RUN_ID'],theme=d.get('theme'),title=d['title'],plot=d['plot'],last=d['beats'][-1][-1],opening=d['beats'][0][-1],status=stage))
            else:
             require(h[-1]['slot']==s and h[-1]['status']=='reserved','Missing reservation')
             h[-1].update(json.loads(Path('receipt.json').read_text()),status=stage)
@@ -133,7 +133,7 @@ jobs:
            cast=d['cast'];bs=d['beats']
            require(set(cast)==set('ABC') and len(set(cast.values()))==3 and set(cast.values())<=set(people),'three different roles')
            require(d['prop'] in props,'prop')
-           require(18<=len(bs)<=48,'use 28 to 36 beats')
+           require(15<=len(bs)<=23,'use 17 to 19 beats')
            seen=set();lines=[]
            for i,b in enumerate(bs):
             place,shot,person,other,speaker,mood,txt=b
@@ -148,7 +148,7 @@ jobs:
            require(set('NABC')==seen,'all three characters and narrator must speak')
            print('Word count:',sum(len(t.split()) for t in lines),'Voices:',sorted(seen),flush=True)
            require(len(set(b[1] for b in bs))>=3,'vary shots')
-           require(len(lines[0].split())<=16,'short opening')
+           require(len(lines[0].split())<=8,'short opening')
            for v in h[-120:]:
             for k,txt in [('title',d['title']),('plot',d['plot']),('last',lines[-1]),('opening',lines[0])]:
              require(SequenceMatcher(None,norm(v[k]),norm(txt)).ratio()<.87,'too similar to a prior '+k)
@@ -271,7 +271,10 @@ jobs:
            seed=int(hashlib.sha256((Path('slot').read_text()+env['GITHUB_RUN_ID']).encode()).hexdigest()[:12],16)
            rng=random.Random(seed)
            topics=['returning trust','grief and a promise','sibling rivalry','the cost of pride','quiet generosity','a missed birthday','learning to listen','the invisible night shift','a difficult apology','an unexpected friendship','choosing honesty','a second chance','the courage to say no','gratitude','loneliness','misjudging a neighbor','repairing a family tradition','forgiving yourself','sharing credit','a promise to a stranger']
-           motif=rng.choice(topics)
+           themes=['family secrets','betrayal and loyalty','regret and sacrifice','wealth and hardship','unexpected kindness','a psychological reversal']
+           weights=[25,20,20,15,10,10]
+           theme=rng.choices(themes,weights)[0]
+           motif=theme+' involving '+rng.choice(topics)
            lead=rng.choice(places);symbol=rng.choice(props)
            designs=['woman',rng.choice(['elder','father','man']),rng.choice(['traveler','child','man','elder'])]
            if designs[2]==designs[1]:designs[2]='traveler'
@@ -279,9 +282,9 @@ jobs:
            rng.shuffle(designs);cast=dict(zip('ABC',designs))
            recent=[(v['title'],v['plot'],v['last']) for v in h[-24:]]
            spec=f"""Write an original US English KarmaVibe animated short for a general adult audience. A complete realistic fictional human drama about {motif}. Start at {lead}, build around a {symbol}. Tie the object to a concrete memory and show it again with new meaning. No unexplained change of location, family history or object ownership. Keep a clear timeline. Use natural spoken contractions and a clear simple closing sentence understandable to a teenager, no obscure metaphor. Create a specific conflict in the first line, a fair surprising reveal, and an earned act of change on screen. End with one concise original sentence of wisdom. American idioms and names. Distinct voices. No series, A/B choice, hashtags, slogans, stage instructions, quotation marks around dialogue, celebrity, brands, explicit content, medical advice, factual claims, secret billionaire, recycled soup story or cliffhanger. No promotional language. Avoid plots and lessons in this recent list: {json.dumps(recent)}.
-          Output ONLY a JSON object. title is a suspenseful natural title under 80 characters without spoilers. plot is a 1-2 sentence synopsis under 260 characters. Use EXACTLY prop {symbol} and cast {json.dumps(cast)}. Keep these roles. Do not assign female names or pronouns to men, or male names or pronouns to women. The book design is a book of poems. Ticket is an admission ticket. Ball is a baseball. The watch is a wristwatch. Letter is an envelope. Use their assigned object only. 'elder' is an older man, 'father' is a bearded adult man, 'traveler' is a hooded man. N is a female narrator. 'beats' is an array of 32-36 arrays. Each MUST contain exactly 7 strings in order:
+          Output ONLY a JSON object. title is a suspenseful natural title under 80 characters without spoilers. plot is a 1-2 sentence synopsis under 260 characters. Use EXACTLY prop {symbol} and cast {json.dumps(cast)}. Keep these roles. Do not assign female names or pronouns to men, or male names or pronouns to women. The book design is a book of poems. Ticket is an admission ticket. Ball is a baseball. The watch is a wristwatch. Letter is an envelope. Use their assigned object only. 'elder' is an older man, 'father' is a bearded adult man, 'traveler' is a hooded man. N is a female narrator. 'beats' is an array of 17-19 arrays. Each MUST contain exactly 7 strings in order:
           [location,shot,primary,secondary,speaker,emotion,spoken English]
-          location from {places}. shot from {shots}. primary and secondary are distinct letters A B C. speaker must be primary for dialogue, or N for narration. emotion from {moods}. MANDATORY: give each of A, B and C at least two direct speaking lines in addition to the narration. Put a line from each in the first twelve beats. Include all four letters A, B, C and N as speakers in field five. Example dialogue beat: ["park","two","B","A","B","soft","Are you sure about this?"] and narration beat: ["park","wide","B","C","N","calm","She took a step back."]. Never put prop names in their own field. Show speaker first. Use two-person shots, intimate close-ups, purposeful motion, and at least two settings. 'give' hands over the prop, 'hold' displays it, 'detail' is a close-up of the prop, 'enter' or 'walk' makes the primary character walk. Use these only when motivated. Only use 'seat' in interiors. Never repeat a shot more than twice consecutively. Prove the emotional change in the action before the moral. First line 3-9 words. Most lines 7-11 words. No line above 16 words. Spell out numbers. 200-235 spoken words total. The very last beat alone uses shot 'end' and speaker N with original moral under 76 characters. No other fields."""
+          location from {places}. shot from {shots}. primary and secondary are distinct letters A B C. speaker must be primary for dialogue, or N for narration. emotion from {moods}. MANDATORY: give each of A, B and C at least two direct speaking lines in addition to the narration. Put a line from each in the first twelve beats. Include all four letters A, B, C and N as speakers in field five. Example dialogue beat: ["park","two","B","A","B","soft","Are you sure about this?"] and narration beat: ["park","wide","B","C","N","calm","She took a step back."]. Never put prop names in their own field. Show speaker first. Use two-person shots, intimate close-ups, purposeful motion, and at least two settings. 'give' hands over the prop, 'hold' displays it, 'detail' is a close-up of the prop, 'enter' or 'walk' makes the primary character walk. Use these only when motivated. Only use 'seat' in interiors. Never repeat a shot more than twice consecutively. Prove the emotional change in the action before the moral. First line 3-6 words spoken in close-up: a startling personal question or accusation tied to the object. No setup. Establish stakes by beat four, plant a visible clue by beat seven, escalate through beat twelve. Reveal its unexpected meaning at roughly 78 percent with a shocked close-up, then show a concrete choice. Most lines 4-7 words. No line above 11 words. Spell out numbers. 99-106 spoken words total. The very last beat alone uses shot 'end' and speaker N with original moral under 76 characters. No other fields."""
            key=env.get('ANTHROPIC_API_KEY','').strip()
            require(key,'Missing ANTHROPIC_API_KEY')
            error=''
@@ -292,7 +295,7 @@ jobs:
              obj=validate(direct(raw,cast,lead,symbol),h)
              print('Reviewing story',flush=True)
              obj=review(obj,env.get('CLAUDE_MODEL') or 'claude-sonnet-4-6',key,h)
-             obj['seed']=seed;write(obj,'episode.json')
+             obj['theme']=theme;obj['seed']=seed;write(obj,'episode.json')
              print('Validated story with',len(obj['beats']),'beats');return
             except (ValueError,KeyError,IndexError,TypeError,AttributeError,requests.RequestException) as e:
              error='\nRegenerate. Fix this validation error: '+str(e)[:140]
@@ -456,7 +459,20 @@ jobs:
            delay=1.2 if s=='end' else .55 if s=='tears' or txt.endswith('?') or i==len(D['beats'])-2 else .32 if mood in ('soft','sad') else .21
            seg.append([s,txt,t,dur,t+dur+delay]);t=seg[-1][4]
            print('Audio',i+1,round(t,1))
-          if not 48<t<150:raise ValueError('Outside duration limits')
+          if not 45<=t<=55:
+           import subprocess
+           target=min(54.8,max(45.2,t))
+           pauses=[e-st-dur for _,_,st,dur,e in seg]
+           factor=sum(row[3] for row in seg)/(target-.1-sum(pauses))
+           if not .84<=factor<=1.18:raise ValueError('Outside natural speech range')
+           t=.1
+           for i,row in enumerate(seg):
+            path=f'speech/{i}.npy'
+            raw=np.load(path).astype('<f4').tobytes()
+            out=subprocess.check_output(['ffmpeg','-v','error','-f','f32le','-ar',str(R),'-ac','1','-i','pipe:0','-af',f'atempo={factor}','-f','f32le','pipe:1'],input=raw)
+            a=np.frombuffer(out,dtype='<f4');np.save(path,a)
+            row[2:]=[t,len(a)/R,t+len(a)/R+pauses[i]];t=row[-1]
+          if not 45<=t<=55:raise ValueError('Outside duration limits')
           json.dump(seg,open('times','w'))
           KARMA_SOURCE
           python -u voice.py
@@ -465,7 +481,7 @@ jobs:
         run: |
           set -euo pipefail
           cat > music.py <<'KARMA_SOURCE'
-          import numpy as np,json
+          import numpy as np,json,re
           from scipy import signal as sg
           from scipy.io import wavfile as wav
           R=22050;S=json.load(open('times'));N=round(np.ceil(S[-1][4]*24)/24*R)
@@ -542,6 +558,16 @@ jobs:
            if shot=='tears':music[start:end]*=.34
            if shot=='enter' and loc=='diner':
             clink(t,1450,.028);clink(t+.12,1831,.023)
+          reveal=next((i for i,b in enumerate(beats) if i>=len(beats)*.65 and b[5]=='shocked'),round(len(beats)*.78))
+          hit=T[reveal]
+          music*=np.interp(n,[hit-.9,hit-.48,hit+.18,hit+.78],[1,0,0,1])
+          for dt in (-1.13,-.92,-.47,-.27):
+           u=arr(.21);add(fx,hit+dt,.091*np.sin(6.283*(84-54*u)*u)*np.exp(-18*u))
+          for i,b in enumerate(beats):
+           if b[1]=='enter' and b[0] in ('home','kitchen','classroom'):
+            u=arr(.28);add(fx,T[i]+.34,.37*filt(noise(len(u)),310)*np.exp(-18*u))
+           if re.search(r'phone (buzzed|vibrated|buzzes)',b[-1],re.I):
+            u=arr(.32);add(fx,T[i],.029*np.sin(955*u)*np.sin(9.8*u)**2)
           def channel():
            storm=filt(noise(N),[300,8200],'bandpass')+2*filt(noise(N),550)
            return .82*(wet(voice,.42,13,.052)+wet(music,2,2.6,.4)+wet(fx,1,6,.21)+rain*storm/np.std(storm))
@@ -696,7 +722,9 @@ jobs:
            if kind=='lady':hair='854335'
            if kind=='aunt':hair='957267'
            if kind not in ('wait','chef'):jacket,light=palette[(seed+list(kinds.values()).index(kind))%len(palette)]
-           skin='ffbb7d';sh='d9774d';ink='41202a'
+           skin='f5bc98';sh='cc795e';ink='402334'
+           if mum:hair={'mum':'452333','lady':'8c4837','aunt':'574050'}[kind]
+           iris=['427475','865331','566747','705147'][(seed+list(kinds.values()).index(kind))%4]
            with at(x,y,z,flip=flip):
             if stride:
              L(jacket,58,(62,157),(95,244),(125-120*stride,327));E(125-120*stride,342,23,32,skin)
@@ -730,6 +758,11 @@ jobs:
              else:L('445c61',27,(-67,86),(-30,141,50,113,63,85))
             else:
              L('ffcca1' if mum else 'ffcf53',22,(-55,98),(-52,153,44,161,42,98))
+            if mum:
+             L('ffda86',2,(-44,132),(-6,193),(40,134));E(-5,188,7,10,'ffcf77')
+            elif not kid and not old and not guest and not chef and kind!='wait':
+             P(jacket,(-65,95),(-23,209),(8,154),(45,198),(61,106),(10,142))
+             for yy in (193,230,267):E(9,yy,3,3,'ebd9ba')
             if reach:
              xx=83+116*reach;yy=308-131*reach
              L(jacket,62,(-103,153),(-77,260),(xx-42,yy+6));L(light,49,(-108,151),(-78,249),(xx-42,yy))
@@ -740,21 +773,33 @@ jobs:
              E(-110+stride*96,394,23,32,skin)
             with at(0,71,1,tilt+.018*sin(T*2)):
              c.translate(0,-71)
+             c.scale(.91 if mum else 1.05 if kid else .97 if kind=='brother' else 1,.94 if kid else 1.06 if old else 1)
              if guest:E(-20,-5,101,131,'162837')
              if chef:
               for a,b in [(-77,-107),(-50,-134),(-14,-145),(27,-140),(62,-127),(80,-98)]:E(a,b,40,43,'ffefd6')
               R(-94,-103,185,48,'debea4');R(-90,-99,181,34,'fff3da')
              E(-15,-24,91,94,hair)
-             P(grad(-71,153,'f09558',skin,'f9aa71'),(-72,-58),(-34,-120,62,-104,75,-53),(80,-29,75,-13,80,11),(83,56,70,90,27,96),(-22,105,-65,67,-74,25))
+             P(grad(-82,178,'c8795d',skin,'ffcfaa','e69a79'),(-72,-58),(-34,-120,62,-104,75,-53),(80,-29,75,-13,80,11),(83,56,70,90,27,96),(-22,105,-65,67,-74,25))
              P(sh,(-74,-33),(-18,-103,55,-45,76,-40),(66,-65,53,-96,4,-95),(-71,-101),(-76,-22))
              P(sh,(-67,-40),(-38,-26,-59,71,9,91),(-45,84,-72,49,-74,28))
-             if not chef and not silver:
+             if mum:
+              P(hair,(-88,41),(-142,-92,-41,-163,48,-110),(93,-92,97,-56,86,-20),(77,-46,61,-70,31,-79),(15,-42,-58,-65,-59,26))
+              for k in range(3):
+               L('ffbd88',2,(-91+k*9,-34),(-80,-100+k*10,-8,-116+k*12,27,-99+k*8),a=.22)
+              if kind=='mum':
+               P(hair,(-80,-42),(-137,52,-47,92,-97,142),(-11,122,-82,17,-50,-23))
+             elif kid or kind=='brother':
+              for j in range(9):
+               xx=-10+71*cos(pi*j/8);yy=-51-46*sin(pi*j/8)
+               E(xx,yy,26,23+j%3*3,hair);L('af7250',2,(xx-17,yy-7),(xx-12,yy-22,xx+4,yy-21,xx+9,yy-17),a=.45)
+             elif not chef and not silver:
               P(hair,(-83,11),(-113,-45,-77,-114,-27,-119),(3,-121,6,-145,45,-124),(70,-114,90,-128,87,-139),(107,-94,81,-76,71,-72),(18,-40,-25,-80,-47,-40),(-61,-15),(-61,13))
               if not old and not guest:
                P(hair,(-70,-55),(-50,-99,19,-150,80,-99),(93,-86,97,-68,90,-58),(67,-87,20,-46,-22,-56),(-11,-52,-7,-48,-4,-44),(-39,-40,-47,-55,-70,-29))
                L('6b3c33',6,(-73,-72),(-22,-137,27,-91,63,-114))
                L('58312b',3,(-65,-67),(-13,-102,20,-79,51,-96))
              E(-70,16,21,26,sh);E(-70,13,19,23,skin);L(sh,5,(-79,10),(-78,0,-60,8,-69,23))
+             if mum:E(-75,34,5,7,'ffda80');E(-76,32,2,2,'fffbe8')
              if old or guest:
               beard='d4c6ae' if silver else hair
               P(beard,(-58,21),(-12,65,-10,37,23,41),(48,50,59,27,78,23),(84,67,66,105,29,111),(-26,108,-51,81,-58,21))
@@ -771,15 +816,17 @@ jobs:
              if old or chef:
               for j in range(2):L('c56c4a',1.4,(-17,-43+j*6),(4,-40+j*5,32,-45+j*6,45,-43+j*6),a=.77)
              blink=abs((T+.31*z)%3.44-1.72)<.073
-             for i,(ex,ew) in enumerate([(-12,17),(58,12)]):
+             for i,(ex,ew) in enumerate([(-12,20 if mum or kid else 17),(55,15 if mum or kid else 13)]):
               ey=0 if i==0 else -2
               E(ex-5,ey+20,ew+4,8,'f56242',.32)
               with at(ex,ey,ew/17):
                if blink:L(ink,4,(-17,1),(0,5),(16,1))
                else:
-                E(0,0,18,12,'fff4d9')
-                u=6+gaze*8;E(u,0,9.3,11,'64322b');E(u,1,6.6,9,'231824');E(u+3,-4,2.5,2.5,'fff6c8')
-                L(ink,4,(-18,0),(-13,-15,11,-16,18,-4))
+                c.scale(1,1.18 if mood>.6 and not cry else .84 if mood<-.5 else 1)
+                E(0,0,18,12,'fff9ec')
+                u=6+gaze*8;E(u,0,9.3,11,iris);E(u,1,6.6,9,'231824');E(u+3,-4,2.5,2.5,'fff6c8')
+                if mum:L(ink,2.6,(-15,-5),(-21,-11))
+                L(ink,3.6,(-18,0),(-13,-15,11,-16,18,-4))
                if old or chef:L('c06b4b',1.6,(-17,13),(-3,19,6,16,13,13))
                if cry:
                 E(1,10,11,3,'f5fffa',.91)
@@ -787,14 +834,14 @@ jobs:
                  yy=11+50*ease(cry)
                  L('fffade',3,(-5,11),(-9,yy),a=.71);E(-9,yy,4,6,'ddfffe',.85)
                dy=mood*(1 if i==0 else -1)
-               L('bf663b',9,(-19,-22+dy*9),(0,-28,10,-22,19,-22-dy*8))
-               L(hair if not chef else '3a2731',9,(-20,-25+dy*9),(0,-31,10,-25,19,-25-dy*8))
+               L('df946d',6,(-19,-22+dy*9),(0,-28,10,-22,19,-22-dy*8))
+               L(hair if not chef else '3a2731',5 if mum or kid else 8,(-20,-25+dy*9),(0,-31,10,-25,19,-25-dy*8))
              if kind in ('lady','neighbor','junior'):
               for xx in (-12,58):
                c.arc(xx,0,25,0,2*pi);color('433043');c.set_line_width(3);c.stroke()
               L('433043',4,(13,0),(33,0));L('433043',4,(-37,0),(-66,-6))
-             P('df7245',(27,-10),(44,14),(51,21,46,27,24,26))
-             L('b95836',2.4,(46,18),(52,27,36,30,27,27))
+             P('d88165',(27,-8),(42,16),(46,21,41,26,26,24))
+             L('b46052',2,(42,19),(46,24,36,27,29,24))
              L('ffde94',3,(28,-2),(36,15))
              smile=expression
              yy=54 if old or chef else 51
@@ -947,11 +994,11 @@ jobs:
             expression=dict(angry=-.9,happy=.98,sad=-.65,shocked=-.34,soft=.19,urgent=-.6,calm=.01)[m] if main else (.55 if m=='happy' else -.12)
             tilt=.14 if m=='sad' else -.045 if m=='shocked' else .02
             if kind in ('kid','junior','youngster') and scene not in ('tears','close'):y+=102;z*=.81
-            person(kind,x,y+4*sin(3*t+x*.008)+abs(walk)*17,z,f,tilt+.036*sin(4*t),-.87 if m=='angry' else .71 if m in ('sad','shocked') else .1,talk if key==speaker else 0,reach,ease(u*1.25) if scene=='tears' and main else 0,-.29+.22*sin(t*2.6),walk)
+            person(kind,x,y+(3*sin(23*t) if scene=="tears" and main else 0)+4*sin(3*t+x*.008)+abs(walk)*17,z,f,tilt+.036*sin(4*t),-.87 if m=='angry' else .71 if m in ('sad','shocked') else .1,talk if key==speaker else 0,reach,ease(u*1.25) if scene=='tears' and main else 0,-.29+.22*sin(t*2.6),walk)
            f=1 if A<B else -1
            if scene in ('walk','enter'): f=1 if (seed+i)%2 else -1
            def X(x):return x if f==1 else W-x
-           with at(360,515,1.02+.08*(q if i%3 else 1-q)):
+           with at(360,515,1.02+(.105*ease(v/.32) if m=="shocked" and scene=="close" else 0)+.08*(q if i%3 else 1-q)):
             c.translate(-360,-515);backdrop(loc,t)
             if scene in ('detail','end'):
              table(532);item(357,605,1.61+.15*q,.06*sin(t));glow(440,528,269,'ffdc85',.18)
