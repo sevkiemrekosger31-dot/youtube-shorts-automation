@@ -1,5 +1,8 @@
-name: KarmaVibe V3 - US Stories
+name: KarmaVibe - How It Was Built
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/generate-short.yml']
   schedule:
     - cron: '0 8 * * *'
       timezone: 'America/New_York'
@@ -20,11 +23,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   video:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.head_commit.message == 'Launch KarmaVibe Tower Bridge pilot once')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      PUBLISH: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.test_only == false)) && 'true' || 'false' }}
+      PUBLISH: ${{ (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.test_only == false)) && 'true' || 'false' }}
       YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'public' }}
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '1'
@@ -94,219 +97,7 @@ jobs:
            git('add','--','.karmavibe/history.json')
            git('commit','-m',f'KarmaVibe {s} {stage}')
            git('push','origin','HEAD:main')
-          places='diner kitchen bus park library classroom laundry home street'.split()
-          props='letter key book soup flowers watch ball gift ticket'.split()
-          people='man woman elder child waiter cook traveler father lady aunt youngster junior neighbor brother'.split()
-          shots='close two wide enter walk give detail seat tears hold'.split()
-          moods='soft angry sad happy shocked calm urgent'.split()
-          def norm(x):return ' '.join(re.findall('[a-z0-9]+',x.lower()))
-          def normalize(d):
-           cast=d['cast']
-           rows=d['beats']
-           for i,b in enumerate(rows):
-            if isinstance(b,dict):b=[b[k] for k in ['location','shot','primary','secondary','speaker','emotion','text']]
-            b=[str(x).strip() for x in b]
-            if len(b)==8 and b[6].lower() in props+['none','null','-','']:b.pop(6)
-            if len(b)==8 and b[4].lower() in props+['none','null','-','']:b.pop(4)
-            if len(b)==8 and b[5].lower() in props+['none','null','-','']:b.pop(5)
-            if len(b)==6 and b[3] in ('A','B','C','N') and b[4].lower() in moods:b.insert(3,'')
-            require(len(b)==7,'each scene needs exactly seven fields')
-            loc,shot,lead,other,voice,mood,txt=b
-            lead,other,voice=lead.upper(),other.upper(),voice.upper()
-            if voice=='NARRATOR':voice='N'
-            if voice in cast and voice!=lead:
-             if lead in cast:other=lead
-             lead=voice
-            if lead not in cast and voice=='N':lead='A'
-            if other not in cast or other==lead:other=next(k for k in 'ABC' if k!=lead)
-            mood={'warm':'soft','surprised':'shocked','gentle':'soft','joyful':'happy','neutral':'calm','serious':'calm','quiet':'soft','worried':'sad'}.get(mood.lower(),mood.lower())
-            shot=shot.lower().replace('close-up','close').replace('closeup','close')
-            if i==len(rows)-1:shot='end';voice='N'
-            if voice!='N' and shot=='detail':shot='hold'
-            rows[i]=[loc.lower(),shot,lead,other,voice,mood,txt.strip('“”"')]
-           return d
-
-          def validate(d,h):
-           for k,m in [('title',87),('plot',320)]:
-            require(isinstance(d[k],str) and 5<=len(d[k])<=m and not re.search(r'[<>\n#]',d[k]),k+' length or punctuation')
-           require(not re.search(r'\b(part\s*\d|episode\s*\d|to be continued|true story)\b',d['title'],re.I),'standalone title')
-           cast=d['cast'];bs=d['beats']
-           require(set(cast)==set('ABC') and len(set(cast.values()))==3 and set(cast.values())<=set(people),'three different roles')
-           require(d['prop'] in props,'prop')
-           require(15<=len(bs)<=23,'use 17 to 19 beats')
-           seen=set();lines=[]
-           for i,b in enumerate(bs):
-            place,shot,person,other,speaker,mood,txt=b
-            require(place in places and mood in moods and shot in shots+['end'],'invalid place, shot or emotion')
-            require((shot=='end')==(i==len(bs)-1),'end only on last beat')
-            require(person in cast and other in cast and other!=person,'two distinct actor letters')
-            require(speaker in [person,'N'],'primary person must match dialogue speaker')
-            require(isinstance(txt,str) and 1<=len(txt.split())<=19 and len(txt)<=116 and not re.search(r'[\n<>\[\]{}|*#]',txt),'short spoken English only, up to 19 words per line')
-            require(not re.search(r'\b(like and subscribe|part two|follow for|to be continued|vote below)\b',txt,re.I),'no CTA')
-            seen.add(speaker);lines.append(txt)
-           require(bs[-1][4]=='N' and len(lines[-1])<=96,'ending needs 96 characters or less and N')
-           require(set('NABC')==seen,'all three characters and narrator must speak')
-           print('Word count:',sum(len(t.split()) for t in lines),'Voices:',sorted(seen),flush=True)
-           require(len(set(b[1] for b in bs))>=3,'vary shots')
-           require(len(lines[0].split())<=8,'short opening')
-           for v in h[-120:]:
-            for k,txt in [('title',d['title']),('plot',d['plot']),('last',lines[-1]),('opening',lines[0])]:
-             require(SequenceMatcher(None,norm(v[k]),norm(txt)).ratio()<.87,'too similar to a prior '+k)
-           return d
-          def direct(d,cast,lead,symbol):
-           d['cast']=cast
-           d['prop']=symbol
-           def clean(x):return str(x).strip().lower().replace('_',' ').replace('-',' ')
-           maploc={'house':'home','living room':'home','bedroom':'home','school':'classroom','bookstore':'library','bus stop':'bus','station':'bus','laundromat':'laundry','restaurant':'diner','cafe':'diner','outside':'street','sidewalk':'street','garden':'park'}
-           prev=lead
-           for i,row in enumerate(d['beats']):
-            if isinstance(row,dict):row=[row.get(k,'') for k in ('location','shot','primary','secondary','speaker','emotion')]+[row.get('text') or row.get('line') or row['dialogue']]
-            if len(row)<6:raise ValueError('every scene needs dialogue')
-            if len(row)==6:row.insert(3,'')
-            loc,shot,a,b,voice,mood,txt=[str(x).strip() for x in row[:5]+row[-2:]]
-            loc=maploc.get(clean(loc),clean(loc))
-            if loc not in places:loc=prev
-            prev=loc
-            shot=clean(shot)
-            shot={'close up':'close','closeup':'close','two shot':'two','medium':'two','reaction':'close','hands':'detail','insert':'detail','walking':'walk','handoff':'give','sitting':'seat','cry':'tears'}.get(shot,shot)
-            if shot not in shots:shot=['two','close','wide','close'][i%4]
-            if i>=2 and d['beats'][i-2][1]==d['beats'][i-1][1]==shot:shot='close' if shot!='close' else 'two'
-            mood=clean(mood)
-            if mood not in moods:
-             mood={'gentle':'soft','warm':'soft','curious':'soft','worried':'sad','tearful':'sad','surprised':'shocked','stern':'angry','tense':'urgent','grateful':'happy','hopeful':'happy','joy':'happy'}.get(mood,'calm')
-            d['beats'][i]=[loc,shot,a,b,voice,mood,txt]
-           if len(set(b[1] for b in d['beats']))<4:
-            for i,b in enumerate(d['beats'][:-1]):
-             if b[4]=='N' and i%4==2:b[1]='wide'
-             elif b[4]!='N' and i%3==1:b[1]='close'
-           return normalize(d)
-
-          def align(d,profiles):
-           # Match actual dialogue, titles and explicit subjects to available voices and artwork.
-           require(isinstance(profiles,dict) and set(profiles)==set('ABC'),'describe each character voice')
-           original=d['cast'];used=set();matched={}
-           for key in 'ABC':
-            gender=str(profiles[key]).lower()
-            require(gender in ('male','female','child'),'character voice profile')
-            genders=[]
-            for b in d['beats']:
-             line=b[-1].lower()
-             if b[4]=='N' and b[2]==key:
-              if re.match(r'^(she |the woman |the girl |miss |mrs\. |ms\. )',line):genders.append('female')
-              if re.match(r'^(he |the man |the boy |mr\. )',line):genders.append('male')
-             if b[4]!='N' and b[3]==key:
-              if re.search(r"\b(miss [a-z]|ms\. |mrs\. |ma'am)",line):genders.append('female')
-              if re.search(r'\bmr\. ',line):genders.append('male')
-            if len(set(genders))==1 and gender!='child':gender=genders[0]
-            candidates={'male':['man','elder','father','traveler','cook','waiter','neighbor','brother'],'female':['woman','lady','aunt'],'child':['child','youngster','junior']}[gender]
-            choice=original[key]
-            if choice in candidates and choice not in used:matched[key]=choice
-            else:matched[key]=next(x for x in candidates if x not in used)
-            used.add(matched[key])
-           d['cast']=matched
-           return d
-
-          def structure(**props):
-           return dict(type='object',properties=props,required=list(props),additionalProperties=False)
-          def array(item):return dict(type='array',items=item)
-          string=dict(type='string')
-          beat=array(string)
-          draft_schema=structure(title=string,plot=string,beats=array(beat))
-          profiles=structure(**{k:dict(type='string',enum=['male','female','child']) for k in 'ABC'})
-          themes=['Kindness','Family','Friendship','Forgiveness','Honesty','Grief','SecondChances','Trust','Gratitude','LifeLessons']
-          edit_schema=structure(ok=dict(type='boolean'),profiles=profiles,plot=string,teaser=string,question=string,theme=dict(type='string',enum=themes),edits=array(structure(index=dict(type='integer'),line=beat)))
-          def ask(key,model,prompt,schema):
-           body=dict(model=model,max_tokens=5400,messages=[dict(role='user',content=prompt)],
-                     output_config=dict(format=dict(type='json_schema',schema=schema)))
-           resp=requests.post('https://api.anthropic.com/v1/messages',headers={'x-api-key':key,'anthropic-version':'2023-06-01'},json=body,timeout=(10,180))
-           if resp.status_code in (429,500,502,503,504,529):raise ValueError('Temporary API error '+str(resp.status_code))
-           if not resp.ok:raise RuntimeError('Claude HTTP '+str(resp.status_code)+' — check model, key and credit balance.')
-           result=resp.json()
-           require(result['stop_reason']=='end_turn','incomplete response: '+str(result['stop_reason']))
-           return json.loads(''.join(p['text'] for p in result['content'] if p['type']=='text'))
-
-          def match_prop(d):
-           # The writer sometimes replaces the seed object during revision.
-           terms={'letter':'letter envelope postcard stationery mail note', 'book':'book poem poetry poems novel journal', 'ball':'baseball ball', 'key':'key keys keychain', 'soup':'soup chowder broth', 'flowers':'flower flowers bouquet roses tulips', 'watch':'watch wristwatch timepiece', 'gift':'gift present package parcel box', 'ticket':'ticket tickets pass stub admission'}
-           scores={p:0 for p in terms}
-           for b in d['beats']:
-            words=norm(b[-1]).split()
-            for p,tags in terms.items():
-             if any(word in tags.split() for word in words):scores[p]+=4 if b[1] in ('give','hold','detail') else 1
-           best=max(scores,key=scores.get)
-           if scores[best]>=3 and scores[best]>scores[d['prop']]:d['prop']=best
-           for b in d['beats']:
-            if b[1]=='give' and ('?' in b[-1] or 'did not take' in b[-1].lower()):b[1]='hold'
-            if b[1]=='close' and re.search(r'\b(held|pressed|clutched)\b',b[-1].lower()) and any(w in norm(b[-1]).split() for w in terms[d['prop']].split()):b[1]='hold'
-           return d
-
-          def review(d,model,key,h):
-           brief="""You are the continuity editor and voice director for a short US English animated film. Check the entire draft against its cast, physical setting and props. Review family ties, who is present or absent, invented backstory, who knows what and who owns/receives the single prop. Every change of possession must happen on screen. Remove any conflicting account or unexplained jump. No one should say they lost a parent who then appears without explanation. Keep each voice natural. Use contractions. Honor the seed object and remove false details in the plot synopsis. The final line must be a specific, plain-English insight earned by an action in the film. Avoid riddles, forced analogies and slogans. Match the scene to the line. A close only shows the primary actor. A two, wide or seat shows both. Use hold when the primary actor holds the object, give ONLY when primary passes it to secondary, detail for the object ALONE with narration. Use 2 to 5 suitable object shots. Correct any direction of handoff. Reserve the end shot for the moral. Check spoken dialogue fits each character. Keep the story unless it cannot be fixed.
-          Infer the gender and age class of each ACTUAL speaker from the words, titles and pronouns in the story after edits, even if the original visual cast label was wrong. Use child for children and male or female for adults. Fill profiles with actual inferred values. Return only one JSON object {"ok":true,"profiles":{"A":"male","B":"female","C":"child"},"edits":[{"index":0,"line":[location,shot,primary,secondary,speaker,mood,spoken_text]}],"plot":"accurate one-sentence synopsis, no spoilers","teaser":"two short sentences","question":"one question","theme":"LifeLessons"}.
-          Write the YouTube copy in natural US English based on the corrected story. In teaser, open with a concrete detail and the character's dilemma in 20 to 42 words, under 280 characters. In question, ask the viewer what they would do about that specific choice in one short question under 120 characters. Do not repeat the title, spoil the reveal or moral, invent details, claim a true story, use generic hype, ask for comments, or include labels, formatting, links or hashtags. Pick the closest allowed theme. These fields are never spoken.
-          Provide at most eight important changes. Index from zero. Provide only lines that need changing as full replacements. An empty edits list is fine when clean. ok means coherent AFTER applying edits. If unsalvageable set ok to false and leave edits empty. Preserve the cast and number of lines. Never make two changes to the same index. No line over sixteen words. Only narrator N or primary can speak. Use these exact options: """
-           draft={**d,'beats':list(enumerate(d['beats']))}
-           prompt=brief+str(dict(locations=places,shots=shots+['end'],moods=moods))+'\n'+json.dumps(draft)
-           reply=ask(key,model,prompt,edit_schema)
-           require(reply['ok'] is True,'revise plot to resolve contradictions')
-           changed=set()
-           for patch in reply['edits']:
-            index,line=patch['index'],patch['line']
-            require(type(index)==int and 0<=index<len(d['beats']) and index not in changed,'invalid review index')
-            changed.add(index);d['beats'][index]=line
-           if reply.get('plot'):d['plot']=reply['plot']
-           d['teaser']=reply.get('teaser','')
-           d['question']=reply.get('question','')
-           d['theme']=reply.get('theme','LifeLessons')
-           print('Continuity review complete. Revised beats:',len(changed),flush=True)
-           direct(d,d['cast'],d['beats'][0][0],d['prop'])
-           align(d,reply['profiles'])
-           match_prop(d)
-           print('Validated character designs:',d['cast'])
-           return validate(d,h)
-
-          def generate():
-           h=read()
-           if h and h[-1]['status']=='reserved':print('::warning::Previous upload has no confirmation. Verify in Studio.')
-           seed=int(hashlib.sha256((Path('slot').read_text()+env['GITHUB_RUN_ID']).encode()).hexdigest()[:12],16)
-           rng=random.Random(seed)
-           topics=['returning trust','grief and a promise','sibling rivalry','the cost of pride','quiet generosity','a missed birthday','learning to listen','the invisible night shift','a difficult apology','an unexpected friendship','choosing honesty','a second chance','the courage to say no','gratitude','loneliness','misjudging a neighbor','repairing a family tradition','forgiving yourself','sharing credit','a promise to a stranger']
-           themes=['family secrets','betrayal and loyalty','regret and sacrifice','wealth and hardship','unexpected kindness','a psychological reversal']
-           weights=[25,20,20,15,10,10]
-           theme=rng.choices(themes,weights)[0]
-           motif=theme+' involving '+rng.choice(topics)
-           lead=rng.choice(places);symbol=rng.choice(props)
-           designs=['woman',rng.choice(['elder','father','man']),rng.choice(['traveler','child','man','elder'])]
-           if designs[2]==designs[1]:designs[2]='traveler'
-           if lead in ('kitchen','diner'):designs[2]=rng.choice(['cook','waiter'])
-           rng.shuffle(designs);cast=dict(zip('ABC',designs))
-           recent=[(v['title'],v['plot'],v['last']) for v in h[-24:]]
-           spec=f"""Write an original US English KarmaVibe animated short for a general adult audience. A complete realistic fictional human drama about {motif}. Start at {lead}, build around a {symbol}. Tie the object to a concrete memory and show it again with new meaning. No unexplained change of location, family history or object ownership. Keep a clear timeline. Use natural spoken contractions and a clear simple closing sentence understandable to a teenager, no obscure metaphor. Create a specific conflict in the first line, a fair surprising reveal, and an earned act of change on screen. End with one concise original sentence of wisdom. American idioms and names. Distinct voices. No series, A/B choice, hashtags, slogans, stage instructions, quotation marks around dialogue, celebrity, brands, explicit content, medical advice, factual claims, secret billionaire, recycled soup story or cliffhanger. No promotional language. Avoid plots and lessons in this recent list: {json.dumps(recent)}.
-          Output ONLY a JSON object. title is a suspenseful natural title under 80 characters without spoilers. plot is a 1-2 sentence synopsis under 260 characters. Use EXACTLY prop {symbol} and cast {json.dumps(cast)}. Keep these roles. Do not assign female names or pronouns to men, or male names or pronouns to women. The book design is a book of poems. Ticket is an admission ticket. Ball is a baseball. The watch is a wristwatch. Letter is an envelope. Use their assigned object only. 'elder' is an older man, 'father' is a bearded adult man, 'traveler' is a hooded man. N is a female narrator. 'beats' is an array of 17-19 arrays. Each MUST contain exactly 7 strings in order:
-          [location,shot,primary,secondary,speaker,emotion,spoken English]
-          location from {places}. shot from {shots}. primary and secondary are distinct letters A B C. speaker must be primary for dialogue, or N for narration. emotion from {moods}. MANDATORY: give each of A, B and C at least two direct speaking lines in addition to the narration. Put a line from each in the first twelve beats. Include all four letters A, B, C and N as speakers in field five. Example dialogue beat: ["park","two","B","A","B","soft","Are you sure about this?"] and narration beat: ["park","wide","B","C","N","calm","She took a step back."]. Never put prop names in their own field. Show speaker first. Use two-person shots, intimate close-ups, purposeful motion, and at least two settings. 'give' hands over the prop, 'hold' displays it, 'detail' is a close-up of the prop, 'enter' or 'walk' makes the primary character walk. Use these only when motivated. Only use 'seat' in interiors. Never repeat a shot more than twice consecutively. Prove the emotional change in the action before the moral. First line 3-6 words spoken in close-up: a startling personal question or accusation tied to the object. No setup. Establish stakes by beat four, plant a visible clue by beat seven, escalate through beat twelve. Reveal its unexpected meaning at roughly 78 percent with a shocked close-up, then show a concrete choice. Most lines 4-7 words. No line above 11 words. Spell out numbers. 99-106 spoken words total. The very last beat alone uses shot 'end' and speaker N with original moral under 76 characters. No other fields."""
-           key=env.get('ANTHROPIC_API_KEY','').strip()
-           require(key,'Missing ANTHROPIC_API_KEY')
-           error=''
-           for attempt in range(3):
-            try:
-             print('Writing draft',attempt+1,flush=True)
-             raw=ask(key,env.get('CLAUDE_MODEL') or 'claude-sonnet-4-6',spec+error,draft_schema)
-             obj=validate(direct(raw,cast,lead,symbol),h)
-             print('Reviewing story',flush=True)
-             obj=review(obj,env.get('CLAUDE_MODEL') or 'claude-sonnet-4-6',key,h)
-             obj['theme']=theme;obj['seed']=seed;write(obj,'episode.json')
-             print('Validated story with',len(obj['beats']),'beats');return
-            except (ValueError,KeyError,IndexError,TypeError,AttributeError,requests.RequestException) as e:
-             error='\nRegenerate. Fix this validation error: '+str(e)[:140]
-             print('Story validation failed on attempt',attempt+1,repr(error),flush=True)
-             if attempt<2:time.sleep(4*(attempt+1))
-           raise RuntimeError('No valid original story after 3 attempts. Skipping upload.')
-          if __name__=='__main__':
-           cmd=sys.argv[1]
-           if cmd=='start':begin()
-           elif cmd=='generate':generate()
-           elif cmd in ('reserved','uploaded'):remember(cmd)
+          if __name__=='__main__':begin()
           KARMA_SOURCE
           cat > youtube.py <<'KARMA_SOURCE'
           import sys, os, json, re
@@ -325,28 +116,11 @@ jobs:
            except Exception:raise RuntimeError('YouTube OAuth refresh failed. Check the KarmaVibe OAuth credentials.') from None
            return cred
           def description(d):
-           def clean(key,limit):
-            raw=d.get(key)
-            if not isinstance(raw,str):return ''
-            s=' '.join(raw.split())
-            if not 5<=len(s)<=limit or re.search(r'[<>#*{}\x00-\x1f]|https?://|www\.|\b(true story|subscribe|comment below)\b',s,re.I):return ''
-            if s.casefold() in (d['title'].strip().casefold(),d['beats'][-1][-1].strip().casefold()):return ''
-            return s
-           intro=clean('teaser',280)
-           if len(intro.split())<10 or intro.lower().startswith(('teaser:','description:')):intro=clean('plot',320)
-           if not intro:raise ValueError('Missing a usable KarmaVibe description')
-           question=clean('question',120)
-           parts=[intro]
-           if question.endswith('?') and question.count('?')==1 and not question.lower().startswith('question:') and question.casefold() not in intro.casefold():
-            parts.append(question)
-           from plan import themes
-           tag=d.get('theme')
-           if tag not in themes:tag='LifeLessons'
-           parts.extend(['An original AI-assisted animated story from KarmaVibe. Characters and events are fictional.',f'#KarmaVibe #{tag} #Shorts'])
-           return '\n\n'.join(parts)
+           parts=[d['plot'],'Sources:']+d['sources']+d.get('credits',[])+['Original educational short by KarmaVibe. AI-generated narration. Illustrations are schematic.','#KarmaVibe #Engineering #Shorts']
+           return '\n'.join(parts)[:4900]
           def prepare(d,privacy):
-           if privacy not in ['private','public','unlisted']:raise ValueError('Invalid YOUTUBE_PRIVACY')
-           return dict(snippet=dict(title=d['title'].strip()+' #Shorts',description=description(d),categoryId='24',defaultLanguage='en',defaultAudioLanguage='en-US',tags=['short story','emotional animation','life lessons','KarmaVibe']),status=dict(privacyStatus=privacy,selfDeclaredMadeForKids=False))
+           assert privacy in ['public','private','unlisted']
+           return dict(snippet=dict(title=d['title'].strip()+' #Shorts',description=description(d),categoryId='27',defaultLanguage='en',defaultAudioLanguage='en-US',tags=d['tags']+['KarmaVibe']),status=dict(privacyStatus=privacy,selfDeclaredMadeForKids=False))
           def main():
            if sys.argv[1]=='preview':
             d=json.loads(Path('episode.json').read_text())
@@ -384,6 +158,271 @@ jobs:
            if meta['status']['privacyStatus']!=actual:raise RuntimeError('Video exists, visibility differs. Review YouTube Studio, do not re-upload.')
           if __name__=='__main__':main()
           KARMA_SOURCE
+          cat > film.py <<'KARMA_SOURCE'
+          import json,os,sys,subprocess,re,math,requests
+          from pathlib import Path
+          import numpy as np
+          from scipy.io import wavfile
+          from scipy.signal import butter,sosfilt
+          from difflib import SequenceMatcher
+          from plan import read,write
+          env=os.environ
+          pilot=dict(theme='Tower Bridge',title="How London Built a Bridge That Splits in Two",plot="How Victorian engineers kept the Thames open to tall ships while building Tower Bridge in London, from 1886 to 1894.",sources=['https://www.towerbridge.org.uk/stories/how-was-tower-bridge-built','https://www.towerbridge.org.uk/stories/how-did-the-engine-rooms-work'],tags=['Tower Bridge','London','engineering','bridge construction'],scenes=[
+          ['TOWER BRIDGE','How do you build a bridge across London’s busiest stretch of river, and still let tall ships through?'],
+          ['THE DESIGN','Architect Horace Jones and engineer John Wolfe Barry had a daring answer.'],
+          ['TWO HALVES','Split the road right down the middle.'],
+          ['1886','Work began in eighteen eighty-six. Divers dug into the riverbed for the foundations.'],
+          ['STEEL SKELETON','Those medieval-looking towers hide a secret. Underneath the stone, there’s a steel skeleton.'],
+          ['11,000+ TONS','The towers and high walkways alone took over eleven thousand tons of steel.'],
+          ['STEAM POWER','Steam engines pumped water under pressure. That stored energy powered the machinery that tilted the roadway up.'],
+          ['1894','When Tower Bridge opened in eighteen ninety-four, London finally had a road that could step aside for ships.']])
+          def plan():
+           if env.get('GITHUB_EVENT_NAME')=='push' or not any(x.get('theme')=='Tower Bridge' for x in read()):
+            if any(x.get('theme')=='Tower Bridge' for x in read()):raise RuntimeError('Pilot already reserved')
+            d=pilot
+           else:
+            from research import episode
+            d=episode(read())
+           d['beats']=d['scenes']
+           write(d,'episode.json')
+           print(d['title'])
+          def voice(d):
+           text='\n\n'.join(b[1] for b in d['scenes'])
+           k=env.get('OPENAI_API_KEY','').strip()
+           fish=env.get('FISH_API_KEY','').strip()
+           vid=env.get('FISH_VOICE_ID','').strip()
+           for name in ['OpenAI','Fish']:
+            try:
+             if name=='OpenAI' and k:
+              r=requests.post('https://api.openai.com/v1/audio/speech',headers={'Authorization':'Bearer '+k},json=dict(model='gpt-4o-mini-tts',voice='cedar',input=text,response_format='wav',instructions="Tell this like a curious American documentary host talking to one friend. Warm close-mic sound. Open with genuine surprise, then a short beat. Vary pitch naturally. Let concrete details and dates land. Relax into the last sentence. Conversational, about 150 words per minute. No announcer voice, no music. Read the supplied words exactly."),timeout=145)
+             elif name=='Fish' and fish and vid:
+              r=requests.post('https://api.fish.audio/v1/tts',headers={'Authorization':'Bearer '+fish,'model':env.get('FISH_MODEL') or 's3-pro-free'},json=dict(reference_id=vid,text=text,format='mp3',mp3_bitrate=192,normalize=True,prosody=dict(speed=.94,volume=0)),timeout=160)
+             else:continue
+             print('Narration',name,r.status_code,flush=True)
+             if not r.ok or len(r.content)<30000:continue
+             Path('speech.bin').write_bytes(r.content)
+             subprocess.run(['ffmpeg','-v','error','-y','-i','speech.bin','-af','highpass=f=65,loudnorm=I=-16:TP=-2:LRA=9','-ar','24000','-ac','1','voice.wav'],check=True)
+             return
+            except (requests.RequestException,subprocess.CalledProcessError):print(name,'unavailable')
+           raise RuntimeError('No high-quality voice available. Check OpenAI or Fish voice credentials.')
+          def sound(d,test=False):
+           R=24000
+           words=[];idx=[]
+           for title,line in d['scenes']:
+            idx.append(len(words));words+=line.split()
+           if test:
+            y=np.zeros(R*44);y[::8]=.12
+           else:
+            rate,y=wavfile.read('voice.wav');assert rate==R
+            y=y.astype(float)/32768
+           end=len(y)/R
+           assert 24<end<78 and np.std(y)>.015
+           starts=np.r_[0,np.cumsum([len(w)**.52+int(w[-1] in '?.!,')*1.6 for w in words])]
+           starts=starts*end/starts[-1]
+           if not test:
+            from faster_whisper import WhisperModel
+            model=WhisperModel('base.en',device='cpu',compute_type='int8',cpu_threads=3)
+            segments,_=model.transcribe('voice.wav',language='en',word_timestamps=True,beam_size=3,initial_prompt=" ".join(d['tags']))
+            heard=[w for seg in segments for w in seg.words]
+            norm=lambda s:re.sub('[^a-z0-9]','',s.lower())
+            match=SequenceMatcher(None,list(map(norm,words)),[norm(w.word) for w in heard],autojunk=False)
+            print('Narration alignment',round(match.ratio(),3))
+            if match.ratio()<.68:raise ValueError('Speech differs from script')
+            anchors={a+i:heard[b+i].start for a,b,n in match.get_matching_blocks() for i in range(n)}
+            anchors[0]=0;anchors[len(words)]=end
+            starts=np.interp(starts,starts[list(anchors)],list(anchors.values()))
+           duration=math.ceil((end+.72)*24)/24
+           write(dict(times=starts[idx].tolist()+[duration],words=words,starts=starts.tolist(),idx=idx+[len(words)],frames=round(duration*24)),'clock.json')
+           rng=np.random.default_rng(42);mix=np.zeros(round(R*duration));mix[:len(y)]=y
+           def add(t,v):
+            i=max(0,int(t*R));m=min(len(v),len(mix)-i)
+            if m>0:mix[i:i+m]+=v[:m]
+           def note(t,f,d,vol):
+            x=np.arange(int(d*R))/R;add(t,vol*np.sin(x*6.283*f)*np.exp(-4*x/d)*np.minimum(1,x*60))
+           def noise(t,f,d,vol):
+            x=rng.normal(size=int(R*d));add(t,sosfilt(butter(3,f,fs=R,output='sos'),x)*np.hanning(len(x))*vol)
+           for j,t in enumerate(np.arange(0,end,2.4)):
+            for k,m in enumerate([(38,57,65,69),(34,53,62,65),(41,57,60,67),(36,55,62,64)][j%4]):
+             note(t+.3*k,440*2**((m-69)/12),2.7,.026 if not k else .013)
+           for j,t in enumerate(starts[idx]):
+            noise(t-.22,780,.53,.053);note(t,77,.6,.044)
+            if j in (3,4,5):
+             for h in range(3):noise(t+h*.36,4400,.085,.032);note(t+h*.36,925,.15,.016)
+           note(end,587,.62,.035)
+           mix[-10000:]*=np.linspace(1,0,10000)
+           wavfile.write('mix.wav',R,np.int16(31000*np.tanh(mix*1.2)))
+          if __name__=='__main__':
+           if sys.argv[1]=='plan':plan()
+           elif sys.argv[1]=='test':sound(pilot,True)
+           else:
+            data=json.load(open('episode.json'))
+            if sys.argv[1]=='voice':voice(data)
+            else:sound(data)
+          KARMA_SOURCE
+          cat > art.py <<'KARMA_SOURCE'
+          import cairocffi as ca,random,sys
+          from math import *
+          from functools import lru_cache
+          @lru_cache(None)
+          def rgb(s):return tuple(x/255 for x in bytes.fromhex(s))
+          def col(s,a=1):
+           if type(s)==str:c.set_source_rgba(*rgb(s),a)
+           else:c.set_source(s)
+          def G(x,w,*ss):
+           g=ca.LinearGradient(x,0,x+w,0)
+           for i,s in enumerate(ss):g.add_color_stop_rgb(i/(len(ss)-1),*rgb(s))
+           return g
+          def box(x,y,w,h,s,r=0,a=1):
+           c.new_path()
+           if r:
+            for j,(u,v) in enumerate([(x+w-r,y+r),(x+w-r,y+h-r),(x+r,y+h-r),(x+r,y+r)]):c.arc(u,v,r,(j-1)*pi/2,j*pi/2)
+            c.close_path()
+           else:c.rectangle(x,y,w,h)
+           col(s,a);c.fill()
+          def dot(x,y,r,s,a=1):
+           c.new_path();c.arc(x,y,r,0,2*pi);col(s,a);c.fill()
+          def line(p,w,s,a=1):
+           c.new_path()
+           for x,y in p:c.line_to(x,y)
+           col(s,a);c.set_line_width(w);c.stroke()
+          def txt(x,y,s,z,color='faf4e7',bold=True):
+           c.select_font_face('DejaVu Sans' if bold else 'DejaVu Sans Mono',0,int(bold));c.set_font_size(z)
+           q=c.text_extents(s);c.move_to(x-q[2]/2-q[0],y);col(color);c.show_text(s)
+          def ease(t):
+           u=min(1,max(0,t));return u*u*(3-2*u)
+          metal=('435663','c7d4d3','fafaf0','8c9ca3','495967','c7d5d4','495665')
+          copper=('9c481f','ffc085','ffdda6','b44d22','e4884b')
+          ink='0a1520';blue='41daff';gold='ffac58'
+          import json,bisect
+          from pathlib import Path
+          D=json.load(open('episode.json'));K=json.load(open('clock.json'))
+          times=K['times'];words=K['words'];starts=K['starts']
+          sand='edd3a2';dark='112739';steel='286881';brass='ffbd58'
+          def poly(p,s):
+           c.new_path()
+           for x,y in p:c.line_to(x,y)
+           c.close_path();col(s);c.fill()
+          def sky(y,h,*ss):
+           g=ca.LinearGradient(0,y,0,y+h)
+           for i,s in enumerate(ss):g.add_color_stop_rgb(i/(len(ss)-1),*rgb(s))
+           box(-1100,y,3000,h,g)
+          def tower(x,u,stone):
+           c.save();c.translate(x,0);c.rectangle(-125,890-u*650,250,650*u);c.clip()
+           box(-88,787,176,104,'6a645c',14);box(-95,790,190,22,sand,5)
+           for j in range(2):
+            offset=-64+j*88
+            box(offset,380,40,416,'284357')
+           for y in range(380,780,50):
+            for a in (-1,1):line([(-60*a,y),(60*a,y+49)],6,'54839a')
+            line([(-67,y),(67,y)],6,'1d3542')
+           if stone:
+            box(-68,370,136,425,G(-68,136,'8c7864','f2d9aa','9b8269'))
+            for j in range(35):box(-67,377+j*12,134,1,'5d483b',a=.5)
+            for y in [443,560,660]:
+             for a in [-28,0,28]:
+              box(a-8,y,16,52,dark,8);line([(a,y),(a,y+55)],2,sand)
+            box(-30,721,60,73,dark,27)
+            for a in [-58,58]:
+             box(a-13,339,26,441,G(a-13,26,'705e55','ffe5b7','927359'))
+             for y in [380,425,523,620,715]:box(a-16,y,32,8,sand)
+             poly([(a-16,344),(a,269),(a+16,344)],dark)
+             dot(a,271,4,brass)
+            for y in [392,515,620,709]:box(-76,y,152,9,'cfb387')
+            poly([(-49,370),(0,286),(49,370)],'263949')
+            poly([(-49,370),(0,286),(0,370)],'456174')
+            line([(0,294),(0,246)],3,dark);poly([(1,247),(38,253+sin(4*t)*3),(1,262)],'cc5235')
+           c.restore()
+          def bridge(i,p):
+           sky(-600,1480,'10263c','43617b','e69461','ffda94')
+           dot(455,485,107,'ffe6a7')
+           rng=random.Random(19)
+           for j in range(75):
+            x=j*24-510;h=rng.randrange(37,192);box(x,872-h,29,h,'475361')
+            if j%4==0:box(x+3,831-h,8,55,'475361')
+           sky(855,700,'355869','102738','061423')
+           for j in range(185):
+            y=rng.randrange(856,1200);x=rng.randrange(-340,980)+9*sin(t*1.5+j)
+            box(x,y,rng.randrange(7,87),rng.randrange(1,5),'ffce84' if abs(x-455)<100 else '8ac5ca',a=.46)
+           build=i in [3,4]
+           u=.23*ease(p*2) if i==3 else .23+.77*ease(p*2.5) if i==4 else 1
+           if not build or i==4 and p>.48:
+            for y in (466,511):
+             line([(108,y),(612,y)],10,steel)
+            for x in range(130,590,30):
+             line([(x,468),(x+15,510),(x+30,468)],4,'4e91ae')
+            for side in (-1,1):
+             line([(360+side*(210+j),518+239*sin(j*pi/780)) for j in range(0,420,5)],11,steel)
+             for j in range(0,400,25):line([(360+side*(210+j),518+239*sin(j*pi/780)),(360+side*(210+j),779)],4,steel)
+             line([(360+side*210,778),(360+side*670,778)],21,dark)
+           for x in (148,572):tower(x,u,i!=4 or p>.67)
+           if i==3:
+            for x in (148,572):
+             for a in (-48,0,48):line([(x+a,705),(x+a,893)],7,dark)
+             line([(x-70,710),(x+70,710)],10,brass)
+             line([(x,710),(x,480),(x+124,553),(x-30,553)],7,dark)
+             line([(x+103,556),(x+103,584+180*p)],3,dark)
+             box(x+81,584+180*p,44,31,'ad7658')
+           if not build:
+            angle=[ease(p*1.45),0,ease(p*1.55),0,0,0,ease(p*1.3),1][i]*1.14
+            for a in [1,-1]:
+             c.save();c.translate(360-146*a,779);c.scale(a,1);c.rotate(-angle)
+             poly([(-17,-8),(146,-8),(146,6),(0,31)],steel)
+             line([(0,-7),(145,-7)],5,sand)
+             for k in range(0,145,13):line([(k,-20),(k,-7)],2,steel)
+             line([(0,-20),(145,-20)],3,steel);dot(0,0,10,brass);c.restore()
+           if i in [0,7]:
+            c.save();c.translate(360,866+3*sin(t*3));z=.33+.58*p;c.scale(z,z)
+            poly([(-74,-12),(74,-12),(51,21),(-43,21)],dark);line([(-68,-7),(68,-7)],4,brass)
+            line([(0,0),(0,-251)],6,dark)
+            for y in (-235,-170,-99):poly([(-45,y),(46,y),(57,y+52),(-51,y+52)],'fff1ca')
+            c.restore()
+           if i==6:
+            for x in [146,574]:
+             dot(x,737,52,dark)
+             for j in range(8):
+              q=j*pi/4+t;line([(x,737),(x+43*cos(q),737+43*sin(q))],6,brass)
+             c.arc(x,737,38,0,2*pi);col(brass);c.set_line_width(6);c.stroke();dot(x,737,9,'faf4cc')
+          @lru_cache(12)
+          def photo(i):return ca.ImageSurface.create_from_png('scene%d.png'%i)
+          def draw(t0):
+           global c,t
+           t=t0;i=bisect.bisect_right(times,t)-1;p=(t-times[i])/(times[i+1]-times[i])
+           surf=ca.ImageSurface(ca.FORMAT_RGB24,720,1280);c=ca.Context(surf)
+           box(0,0,720,1280,'081823')
+           c.save();c.rectangle(0,163,720,783);c.clip()
+           if D['theme']=='Tower Bridge':
+            x,y,z=[(360,602,.98),(164,479,1.62),(360,706,1.46),(315,696,1.22),(477,597,1.18),(354,472,1.35),(267,728,1.45),(360,600,.95)][i]
+            c.translate(360,551);c.scale(z+p*.1,z+p*.1);c.translate(-x,-y);bridge(i,p)
+           else:
+            a=photo(i);w,h=a.get_width(),a.get_height();z=max(720/w,783/h)*(1.01+.12*(p if i%2 else 1-p))
+            c.translate((720-w*z)*(.42+.16*p),(783-h*z)/2+163);c.scale(z,z);c.set_source_surface(a,0,0);c.paint()
+           c.restore()
+           box(0,159,720,4,brass);box(0,944,720,4,brass)
+           txt(152,110,'KARMA VIBE',29);txt(508,110,'HOW IT WAS BUILT' if not D.get('mechanism') else 'HOW IT WORKS',20,brass,False)
+           title=D['scenes'][i][0].upper();size=min(42,850/len(title))
+           box(43,203,634,73,dark,12,.93);txt(360,252,title,size,brass)
+           start=K['idx'][i];stop=K['idx'][i+1];j=max(start,min(stop-1,bisect.bisect_right(starts,t)-1))
+           while start<stop:
+            k=start+1
+            while k<stop and k-start<5 and len(' '.join(words[start:k+1]))<=24 and words[k-1][-1] not in '?!.,':k+=1
+            if j<k:break
+            start=k
+           lines=[[]]
+           for m in range(start,k):
+            if len(' '.join(words[q] for q in lines[-1]+[m]))>14 and lines[-1]:lines.append([])
+            lines[-1].append(m)
+           for l,row in enumerate(lines):
+            c.select_font_face('DejaVu Sans',0,1);c.set_font_size(49)
+            widths=[c.text_extents(words[q])[4] for q in row];width=sum(widths)+16*(len(row)-1)
+            c.save();c.translate(350,1061+(l-(len(lines)-1)/2)*58);c.scale(min(1,594/width),1);x=-width/2
+            for q,w in zip(row,widths):
+             c.move_to(x,0);col(brass if q==j else 'ffffff');c.show_text(words[q]);x+=w+16
+            c.restore()
+           box(60,1155,600,5,'293f4e');box(60,1155,600*t/times[-1],5,brass)
+           return surf
+          if __name__=='__main__':
+           for n in range(int(sys.argv[1]),int(sys.argv[2])):sys.stdout.buffer.write(draw(n/24).get_data())
+          KARMA_SOURCE
           if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
             START=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
             export START
@@ -398,645 +437,36 @@ jobs:
         run: |
           set -euo pipefail
           python youtube.py check
-      - name: Write a standalone American story
-        if: steps.record.outputs.skip != 'true'
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL || 'claude-sonnet-4-6' }}
-        run: |
-          set -euo pipefail
-          python plan.py generate
-          python youtube.py preview
       - name: Install rendering tools
         if: steps.record.outputs.skip != 'true'
         run: |
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libsndfile1
-          python -m pip install --disable-pip-version-check kokoro-onnx==0.6.1 'numpy>=2.0.2,<3' 'scipy>=1.14,<2' 'pillow>=11,<14' cairocffi==1.7.1
-      - name: Fetch and verify English voices
+          python -m pip install 'numpy>=2,<3' 'scipy>=1.14,<2' 'pillow>=11,<14' cairocffi==1.7.1 'faster-whisper>=1.1,<2' beautifulsoup4
+      - name: Select and verify educational episode
+        if: steps.record.outputs.skip != 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL || 'claude-sonnet-4-6' }}
+        run: |
+          python film.py plan
+          python youtube.py preview
+      - name: Record continuous English documentary narration
+        if: steps.record.outputs.skip != 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_VOICE_ID: ${{ secrets.FISH_VOICE_ID }}
+          FISH_MODEL: ${{ vars.FISH_MODEL || 's3-pro-free' }}
+        run: python film.py voice
+      - name: Align speech, score and animate
         if: steps.record.outputs.skip != 'true'
         run: |
-          set -euo pipefail
-          base="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
-          for file in kokoro-v1.0.onnx voices-v1.0.bin; do
-            curl --fail --silent --show-error --location --retry 4 --max-time 360 "$base/$file" -o "$file"
-          done
-          echo '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  kokoro-v1.0.onnx' | sha256sum --check
-          echo 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin' | sha256sum --check
-      - name: Record US English voices
-        if: steps.record.outputs.skip != 'true'
-        run: |
-          set -euo pipefail
-          cat > voice.py <<'KARMA_SOURCE'
-          import numpy as np, json, os, onnxruntime as ort
-          from kokoro_onnx import Kokoro
-          from scipy.signal import resample_poly
-          opt=ort.SessionOptions();opt.intra_op_num_threads=2;opt.inter_op_num_threads=1
-          v=Kokoro.from_session(ort.InferenceSession("kokoro-v1.0.onnx",sess_options=opt,providers=['CPUExecutionProvider']),'voices-v1.0.bin')
-          os.makedirs('speech',exist_ok=True)
-          R=22050
-          t=.1; seg=[]
-          D=json.load(open('episode.json'))
-          voices={'N':'af_heart'}
-          used=set(voices.values())
-          for role,design in D['cast'].items():
-           candidates={'lady':['af_nova'],'aunt':['af_sarah'],'youngster':['af_jessica'],'junior':['af_river'],'neighbor':['am_liam'],'brother':['am_eric'],'woman':['af_bella'],'child':['af_sky'],'elder':['am_michael'],'cook':['am_onyx'],'father':['am_onyx'],'man':['am_fenrir'],'waiter':['am_fenrir'],'traveler':['am_echo']}[design]
-           voices[role]=next(k for k in candidates+['am_echo','am_eric','am_liam'] if k not in used)
-           used.add(voices[role])
-          for i,(place,s,person,other,speaker,mood,txt) in enumerate(D['beats']):
-           speed={'angry':1.045,'soft':.95,'sad':.94,'urgent':1.065,'shocked':.98,'calm':1.01,'happy':1.02}[mood]
-           if s=='end':speed=.925
-           if D['cast'].get(speaker)=='elder':speed*=.95
-           a,sr=v.create(txt,voice=voices[speaker],speed=speed,lang='en-us')
-           a=resample_poly(a,R,sr)
-           ix=np.where(abs(a)>.008)[0]
-           if not len(ix):raise ValueError('Empty dialogue')
-           a=a[max(0,ix[0]-950):ix[-1]+1250];a=a*np.minimum(2,.13/np.sqrt(np.mean(a*a)))
-           dur=len(a)/R
-           if not .16<dur<13:raise ValueError('Unusable voice segment')
-           np.save(f'speech/{i}.npy',a)
-           delay=1.2 if s=='end' else .55 if s=='tears' or txt.endswith('?') or i==len(D['beats'])-2 else .32 if mood in ('soft','sad') else .21
-           seg.append([s,txt,t,dur,t+dur+delay]);t=seg[-1][4]
-           print('Audio',i+1,round(t,1))
-          if not 45<=t<=55:
-           import subprocess
-           target=min(54.8,max(45.2,t))
-           pauses=[e-st-dur for _,_,st,dur,e in seg]
-           factor=sum(row[3] for row in seg)/(target-.1-sum(pauses))
-           if not .84<=factor<=1.18:raise ValueError('Outside natural speech range')
-           t=.1
-           for i,row in enumerate(seg):
-            path=f'speech/{i}.npy'
-            raw=np.load(path).astype('<f4').tobytes()
-            out=subprocess.check_output(['ffmpeg','-v','error','-f','f32le','-ar',str(R),'-ac','1','-i','pipe:0','-af',f'atempo={factor}','-f','f32le','pipe:1'],input=raw)
-            a=np.frombuffer(out,dtype='<f4');np.save(path,a)
-            row[2:]=[t,len(a)/R,t+len(a)/R+pauses[i]];t=row[-1]
-          if not 45<=t<=55:raise ValueError('Outside duration limits')
-          json.dump(seg,open('times','w'))
-          KARMA_SOURCE
-          python -u voice.py
-      - name: Compose piano and scene sounds
-        if: steps.record.outputs.skip != 'true'
-        run: |
-          set -euo pipefail
-          cat > music.py <<'KARMA_SOURCE'
-          import numpy as np,json,re
-          from scipy import signal as sg
-          from scipy.io import wavfile as wav
-          R=22050;S=json.load(open('times'));N=round(np.ceil(S[-1][4]*24)/24*R)
-          T=[row[2] for row in S]+[N/R]
-          n=np.arange(N)/R
-          random=np.random.default_rng(89)
-          def noise(size):return random.standard_normal(size)
-          def filt(a,f,typ='lowpass'):
-           return sg.sosfilt(sg.butter(2,f,btype=typ,fs=R,output='sos'),a)
-          def add(b,t,a):
-           start=round(R*t);m=min(len(a),len(b)-start)
-           if m>0:b[start:start+m]+=a[:m]
-          def arr(d):return np.arange(round(d*R))/R
-          def wet(a,d,decay,amp):
-           t=arr(d);imp=noise(len(t))*np.exp(-decay*t);imp[:350]=0
-           imp/=np.linalg.norm(imp);return a+amp*sg.fftconvolve(a,imp)[:N]
-          voice=np.zeros(N);music=voice.copy();fx=music.copy()
-          for i,(s,txt,start,d,e) in enumerate(S):
-           a=np.load(f'speech/{i}.npy')
-           a=filt(a,83,'highpass')
-           a+=.09*filt(a,2500,'highpass')
-           a=.59*np.tanh(a*2.23)
-           a*=.151/np.sqrt(np.mean(a*a));a[:210]*=np.linspace(0,1,210);a[-321:]*=np.linspace(1,0,321)
-           add(voice,start,a*(.91 if i in (23,29,34) else 1))
-          def note(t,m,lev=.04,len_=3.5):
-           u=arr(len_);f=440*2**((m-69)/12)
-           a=np.zeros(len(u))
-           for j,l in enumerate([1,.32,.113,.066,.037,.019],1):
-            p=2*np.pi*f*j*(1+.00019*j*j)*u
-            a+=l*(.55*np.sin(p)+.45*np.sin(p*1.0021))*np.exp(-u*(1+j*.34))
-           a*=(1-np.exp(-135*u))*np.minimum(1,(len_-u)*5)
-           add(music,t,lev*a)
-          def pad(t,m,lev,d):
-           u=arr(d);f=440*2**((m-69)/12);p=2*np.pi*f*u
-           y=np.sin(p+.21*np.sin(32*u))+.5*np.sin(p*1.005)+.25*np.sin(2.003*p)
-           add(music,t,y*lev*np.sin(np.pi*u/d)**1.4)
-          ch={'d':[38,45,53,57,64,65],'b':[34,41,50,53,60,62],'f':[41,48,53,57,60,67],'c':[36,43,52,55,62,64],'a':[33,40,52,55,61,64],'g':[31,38,50,53,58,62]}
-          def theme(st,step,keys,mel,vol=1):
-           for j,k in enumerate(keys):
-            time=st+j*step
-            a=ch[k]
-            for m in a[:4]:pad(time,m,.009*vol,step*1.46)
-            for b,k in [(0,0),(.25,2),(.375,3),(.76,4)]:
-             note(time+step*b,a[k],vol*(.066 if k==0 else .027))
-            for index,m in enumerate(mel[j]):
-             if m:note(time+.045+index*step/4,m,vol*.045)
-          D=json.load(open('episode.json'))
-          beats=D['beats']
-          rng=np.random.default_rng(D['seed'])
-          step=3.08+float(rng.random())*.6
-          progression=rng.choice(['dbfcbgca','fbcdgbcf','dgbcfbca','bfcdgcfa'])
-          for j,t in enumerate(np.arange(.45,T[-2]-.9,step)):
-           chord=ch[progression[j%8]]
-           for m in chord[:4]:pad(t,m,.008,step*1.39)
-           for ix,offset in [(0,0),(2,.25),(3,.375),(4,.75)]:note(t+offset*step,chord[ix],.046 if not ix else .023)
-           note(t+.05,int(rng.choice(chord[3:]))+12,.032)
-           if j%2:note(t+.49*step,int(rng.choice(chord[3:]))+12,.022)
-          for j,m in enumerate([41,48,57,60,65,69,72]):note(T[-2]+j*.085,m,.034)
-          rain=np.zeros(N)
-          def clink(t,f,vol):
-           u=arr(.44)
-           add(fx,t,vol*(np.sin(6.283*f*u)+.41*np.sin(6.283*f*1.49*u))*np.exp(-10*u)*(1-np.exp(-1200*u)))
-          for i,b in enumerate(beats):
-           loc,shot,primary,secondary,speaker,mood,txt=b
-           t=T[i];stop=T[i+1];start=int(t*R);end=int(stop*R)
-           rain[start:end]=.014 if loc in ('street','bus') else .003
-           if shot in ('walk','enter'):
-            for tick in np.arange(t+.12,min(stop,t+1.34 if shot=='enter' else stop),.31):
-             u=arr(.26);add(fx,tick,.32*filt(noise(len(u)),390)*np.exp(-23*u))
-           if shot=='give':
-            if D['prop'] in ('soup','key','watch'):clink((t+stop)/2,1203,.046)
-            else:
-             u=arr(.34);add(fx,(t+stop)/2,.025*filt(noise(len(u)),2600)*np.sin(u*9.24)**2)
-           if shot=='tears':music[start:end]*=.34
-           if shot=='enter' and loc=='diner':
-            clink(t,1450,.028);clink(t+.12,1831,.023)
-          reveal=next((i for i,b in enumerate(beats) if i>=len(beats)*.65 and b[5]=='shocked'),round(len(beats)*.78))
-          hit=T[reveal]
-          music*=np.interp(n,[hit-.9,hit-.48,hit+.18,hit+.78],[1,0,0,1])
-          for dt in (-1.13,-.92,-.47,-.27):
-           u=arr(.21);add(fx,hit+dt,.091*np.sin(6.283*(84-54*u)*u)*np.exp(-18*u))
-          for i,b in enumerate(beats):
-           if b[1]=='enter' and b[0] in ('home','kitchen','classroom'):
-            u=arr(.28);add(fx,T[i]+.34,.37*filt(noise(len(u)),310)*np.exp(-18*u))
-           if re.search(r'phone (buzzed|vibrated|buzzes)',b[-1],re.I):
-            u=arr(.32);add(fx,T[i],.029*np.sin(955*u)*np.sin(9.8*u)**2)
-          def channel():
-           storm=filt(noise(N),[300,8200],'bandpass')+2*filt(noise(N),550)
-           return .82*(wet(voice,.42,13,.052)+wet(music,2,2.6,.4)+wet(fx,1,6,.21)+rain*storm/np.std(storm))
-          out=np.array([channel(),channel()]).T
-          out*=np.interp(n,[0,.07,T[-1]-.8,T[-1]],[0,1,1,0])[:,None]
-          if not np.isfinite(out).all() or np.std(out)<.035:raise RuntimeError('Audio check failed')
-          wav.write('mix.wav',R,np.int16(out*32767/max(1.,np.max(abs(out))/.94)))
-          KARMA_SOURCE
-          python music.py
-      - name: Animate scenes and captions
-        if: steps.record.outputs.skip != 'true'
-        run: |
-          set -euo pipefail
-          cat > art.py <<'KARMA_SOURCE'
-          import cairocffi as ca, numpy as np, math, random, json,sys,os,io
-          from math import sin,cos,pi
-          from functools import lru_cache
-          from PIL import Image,ImageDraw,ImageFont
-          from contextlib import contextmanager
-          W,H=720,1280
-          S=json.load(open('times'))
-          @lru_cache(None)
-          def rgb(s):return tuple(i/255 for i in bytes.fromhex(s))
-          def color(s,a=1):
-           if isinstance(s,str):c.set_source_rgba(*rgb(s),a)
-           else:c.set_source(s)
-          def fill(s,a=1):
-           color(s,a);c.fill()
-          def grad(y,h,*cols,x=0,w=0):
-           g=ca.LinearGradient(x,y,x+w,y+h)
-           for i,col in enumerate(cols):g.add_color_stop_rgb(i/(len(cols)-1),*rgb(col))
-           return g
-          def glow(x,y,r,col,a):
-           z=ca.RadialGradient(x,y,0,x,y,r);v=rgb(col)
-           for i,b in [(0,a),(.36,a*.49),(1,0)]:z.add_color_stop_rgba(i,*v,b)
-           c.set_source(z);c.rectangle(x-r,y-r,r*2,r*2);c.fill()
-          @contextmanager
-          def at(x=0,y=0,z=1,rot=0,flip=1):
-           c.save();c.translate(x,y);c.rotate(rot);c.scale(z*flip,z);yield;c.restore()
-          def R(x,y,w,h,s,a=1):c.rectangle(x,y,w,h);fill(s,a)
-          def E(x,y,w,h,s,a=1,angle=0):
-           c.save();c.translate(x,y);c.rotate(angle);c.scale(max(.01,w),max(.01,h));c.arc(0,0,1,0,2*pi);c.restore();fill(s,a)
-          def path(args):
-           c.move_to(*args[0])
-           for p in args[1:]:
-            if len(p)==2:c.line_to(*p)
-            else:c.curve_to(*p)
-          def P(s,*args,a=1):path(args);fill(s,a)
-          def L(s,d,*args,a=1):
-           path(args);color(s,a);c.set_line_width(d);c.stroke()
-          def label(x,y,t,z,s,font='DejaVu Serif'):
-           c.select_font_face(font,0,1);c.set_font_size(z);ext=c.text_extents(t);color(s);c.move_to(x-ext[2]/2-ext[0],y);c.show_text(t)
-          def ease(t):
-           t=min(1,max(0,t));return t*t*(3-2*t)
-          def rain(t,d=1):
-           for i in range(110*d):
-            x=(i*183.33-t*119)%920-80;y=(i*741.77+t*(610+i%5*108))%1500-85
-            L('dcfaff',1+i%2,(x,y),(x-5,y+20+i%5*4),a=.09+.055*(i%4))
-          def pendant(x,y,z=1):
-           with at(x,y,z):
-            R(-3,-600,6,605,'281d20');E(0,35,43,50,'fff3bd')
-            P('442329',(-90,32),(-61,18,-64,-33,-13,-34),(-12,-59),(12,-59),(13,-34),(67,-28,54,10,90,32))
-            E(0,33,90,10,'ffa74b');E(0,33,77,8,'fff9c0');glow(0,50,230,'ffc258',.5)
-          def city(t):
-           R(-600,-500,2000,2500,grad(0,1130,'0c1b33','3e7480','153044','0c1729'))
-           for i in range(13):
-            x=i*105-270;h=165+(i*161)%294;R(x,h,106,875-h,'132b40' if i%3 else '1e3b4e')
-            for j in range(3):
-             for k in range(6):
-              if (i*211+j*17+k*3)%7<=1:R(x+10+30*j,h+60*k+18,14,25,'ffca72',.28+.13*(i%4))
-           for x,y in [(78,568),(564,478),(320,617),(704,630),(443,700)]:
-            R(x,y,7,300,'101c2b');E(x,y,19,11,'fffad3');glow(x,y,100,'ffbc55',.8)
-            for j in range(14):E(x+12*sin(j*2),870+j*24,10+j*1.8,2.7,'ffc384',.43-j*.02)
-           for i in range(45):E((i*193)%830-35,500+(i*171.3)%325,6+i%14,6+i%14,['9ce1fa','ffe6ab','ff9637'][i%3],.05+.1*(i%3))
-           rain(t)
-          def cafe(t,kind='front'):
-           R(-700,-600,2200,2400,grad(0,1250,'231722','844630','3f2328','150f1a'))
-           if kind=='kitchen':
-            for i in range(14):
-             for j in range(10):R(i*79-200,j*69+80,76,66,['9b6341','895135','a6653a'][i*j%3])
-            for y in (270,504):
-             R(-90,y,990,34,'442427');R(-90,y,990,5,'dea363')
-             for j in range(6):
-              x=j*140+40
-              for u in range(3+j%3):E(x,y-9-11*u,58,11,'533535');E(x,y-15-11*u,58,10,'dfbf94')
-            R(-99,637,960,540,'231620');glow(380,480,610,'ffb340',.22)
-           else:
-            c.save();c.rectangle(-55,68,830,730);c.clip();city(t);c.restore()
-            for x in (-10,190,525,715):
-             R(x-13,50,26,754,'311d22');R(x-9,55,3,750,'b16c3e')
-            for y in (75,302,792):
-             R(-80,y,900,22,'362129');R(-80,y,900,4,'c0824c')
-            for i in range(27):
-             x=(i*175.8)%734;y=(i*318.22+t*15)%625+120
-             E(x,y,2,4,'e2efff',.29);L('a8daec',1,(x,y),(x,y-23),a=.22)
-            for x in (-30,745):glow(x,420,298,'fe9d3c',.44)
-            R(-200,808,1200,217,'472529')
-            for j in range(24):R(j*53-210,810,5,214,'271722')
-           for x in (90,625):pendant(x,127 if x==625 else 205,.77 if x==90 else .95)
-          def table(y):
-           R(-460,y,1600,900,grad(y,400,'ad5931','733521','331820'))
-           for j in range(28):
-            x=(j*238)%1271-270;b=y+8+(j*43)%345;L('482124' if j%2 else 'f8af62',j%4+1,(x,b),(x+140,b+1,x+50,b+3,x+397,b-3),a=.24)
-           L('efa966',5,(-460,y),(1120,y))
-          def coin(x,y,z):
-           with at(x,y,z):
-            E(0,5,30,21,'633020');E(0,0,30,21,'ffda76');E(1,0,25,17,'b77d40');E(0,0,19,14,'e4b570');label(0,8,'1',20,'8d4e27')
-          def citrus(x,y,z=1,rot=0):
-           with at(x,y,z,rot):
-            E(0,3,54,33,'8d5324');E(0,-1,54,33,'ffc013');E(0,-3,51,29,'fffbc7');E(0,-3,44,24,'ffdc39')
-            for i in range(10):
-             a=i*pi/5;L('fffacf',2,(0,-3),(45*cos(a),-3+24*sin(a)))
-            E(0,-3,7,4,'fffbd0');E(-14,-17,9,2,'fffef0',.9,-.21)
-          def steam(x,y,z,t):
-           with at(x,y,z):
-            for i in range(4):
-             q=(i*.25+t*.35)%1;b=sin(t*2+i)*26;u=i*47-72
-             L('fff9dc',7+7*q,(u,-15-86*q),(u+b,-60-95*q,u-40,-73-140*q,u+5+b,-118-127*q),a=.29*sin(q*pi))
-          def bowl(x,y,z,t,n=0):
-           with at(x,y,z):
-            E(0,113,208,57,'271322',.48);E(0,100,197,58,'9f6953');E(0,94,199,58,'ffe8bf');E(0,94,181,48,'c09477');E(0,96,177,43,'f1cca1')
-            P(grad(0,114,'fff5db','edc39b','885345'),(-150,0),(-141,151,141,151,150,0))
-            L('2f6265',7,(-148,16),(-84,67,86,67,148,16))
-            E(0,0,151,44,'ffefd0');E(0,0,141,37,'ae5628');E(0,6,137,31,grad(-26,62,'dc6124','ffae2f','ffe177'))
-            for i in range(24):
-             a=i*4.301;r=(i*17)%109;E(r*cos(a),r*sin(a)*.2+6,3+i%5,1+i%3,['ae451f','70812a','ffed90'][i%3],.87,a*.08)
-            L('fff6bd',3,(-124,9),(-98,21,-90,20,-70,22),a=.87)
-            if n:citrus(87,118,.78,-.22)
-            if n==2:citrus(132,101,.81,.2)
-            steam(0,-18,1,t)
-          def palm(x,y,z,flip=1,closed=0,coins=False):
-           with at(x,y,z,flip=flip):
-            P('a65637',(-120,-19),(-49,-20),(-12,-47,25,-29,64,-24),(122,-36,142,-4,96,14),(14,62,3,66,-58,34),(-120,37))
-            for j in range(4):
-             b=-28+j*13
-             L('a75237',25,(4,b),(84-j*4,b-7),(112-j*8,b-16))
-             L('f5ac6c',20,(2,b-2),(83-j*4,b-9),(112-j*8,b-18))
-            E(-3,1,71,43,'ec995f');L('bf643a',3,(-45,-4),(-17,5,-13,21,-11,31))
-            if coins:
-             for u,v in [(52,-13),(5,-20),(23,1),(-18,6)]:coin(u,v,.74)
-            for j in range(4):
-             b=-28+j*13
-             if closed>.08:
-              L('af5938',25,(106-j*6,b-14),(105-j*5-115*closed,b-15))
-              L('eea061',20,(106-j*6,b-16),(105-j*5-115*closed,b-17))
-            L('a55437',31,(-66,12),(-45,-15,-35,-20,-4,-32+closed*21))
-            L('ffb97e',24,(-66,8),(-45,-18,-35,-25,-4,-37+closed*21))
-          def person(kind,x,y,z,flip=1,tilt=0,mood=0,speak=0,reach=0,cry=0,gaze=0,stride=0):
-           old=kind in ('old','hasan');silver=kind=='old'; chef=kind=='chef';mum=kind in ('mum','lady','aunt');kid=kind in ('kid','youngster','junior'); guest=kind=='guest'
-           hair='e4dac0' if silver else '504040' if old else '241923' if not chef else '534644'
-           jacket,light={'old':('293443','465968'),'hasan':('5e342f','a5583a'),'mum':('6e3034','aa4b39'),'chef':('bc997e','fff2d0'),'guest':('203644','385962'),'kid':('b05525','f89933')}.get(kind,('ac8069','fff0ce'))
-           if kind=='lady':hair='854335'
-           if kind=='aunt':hair='957267'
-           if kind not in ('wait','chef'):jacket,light=palette[(seed+list(kinds.values()).index(kind))%len(palette)]
-           skin='f5bc98';sh='cc795e';ink='402334'
-           if mum:hair={'mum':'452333','lady':'8c4837','aunt':'574050'}[kind]
-           iris=['427475','865331','566747','705147'][(seed+list(kinds.values()).index(kind))%4]
-           with at(x,y,z,flip=flip):
-            if stride:
-             L(jacket,58,(62,157),(95,244),(125-120*stride,327));E(125-120*stride,342,23,32,skin)
-            for i in (-1,1):
-             with at(i*45,345,1,stride*i):
-              L('232333',68,(0,-15),(0,108),(0,231));E(17,237,54,23,'191622')
-            if mum:E(-45,19,83,135,hair)
-            if kind=='lady':E(-81,-68,56,52,hair)
-            if kind=='aunt':E(-74,59,56,62,hair)
-            P(grad(90,228,light,jacket),(-124,386),(-118,217,-165,133,-47,92),(36,88),(116,112,99,214,114,386))
-            P('9b4939',(-49,53),(28,63),(33,126),(0,160),(-49,108))
-            if kind in ('wait','chef'):
-             P('ffedce',(-63,87),(9,144),(-13,162),(-76,103))
-             P('fff2d4',(32,90),(11,145),(49,154),(51,108))
-             if not chef and not silver:
-              L('142334',15,(-59,112),(-44,195));L('142334',15,(52,114),(69,200))
-              P('1a3441',(-55,181),(72,181),(95,320),(112,358),(112,395),(-110,395),(-103,312))
-              L('b08258',2,(-47,190),(64,190));E(-42,197,5,5,'ffb241');E(60,197,5,5,'ffb241')
-              P('261522',(-14,122),(9,132),(33,122),(31,148),(9,140),(-14,150))
-             else:
-              for k in range(3):
-               for j in [-1,1]:E(8+39*j,186+45*k,6,6,'422232')
-            elif old or guest:
-             P('192838',(-60,110),(6,164),(50,121),(26,384),(-21,384))
-             P(light,(-65,82),(-99,127),(-60,153),(-82,177),(-6,284),(-34,113))
-             P(light,(39,91),(81,126),(59,148),(80,161),(24,256))
-             if old:
-              P('882c2a',(-61,92),(46,109),(44,230),(17,226),(1,151),(-64,125))
-              L('bc4431',28,(-66,92),(-47,131,9,139,52,108))
-              L('f07c41',3,(-70,96),(-50,128,-7,133,40,116))
-             else:L('445c61',27,(-67,86),(-30,141,50,113,63,85))
-            else:
-             L('ffcca1' if mum else 'ffcf53',22,(-55,98),(-52,153,44,161,42,98))
-            if mum:
-             L('ffda86',2,(-44,132),(-6,193),(40,134));E(-5,188,7,10,'ffcf77')
-            elif not kid and not old and not guest and not chef and kind!='wait':
-             P(jacket,(-65,95),(-23,209),(8,154),(45,198),(61,106),(10,142))
-             for yy in (193,230,267):E(9,yy,3,3,'ebd9ba')
-            if reach:
-             xx=83+116*reach;yy=308-131*reach
-             L(jacket,62,(-103,153),(-77,260),(xx-42,yy+6));L(light,49,(-108,151),(-78,249),(xx-42,yy))
-             palm(xx,yy,.49,1,.15)
-            else:
-             L(jacket,63,(-99,157),(-116,263),(-110+stride*96,367))
-             L(light,41,(-110,151),(-129,253),(-121+stride*96,350))
-             E(-110+stride*96,394,23,32,skin)
-            with at(0,71,1,tilt+.018*sin(T*2)):
-             c.translate(0,-71)
-             c.scale(.91 if mum else 1.05 if kid else .97 if kind=='brother' else 1,.94 if kid else 1.06 if old else 1)
-             if guest:E(-20,-5,101,131,'162837')
-             if chef:
-              for a,b in [(-77,-107),(-50,-134),(-14,-145),(27,-140),(62,-127),(80,-98)]:E(a,b,40,43,'ffefd6')
-              R(-94,-103,185,48,'debea4');R(-90,-99,181,34,'fff3da')
-             E(-15,-24,91,94,hair)
-             P(grad(-82,178,'c8795d',skin,'ffcfaa','e69a79'),(-72,-58),(-34,-120,62,-104,75,-53),(80,-29,75,-13,80,11),(83,56,70,90,27,96),(-22,105,-65,67,-74,25))
-             P(sh,(-74,-33),(-18,-103,55,-45,76,-40),(66,-65,53,-96,4,-95),(-71,-101),(-76,-22))
-             P(sh,(-67,-40),(-38,-26,-59,71,9,91),(-45,84,-72,49,-74,28))
-             if mum:
-              P(hair,(-88,41),(-142,-92,-41,-163,48,-110),(93,-92,97,-56,86,-20),(77,-46,61,-70,31,-79),(15,-42,-58,-65,-59,26))
-              for k in range(3):
-               L('ffbd88',2,(-91+k*9,-34),(-80,-100+k*10,-8,-116+k*12,27,-99+k*8),a=.22)
-              if kind=='mum':
-               P(hair,(-80,-42),(-137,52,-47,92,-97,142),(-11,122,-82,17,-50,-23))
-             elif kid or kind=='brother':
-              for j in range(9):
-               xx=-10+71*cos(pi*j/8);yy=-51-46*sin(pi*j/8)
-               E(xx,yy,26,23+j%3*3,hair);L('af7250',2,(xx-17,yy-7),(xx-12,yy-22,xx+4,yy-21,xx+9,yy-17),a=.45)
-             elif not chef and not silver:
-              P(hair,(-83,11),(-113,-45,-77,-114,-27,-119),(3,-121,6,-145,45,-124),(70,-114,90,-128,87,-139),(107,-94,81,-76,71,-72),(18,-40,-25,-80,-47,-40),(-61,-15),(-61,13))
-              if not old and not guest:
-               P(hair,(-70,-55),(-50,-99,19,-150,80,-99),(93,-86,97,-68,90,-58),(67,-87,20,-46,-22,-56),(-11,-52,-7,-48,-4,-44),(-39,-40,-47,-55,-70,-29))
-               L('6b3c33',6,(-73,-72),(-22,-137,27,-91,63,-114))
-               L('58312b',3,(-65,-67),(-13,-102,20,-79,51,-96))
-             E(-70,16,21,26,sh);E(-70,13,19,23,skin);L(sh,5,(-79,10),(-78,0,-60,8,-69,23))
-             if mum:E(-75,34,5,7,'ffda80');E(-76,32,2,2,'fffbe8')
-             if old or guest:
-              beard='d4c6ae' if silver else hair
-              P(beard,(-58,21),(-12,65,-10,37,23,41),(48,50,59,27,78,23),(84,67,66,105,29,111),(-26,108,-51,81,-58,21))
-              if old:
-               P('9c7c67' if silver else '35242a',(-55,43),(-19,109,50,111,73,68),(39,132,-37,110,-55,43))
-              if silver:
-               P(grad(-122,79,'737575','383c47'),(-105,-40),(-110,-139,18,-153,86,-85),(100,-70),(56,-48),(-54,-44))
-               L('b79970',3,(-98,-61),(-38,-74,43,-70,88,-79))
-               P('262733',(-68,-47),(0,-67,122,-85,117,-65),(112,-48,40,-49,-68,-47))
-               L('cca771',2,(-88,-87),(-50,-132,56,-106,76,-80))
-             if guest:
-              P('314655',(-106,11),(-156,-189,66,-177,94,-42),(63,-53,-21,-107,-67,-27),(-88,31))
-              L('64969a',4,(-116,-47),(-76,-162,55,-142,87,-61))
-             if old or chef:
-              for j in range(2):L('c56c4a',1.4,(-17,-43+j*6),(4,-40+j*5,32,-45+j*6,45,-43+j*6),a=.77)
-             blink=abs((T+.31*z)%3.44-1.72)<.073
-             for i,(ex,ew) in enumerate([(-12,20 if mum or kid else 17),(55,15 if mum or kid else 13)]):
-              ey=0 if i==0 else -2
-              E(ex-5,ey+20,ew+4,8,'f56242',.32)
-              with at(ex,ey,ew/17):
-               if blink:L(ink,4,(-17,1),(0,5),(16,1))
-               else:
-                c.scale(1,1.18 if mood>.6 and not cry else .84 if mood<-.5 else 1)
-                E(0,0,18,12,'fff9ec')
-                u=6+gaze*8;E(u,0,9.3,11,iris);E(u,1,6.6,9,'231824');E(u+3,-4,2.5,2.5,'fff6c8')
-                if mum:L(ink,2.6,(-15,-5),(-21,-11))
-                L(ink,3.6,(-18,0),(-13,-15,11,-16,18,-4))
-               if old or chef:L('c06b4b',1.6,(-17,13),(-3,19,6,16,13,13))
-               if cry:
-                E(1,10,11,3,'f5fffa',.91)
-                if i==0:
-                 yy=11+50*ease(cry)
-                 L('fffade',3,(-5,11),(-9,yy),a=.71);E(-9,yy,4,6,'ddfffe',.85)
-               dy=mood*(1 if i==0 else -1)
-               L('df946d',6,(-19,-22+dy*9),(0,-28,10,-22,19,-22-dy*8))
-               L(hair if not chef else '3a2731',5 if mum or kid else 8,(-20,-25+dy*9),(0,-31,10,-25,19,-25-dy*8))
-             if kind in ('lady','neighbor','junior'):
-              for xx in (-12,58):
-               c.arc(xx,0,25,0,2*pi);color('433043');c.set_line_width(3);c.stroke()
-              L('433043',4,(13,0),(33,0));L('433043',4,(-37,0),(-66,-6))
-             P('d88165',(27,-8),(42,16),(46,21,41,26,26,24))
-             L('b46052',2,(42,19),(46,24,36,27,29,24))
-             L('ffde94',3,(28,-2),(36,15))
-             smile=expression
-             yy=54 if old or chef else 51
-             if speak>.09:
-              E(31,yy,13+speak*4,3+speak*9,ink)
-              E(30,yy+3+speak*5,9*speak,3*speak,'d97166')
-              L('fff4d7',2+speak*2,(22,yy-4*speak),(40,yy-5*speak))
-             else:L(ink,3.2,(10,yy),(21,yy+9*smile,39,yy+9*smile,48,yy-2))
-             if old or chef:
-              for f in [-1,1]:
-               with at(31,34,1,0,f):P(hair,(0,3),(16,-5,19,10,39,14),(27,22,5,17,0,9))
-             if old or guest:
-              for u,b in [(-76,-70),(-56,21),(61,-57)]:E(u,b+5*sin(T*2+u),1.7,5,'b8f1ff',.68)
-          def chair(x,y,z):
-           with at(x,y,z):
-            for u in [-1,1]:
-             L('381923',23,(u*103,0),(u*115,434));L('ab5931',12,(u*103,0),(u*115,434))
-            R(-119,0,238,85,'603124');R(-119,0,238,65,'a4562b')
-            L('f19b55',5,(-112,6),(114,6));R(-132,230,261,35,'612620');R(-132,225,261,19,'cf7843')
-          def stop():
-           R(-100,144,1020,68,'122333');R(-100,152,1020,9,'728897');R(593,211,31,799,'162738')
-           R(-100,211,694,686,'74bfc6',.1);R(10,210,24,795,'122435')
-           R(-32,744,704,95,'452d2c');R(-34,852,707,34,'452d2c');R(-34,852,707,5,'c07f49')
-           R(486,241,191,107,'f8dfa7');R(495,250,173,89,'254256');label(580,309,'BUS STOP',29,'fff4cb','DejaVu Sans')
-          @lru_cache(None)
-          def volume(i):
-           data=np.load(f'speech/{i}.npy')
-           return np.sqrt(np.mean(np.pad(data,(440,882))[:(len(data)//882+1)*882].reshape(-1,882)**2,axis=1))
-          D=json.load(open('episode.json'));seed=D['seed']
-          kinds=dict(man='plain',woman='mum',elder='old',child='kid',waiter='wait',cook='chef',traveler='guest',father='hasan',lady='lady',aunt='aunt',youngster='youngster',junior='junior',neighbor='neighbor',brother='brother')
-          palette=[('314558','527b8a'),('7c3837','bb5042'),('874228','de843f'),('224143','3d8179'),('4c3158','805785'),('3a3959','496296'),('733431','ac6554'),('4e633a','86a24f')]
-          def backdrop(loc,t):
-           if loc in ('bus','street'):
-            city(t)
-            if loc=='bus':stop()
-            else:
-             for x in [-60,207,470]:
-              R(x,194,254,622,'452533');R(x+17,270,218,439,grad(270,469,'e8af53','a64f31'))
-              R(x+123,270,10,435,'452533');R(x+21,510,221,11,'452533')
-             R(-150,127,1200,111,'251a2d');label(358,207,'MAIN STREET',46,'fee2a9')
-           elif loc=='park':
-            R(-200,-150,1200,1680,grad(-80,1197,'386573','ffbd69','995241'))
-            E(511,330,109,109,'fff3c4');glow(513,325,391,'ffdb68',.65)
-            for j in range(9):
-             x=j*108-84;R(x,360,18,503,'443139')
-             for k in range(3):E(x+28*cos(k*4),350+86*sin(j*4+k),100,100,['465948','88603a','326057'][(k+j)%3])
-            R(-132,740,1050,560,'385443');P('b48155',(223,740),(449,740),(942,1296),(-257,1296))
-            for x in (115,551):R(x,592,24,298,'382633')
-            for y in (594,653,759):R(59,y,562,49,'753c2e');R(59,y,562,8,'c57b4a')
-            for j in range(22):E((j*117+t*55)%859-70,(j*193+t*79)%1000,8,3,'ffc05a',.8,j+t*2)
-           elif loc in ('library','classroom','laundry','home'):
-            R(-230,-220,1300,1790,grad(0,1010,'452535','b26443','341c2a'))
-            if loc=='library':
-             for j in range(4):
-              for k in range(20):
-               x=k*46-89;y=j*166+240;h=102+(k*19+j*33)%54
-               R(x,y-h,42,h,palette[(k*5+j+seed)%8][0]);R(x,y-h+13,42,5,'ffdc93',.62);R(x+14,y-h+33,14,46,'ffdc93',.34)
-              R(-180,y,1090,17,'3c2128');R(-180,y,1090,4,'d29753')
-            elif loc=='classroom':
-             R(21,203,678,476,'ba8148');R(36,218,648,443,'274744')
-             label(360,302,'A   B   C      1   2   3',45,'dfdbbc')
-             for x in (147,369,575):chair(x,642,.8)
-            elif loc=='laundry':
-             label(360,212,'LAUNDRY',55,'fff4ce')
-             for x in (-50,220,490):
-              R(x,274,259,529,'a0a6a3');R(x+11,285,237,79,'f5d59b')
-              E(x+129,509,114,120,'eae0c7');E(x+129,509,99,104,'273c51')
-              E(x+129,509,86,47,'7397a3',.81,t*2)
-            else:
-             R(123,113,478,516,'5a3332');R(143,134,438,457,grad(132,458,'284363','faaf62'))
-             R(353,130,16,465,'382531');R(143,346,438,17,'382531')
-             for x in (39,357,675):E(x,824,200,195,'7f3530');E(x,764,186,162,'aa5943')
-             R(-82,862,915,98,'723030')
-            pendant(97,137,.79);glow(602,284,338,'ffd272',.26)
-           else:cafe(t,'kitchen' if loc=='kitchen' else 'front')
-          def item(x,y,z,ang=0):
-           with at(x,y,z,ang):
-            p=D['prop']
-            if p=='soup':bowl(0,0,.63,T,2)
-            if p=='key':
-             L('814829',27,(-50,9),(82,9));L('efb650',19,(-50,5),(82,5));E(-61,4,46,46,'fcd57e');E(-61,4,26,26,'693b30')
-             for u in (45,73):R(u,8,14,29,'e2a448')
-            if p in ('letter','ticket'):
-             R(-99,-60,198,136,'995436');R(-99,-63,198,127,'ffe9b0')
-             if p=='letter':
-              P('efc48d',(-99,-62),(0,23),(99,-62));E(0,12,19,19,'be4433')
-             else:
-              label(0,-4,'ADMIT ONE',23,'692b2a');R(-72,19,144,10,'c17c41')
-            if p=='book':
-             R(-77,-98,154,201,'15283c');R(-69,-94,145,193,'ead8bc');R(-74,-103,145,186,'306084');R(-63,-103,7,185,'193149')
-             for y in (-83,59):R(-49,y,104,3,'f4b861')
-             label(2,1,'POEMS',22,'ffeab1');P('bb4036',(27,75),(45,75),(45,117),(36,111),(27,117))
-            if p=='ball':
-             E(0,1,86,86,'eee4cc')
-             for f in (1,-1):
-              with at(flip=f):
-               L('bc4631',5,(43,-73),(9,-18,9,18,43,73))
-               for j in range(-3,4):L('bc4631',3,(10+j*j*2,j*15),(30+j*j*2,j*15+3))
-            if p=='watch':
-             R(-29,-107,58,216,'67392c');E(0,0,71,71,'bd853f');E(0,0,62,62,'fff3d1');L('43252a',7,(0,-44),(0,0),(35,15));E(0,0,7,7,'e44f27')
-            if p=='gift':
-             R(-92,-42,184,123,'b53c31');R(-101,-63,202,37,'e55c36');R(-14,-64,28,146,'f9bc43')
-             for f in (-1,1):E(28*f,-75,36,14,'ffce57',1,-.55*f)
-            if p=='flowers':
-             for k in range(5):
-              x=37*k-74;y=-79+abs(k-2)*28;L('50814a',9,(0,93),(x,y))
-              for j in range(6):E(x+19*cos(j*1.047),y+18*sin(j*1.047),16,16,['e65342','ff9845','fff2b0'][k%3])
-              E(x,y,13,13,'9d492d')
-             R(-25,45,50,16,'d43132')
-          def lines(txt,size,width):
-           while True:
-            f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',size)
-            rows=['']
-            for w in txt.split():
-             if f.getlength((rows[-1]+' '+w).strip())>width:rows.append(w)
-             else:rows[-1]=(rows[-1]+' '+w).strip()
-            if len(rows)<=3 and all(f.getlength(r)<=width for r in rows):return f,rows
-            size-=2
-            if size<14:raise ValueError('Caption too long')
-          @lru_cache(None)
-          def caption(txt,end,dialog):
-           w=604
-           f,rows=lines(txt,45 if end else 43,w)
-           im=Image.new('RGBA',(W,300));d=ImageDraw.Draw(im)
-           for k,row in enumerate(rows):
-            y=150+(k-(len(rows)-1)/2)*(f.size+12)
-            d.text((349,y),row,font=f,fill='#ffdc82' if dialog or end and k==len(rows)-1 else '#fffaf1',anchor='mm',stroke_width=4,stroke_fill='#160d1b')
-           buf=io.BytesIO();im.save(buf,format='PNG');buf.seek(0);return ca.ImageSurface.create_from_png(buf)
-          @lru_cache(None)
-          def split(i):
-           txt=S[i][1];words=txt.split()
-           if len(txt)<46 or len(words)<5 or S[i][0]=='end':return [txt],2
-           k=min(range(2,len(words)-1),key=lambda k:abs(len(' '.join(words[:k]))-len(txt)/2)-(5 if words[k-1][-1] in ',.?!' else 0))
-           a,b=' '.join(words[:k]),' '.join(words[k:]);wave=volume(i)
-           fraction=len(a)/len(txt)
-           j=min(range(len(wave)),key=lambda j:abs(j/len(wave)-fraction)**2+.22*wave[j])
-           return [a,b],j/len(wave)
-          def frame(t):
-           global c,scene,T,expression
-           T=t;i=next((j for j,b in enumerate(S) if t<b[4]),len(S)-1)
-           loc,scene,A,B,speaker,m,txt=D['beats'][i]
-           _,_,start,d,end=S[i];v=max(0,t-start);u=v/d;q=ease(v/(end-start))
-           surf=ca.ImageSurface(ca.FORMAT_RGB24,W,H);c=ca.Context(surf);c.set_line_cap(1);c.set_line_join(1)
-           talk=0
-           if speaker!='N' and u<1:
-            wave=volume(i);talk=min(1,wave[int(u*len(wave))]*13)*(.19+.78*abs(sin(t*14.7)))
-           def who(key,x,y,z,f,reach=0,walk=0):
-            global expression
-            kind=kinds[D['cast'][key]];main=key==A
-            expression=dict(angry=-.9,happy=.98,sad=-.65,shocked=-.34,soft=.19,urgent=-.6,calm=.01)[m] if main else (.55 if m=='happy' else -.12)
-            tilt=.14 if m=='sad' else -.045 if m=='shocked' else .02
-            if kind in ('kid','junior','youngster') and scene not in ('tears','close'):y+=102;z*=.81
-            person(kind,x,y+(3*sin(23*t) if scene=="tears" and main else 0)+4*sin(3*t+x*.008)+abs(walk)*17,z,f,tilt+.036*sin(4*t),-.87 if m=='angry' else .71 if m in ('sad','shocked') else .1,talk if key==speaker else 0,reach,ease(u*1.25) if scene=='tears' and main else 0,-.29+.22*sin(t*2.6),walk)
-           f=1 if A<B else -1
-           if scene in ('walk','enter'): f=1 if (seed+i)%2 else -1
-           def X(x):return x if f==1 else W-x
-           with at(360,515,1.02+(.105*ease(v/.32) if m=="shocked" and scene=="close" else 0)+.08*(q if i%3 else 1-q)):
-            c.translate(-360,-515);backdrop(loc,t)
-            if scene in ('detail','end'):
-             table(532);item(357,605,1.61+.15*q,.06*sin(t));glow(440,528,269,'ffdc85',.18)
-            elif scene in ('close','tears','hold'):
-             who(A,X(300),427,1.75 if scene=='hold' else 2.16,f,.28 if scene=='hold' else 0)
-             if scene=='hold':item(X(453),736-34*q,1.06,f*.09)
-            elif scene in ('walk','enter'):
-             if scene=='enter':who(B,X(587),449,1.01,-f)
-             who(A,X((-90+329*ease(v/1.4)) if scene=='enter' else 87+511*q),404,1.06,f,0,.75*sin(10*t) if scene=='walk' or v<1.35 else 0)
-            else:
-             size=1 if scene=='wide' else 1.32
-             if scene=='seat':
-              chair(158,552,1.15);chair(568,552,1.15)
-             who(B,X(556),483,size,-f,.16+.47*q if scene=='give' else 0)
-             who(A,X(171),441,size,f,.76-.36*q if scene=='give' else .22+.18*sin(u*pi) if m in ('angry','urgent','shocked') else 0)
-             if scene=='give':item(X(294+142*q),685-26*sin(q*pi),.79,-f*.12)
-             if scene=='seat' or loc in ('kitchen','diner','library','home','classroom') and scene!='wide':table(826)
-            if loc in ('bus','street'):rain(t+7)
-           g=ca.LinearGradient(0,0,0,H)
-           for b,a in [(0,.42),(.22,0),(.57,0),(.78,.51),(1,1)]:g.add_color_stop_rgba(b,.055,.034,.071,a)
-           R(0,0,W,H,g)
-           if scene=='end':
-            R(0,0,W,H,'170e1b',.62)
-            c.set_source_surface(caption(txt,True,False),0,211);c.paint()
-            label(360,916,'KarmaVibe',38,'fff8d3','DejaVu Serif')
-            R(0,0,W,H,'170e1b',ease((t-end+.63)/.63))
-           else:
-            chunks,cut=split(i)
-            c.set_source_surface(caption(chunks[int(len(chunks)>1 and u>cut)],False,speaker!='N'),0,799);c.paint()
-            with at(88,77,.27):citrus(0,0,1,-.25)
-            label(192,86,'KarmaVibe',26,'fff1cc','DejaVu Sans')
-           return surf
-          if __name__=='__main__':
-           for idx in range(int(sys.argv[1]),int(sys.argv[2])):sys.stdout.buffer.write(frame(idx/24).get_data())
-          KARMA_SOURCE
+          python film.py align
           cat > render <<'KARMA_SOURCE'
           set -euo pipefail
-          frames=$(python -c 'import json,math; print(math.ceil(json.load(open("times"))[-1][4]*24))')
+          frames=$(python -c 'import json,math; print(json.load(open("clock.json"))["frames"])')
           workers=${WORKERS:-2}
           pids=()
           : > concat
@@ -1062,7 +492,7 @@ jobs:
           v,a=json.load(open('report.json'))['streams']
           assert v['codec_name']=='h264' and (v['width'],v['height']) == (720,1280)
           assert a['codec_name']=='aac' and abs(float(v['duration'])-float(a['duration']))<.08
-          assert int(v['nb_frames'])==math.ceil(json.load(open('times'))[-1][4]*24)
+          assert int(v['nb_frames'])==json.load(open('clock.json'))['frames']
           print(v,a)
           PY
           ffmpeg -v error -xerror -i short.mp4 -f null -
