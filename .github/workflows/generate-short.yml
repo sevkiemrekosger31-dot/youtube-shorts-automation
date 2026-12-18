@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   video:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.head_commit.message == 'Launch KarmaVibe Tower Bridge pilot once')
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.head_commit.message == 'Publish Tower Bridge after audio decoder fix')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -163,7 +163,7 @@ jobs:
           from pathlib import Path
           import numpy as np
           from scipy.io import wavfile
-          from scipy.signal import butter,sosfilt
+          from scipy.signal import butter,sosfilt,resample_poly
           from difflib import SequenceMatcher
           from plan import read,write
           env=os.environ
@@ -222,7 +222,7 @@ jobs:
            if not test:
             from faster_whisper import WhisperModel
             model=WhisperModel('base.en',device='cpu',compute_type='int8',cpu_threads=3)
-            segments,_=model.transcribe('voice.wav',language='en',word_timestamps=True,beam_size=3,initial_prompt=" ".join(d['tags']))
+            segments,_=model.transcribe(resample_poly(y,2,3).astype('float32'),language='en',word_timestamps=True,beam_size=3,initial_prompt=" ".join(d['tags']))
             heard=[w for seg in segments for w in seg.words]
             norm=lambda s:re.sub('[^a-z0-9]','',s.lower())
             match=SequenceMatcher(None,list(map(norm,words)),[norm(w.word) for w in heard],autojunk=False)
