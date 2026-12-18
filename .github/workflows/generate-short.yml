@@ -213,7 +213,8 @@ jobs:
           beat=array(string)
           draft_schema=structure(title=string,plot=string,beats=array(beat))
           profiles=structure(**{k:dict(type='string',enum=['male','female','child']) for k in 'ABC'})
-          edit_schema=structure(ok=dict(type='boolean'),profiles=profiles,plot=string,edits=array(structure(index=dict(type='integer'),line=beat)))
+          themes=['Kindness','Family','Friendship','Forgiveness','Honesty','Grief','SecondChances','Trust','Gratitude','LifeLessons']
+          edit_schema=structure(ok=dict(type='boolean'),profiles=profiles,plot=string,teaser=string,question=string,theme=dict(type='string',enum=themes),edits=array(structure(index=dict(type='integer'),line=beat)))
           def ask(key,model,prompt,schema):
            body=dict(model=model,max_tokens=5400,messages=[dict(role='user',content=prompt)],
                      output_config=dict(format=dict(type='json_schema',schema=schema)))
@@ -241,7 +242,9 @@ jobs:
 
           def review(d,model,key,h):
            brief="""You are the continuity editor and voice director for a short US English animated film. Check the entire draft against its cast, physical setting and props. Review family ties, who is present or absent, invented backstory, who knows what and who owns/receives the single prop. Every change of possession must happen on screen. Remove any conflicting account or unexplained jump. No one should say they lost a parent who then appears without explanation. Keep each voice natural. Use contractions. Honor the seed object and remove false details in the plot synopsis. The final line must be a specific, plain-English insight earned by an action in the film. Avoid riddles, forced analogies and slogans. Match the scene to the line. A close only shows the primary actor. A two, wide or seat shows both. Use hold when the primary actor holds the object, give ONLY when primary passes it to secondary, detail for the object ALONE with narration. Use 2 to 5 suitable object shots. Correct any direction of handoff. Reserve the end shot for the moral. Check spoken dialogue fits each character. Keep the story unless it cannot be fixed.
-          Infer the gender and age class of each ACTUAL speaker from the words, titles and pronouns in the story after edits, even if the original visual cast label was wrong. Use child for children and male or female for adults. Fill profiles with actual inferred values. Return only one JSON object {"ok":true,"profiles":{"A":"male","B":"female","C":"child"},"edits":[{"index":0,"line":[location,shot,primary,secondary,speaker,mood,spoken_text]}],"plot":"accurate one-sentence synopsis, no spoilers"}. Provide at most eight important changes. Index from zero. Provide only lines that need changing as full replacements. An empty edits list is fine when clean. ok means coherent AFTER applying edits. If unsalvageable return {"ok":false,"edits":[]}. Preserve the cast and number of lines. Never make two changes to the same index. No line over sixteen words. Only narrator N or primary can speak. Use these exact options: """
+          Infer the gender and age class of each ACTUAL speaker from the words, titles and pronouns in the story after edits, even if the original visual cast label was wrong. Use child for children and male or female for adults. Fill profiles with actual inferred values. Return only one JSON object {"ok":true,"profiles":{"A":"male","B":"female","C":"child"},"edits":[{"index":0,"line":[location,shot,primary,secondary,speaker,mood,spoken_text]}],"plot":"accurate one-sentence synopsis, no spoilers","teaser":"two short sentences","question":"one question","theme":"LifeLessons"}.
+          Write the YouTube copy in natural US English based on the corrected story. In teaser, open with a concrete detail and the character's dilemma in 20 to 42 words, under 280 characters. In question, ask the viewer what they would do about that specific choice in one short question under 120 characters. Do not repeat the title, spoil the reveal or moral, invent details, claim a true story, use generic hype, ask for comments, or include labels, formatting, links or hashtags. Pick the closest allowed theme. These fields are never spoken.
+          Provide at most eight important changes. Index from zero. Provide only lines that need changing as full replacements. An empty edits list is fine when clean. ok means coherent AFTER applying edits. If unsalvageable set ok to false and leave edits empty. Preserve the cast and number of lines. Never make two changes to the same index. No line over sixteen words. Only narrator N or primary can speak. Use these exact options: """
            draft={**d,'beats':list(enumerate(d['beats']))}
            prompt=brief+str(dict(locations=places,shots=shots+['end'],moods=moods))+'\n'+json.dumps(draft)
            reply=ask(key,model,prompt,edit_schema)
@@ -252,6 +255,9 @@ jobs:
             require(type(index)==int and 0<=index<len(d['beats']) and index not in changed,'invalid review index')
             changed.add(index);d['beats'][index]=line
            if reply.get('plot'):d['plot']=reply['plot']
+           d['teaser']=reply.get('teaser','')
+           d['question']=reply.get('question','')
+           d['theme']=reply.get('theme','LifeLessons')
            print('Continuity review complete. Revised beats:',len(changed),flush=True)
            direct(d,d['cast'],d['beats'][0][0],d['prop'])
            align(d,reply['profiles'])
@@ -315,16 +321,42 @@ jobs:
            try:cred.refresh(Request())
            except Exception:raise RuntimeError('YouTube OAuth refresh failed. Check the KarmaVibe OAuth credentials.') from None
            return cred
+          def description(d):
+           def clean(key,limit):
+            raw=d.get(key)
+            if not isinstance(raw,str):return ''
+            s=' '.join(raw.split())
+            if not 5<=len(s)<=limit or re.search(r'[<>#*{}\x00-\x1f]|https?://|www\.|\b(true story|subscribe|comment below)\b',s,re.I):return ''
+            if s.casefold() in (d['title'].strip().casefold(),d['beats'][-1][-1].strip().casefold()):return ''
+            return s
+           intro=clean('teaser',280)
+           if len(intro.split())<10 or intro.lower().startswith(('teaser:','description:')):intro=clean('plot',320)
+           if not intro:raise ValueError('Missing a usable KarmaVibe description')
+           question=clean('question',120)
+           parts=[intro]
+           if question.endswith('?') and question.count('?')==1 and not question.lower().startswith('question:') and question.casefold() not in intro.casefold():
+            parts.append(question)
+           from plan import themes
+           tag=d.get('theme')
+           if tag not in themes:tag='LifeLessons'
+           parts.extend(['An original AI-assisted animated story from KarmaVibe. Characters and events are fictional.',f'#KarmaVibe #{tag} #Shorts'])
+           return '\n\n'.join(parts)
           def prepare(d,privacy):
            if privacy not in ['private','public','unlisted']:raise ValueError('Invalid YOUTUBE_PRIVACY')
-           return dict(snippet=dict(title=d['title'].strip()+' #Shorts',description=d['plot']+'\n\nAn original AI-assisted animated story from KarmaVibe. Characters and events are fictional.\n\n#KarmaVibe #Shorts #LifeLessons',categoryId='24',defaultLanguage='en',defaultAudioLanguage='en-US',tags=['short story','emotional animation','life lessons','KarmaVibe']),status=dict(privacyStatus=privacy,selfDeclaredMadeForKids=False))
+           return dict(snippet=dict(title=d['title'].strip()+' #Shorts',description=description(d),categoryId='24',defaultLanguage='en',defaultAudioLanguage='en-US',tags=['short story','emotional animation','life lessons','KarmaVibe']),status=dict(privacyStatus=privacy,selfDeclaredMadeForKids=False))
           def main():
+           if sys.argv[1]=='preview':
+            d=json.loads(Path('episode.json').read_text())
+            Path('description.txt').write_text(description(d),encoding='utf-8')
+            return
            creds=oauth()
            if sys.argv[1]=='check':
             print('YouTube OAuth refresh succeeded. No upload in this step.');return
            if sys.argv[1]!='publish' or os.environ.get('PUBLISH')!='true' or os.environ.get('GITHUB_REF')!='refs/heads/main':raise RuntimeError('Upload not authorized for this run')
            d=json.loads(Path('episode.json').read_text())
            meta=prepare(d,os.environ['YOUTUBE_PRIVACY'].strip().lower())
+           expected=meta['snippet']['description']
+           if Path('description.txt').read_text(encoding='utf-8')!=expected:raise RuntimeError('Description changed after preview')
            y=build('youtube','v3',credentials=creds,cache_discovery=False)
            import plan
            plan.remember('reserved')
@@ -338,9 +370,13 @@ jobs:
            vid=response['id']
            if not re.fullmatch('[A-Za-z0-9_-]{6,20}',vid):raise RuntimeError('Invalid video ID')
            actual=response.get('status',{}).get('privacyStatus','unknown')
-           plan.write(dict(video_id=vid,privacy=actual),'receipt.json')
+           saved=(response.get('snippet') or {}).get('description','')
+           confirmed=' '.join((saved or '').split())==' '.join(expected.split())
+           plan.write(dict(video_id=vid,privacy=actual,description_confirmed=confirmed),'receipt.json')
            print('YouTube:',vid,'visibility:',actual)
            plan.remember('uploaded')
+           if not confirmed:print('::warning::YouTube did not confirm the expected description. Check Studio. Do not re-upload.')
+           else:print('YouTube description confirmed.')
            with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:print('Uploaded https://youtu.be/'+vid+' ('+actual+')',file=f)
            if meta['status']['privacyStatus']!=actual:raise RuntimeError('Video exists, visibility differs. Review YouTube Studio, do not re-upload.')
           if __name__=='__main__':main()
@@ -367,6 +403,7 @@ jobs:
         run: |
           set -euo pipefail
           python plan.py generate
+          python youtube.py preview
       - name: Install rendering tools
         if: steps.record.outputs.skip != 'true'
         run: |
@@ -992,6 +1029,7 @@ jobs:
           path: |
             short.mp4
             episode.json
+            description.txt
             report.json
           retention-days: 7
           if-no-files-found: error
