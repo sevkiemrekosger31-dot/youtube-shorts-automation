@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   video:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.head_commit.message == 'Publish KarmaVibe Liberty episode once')
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.head_commit.message == 'Publish Liberty with updated image API')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -233,6 +233,7 @@ jobs:
             if match.ratio()<.68:raise ValueError('Speech differs from script')
             anchors={a+i:heard[b+i].start for a,b,n in match.get_matching_blocks() for i in range(n)}
             anchors[0]=0;anchors[len(words)]=end
+            anchors=dict(sorted(anchors.items()))
             starts=np.interp(starts,starts[list(anchors)],list(anchors.values()))
            duration=math.ceil((end+.72)*24)/24
            write(dict(times=starts[idx].tolist()+[duration],words=words,starts=starts.tolist(),idx=idx+[len(words)],frames=round(duration*24)),'clock.json')
@@ -518,6 +519,10 @@ jobs:
           def script(kind,name,body,assets):
            brief={'USA':'Explain the American landmark. Show the constraint, building method, people and completion.','Origins':'Who built the first working example, when and how? Explain a specific part or manufacturing decision. Distinguish founders, designers and production dates.','World':'Tell how this world landmark was built, including the architect or team when known, location, dates and a physical challenge.','Mechanism':'Follow a physical path from input through moving parts to output. Explain one precise causal detail most people miss.','Build':'Give the viewer a hands-on virtual build in second person. Include the actual architect or team if known, start date, historical setting, three concrete chronological steps and completion date if documented. Last line must be exactly "Congratulations. You just built '+name+'!"'}[kind]
            images={i:v[0] for i,v in enumerate(assets)}
+           synthetic=len(images)<3
+           if synthetic:
+            images={i:'Original 3D reconstruction of step '+str(i+1) for i in range(12)}
+            brief+=' Use exactly twelve chronological shots, image IDs zero through eleven. Each shot will be drawn from its sentence, so describe physical actions.'
            prompt=f"""Create an original 40-55 second KarmaVibe short on {name}. {brief}
            Put the viewer on site in second person. Show a concrete obstacle, a hands-on response and the next complication. Let one short question hang before answering. Mix quick verbs with quiet reveals and end by resolving the opening visual. Avoid lists and hype. Use a precise question or paradox in the first two seconds, no intro. Short varied sentences, warm, cinematic, accessible. Spell out numbers in spoken English. No calls to action. Use 8 to 11 scenes totaling 93 to 125 spoken words. Use each shot to advance one idea. Match the supplied image IDs to the action based on captions, avoid irrelevant images and adjacent duplicate shots. Use at least three different images. Never present modern photos as historical evidence. Provide JSON with title (max 78 characters), plot (one original teaser under 250 characters), scenes (arrays of [heading of 1-3 words under 23 characters, spoken English, integer image ID]). 
            Available images: {json.dumps(images)}
@@ -536,8 +541,11 @@ jobs:
             assert isinstance(k,int) and k in images and 0<len(heading)<=30 and 1<len(line)<220 and not re.search(r'[<>]|https?://',line+heading)
 
             if k not in used:used.append(k)
-            Path('scene%d.png'%i).write_bytes(Path('asset%d.png'%k).read_bytes())
+            if not synthetic:Path('scene%d.png'%i).write_bytes(Path('asset%d.png'%k).read_bytes())
             scenes.append([heading,line])
+           if synthetic:
+            assert len(scenes)==12
+            return dict(theme=name,title=b['title'],plot=b['plot'],scenes=scenes,tags=[name,'engineering','history'],shots=[a+' '+line for a,line in scenes])
            assert len(used)>=3
            credits=['Images cropped for vertical video. Original files and licenses:']+[assets[j][1] for j in used]
            assert sum(map(len,credits))<3900
@@ -549,13 +557,16 @@ jobs:
            for name in names[:5]:
             try:
              url,body,pics=page(name)
-             if len(pics)<3:continue
-             assets=media(pics)
+             assets=media(pics) if len(pics)>=3 else []
              print(name,len(assets),'licensed images',flush=True)
-             if len(assets)<3:continue
+
              attempts+=1
              d=script(kind,name,body,assets)
-             d['sources']=[url];d['format']=kind;return d
+             d['sources']=[url];d['format']=kind
+             if not d.get('shots'):
+              d['insert']=[1,len(d['scenes'])//2-1,len(d['scenes'])//2+1,len(d['scenes'])-2]
+              d['shots']=['Close detail of the process, show the actual parts or materials in action. '+ ' '.join(d['scenes'][j]) for j in d['insert']]
+             return d
             except (requests.RequestException,ValueError,TypeError,AssertionError,KeyError,IndexError) as e:
              print('Skipped',name,type(e).__name__)
             if attempts>=2:break
@@ -583,14 +594,19 @@ jobs:
            if not shots:return
            for i in range(0,len(shots),4):
             prompt='Exactly 2 by 2 equal edge-to-edge rectangular photographs on one canvas, perfectly aligned quadrants, no gutters, no typography or labels. Cinematic museum 3D reconstruction, tactile surfaces, strong natural light, atmospheric depth, central subjects. '+d['theme']+'. '+('1880s period, copper always reddish brown, no green patina, no modern objects. ' if d['theme']=='Statue of Liberty' else '')+' '.join(a+': '+b+'.' for a,b in zip(['Upper left','Upper right','Lower left','Lower right'],shots[i:i+4]))
-            r=requests.post('https://api.openai.com/v1/images/generations',headers={'Authorization':'Bearer '+os.environ['OPENAI_API_KEY']},json=dict(model='gpt-image-1-mini',quality='low',size='1024x1536',prompt=prompt),timeout=180)
-            print('Storyboard',i,r.status_code,flush=True)
+            for model in ('gpt-image-2','gpt-image-1.5','gpt-image-2.6-flare'):
+             r=requests.post('https://api.openai.com/v1/images/generations',headers={'Authorization':'Bearer '+os.environ['OPENAI_API_KEY']},json=dict(model=model,quality='low',size='1024x1536',prompt=prompt),timeout=180)
+             print('Storyboard',i,r.status_code,flush=True)
+             if r.ok:break
+             print(model,r.json().get('error',{}).get('code'))
+             if r.status_code not in (400,403,404):break
+            if not r.ok and d.get('insert'):return
             r.raise_for_status()
             im=Image.open(io.BytesIO(base64.b64decode(r.json()['data'][0]['b64_json']))).convert('RGB')
             w,h=im.width//2,im.height//2
             for j in range(4):
              x=j%2*w;y=j//2*h
-             im.crop((x+24,y+32,x+w-24,y+h-32)).save('scene%d.png'%(i+j))
+             im.crop((x+24,y+32,x+w-24,y+h-32)).save('scene%d.png'%(d['insert'][j] if d.get('insert') else i+j))
           KARMA_SOURCE
           if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
             START=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
