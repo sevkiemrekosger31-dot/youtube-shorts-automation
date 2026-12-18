@@ -1,8 +1,5 @@
 name: KarmaVibe - How It Was Built
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/generate-short.yml']
   schedule:
     - cron: '0 8 * * *'
       timezone: 'America/New_York'
@@ -23,11 +20,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   video:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.head_commit.message == 'Publish Liberty with updated image API')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      PUBLISH: ${{ (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.test_only == false)) && 'true' || 'false' }}
+      PUBLISH: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.test_only == false)) && 'true' || 'false' }}
       YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'public' }}
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '1'
