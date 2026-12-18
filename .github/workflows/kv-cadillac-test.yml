@@ -1,0 +1,61 @@
+name: KarmaVibe Cadillac sound test
+on:
+  push:
+    paths: ['.github/workflows/kv-cadillac-test.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - run: pip install -q requests faster-whisper
+      - name: Narration and workshop illustrations
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          mkdir sample
+          cd sample
+          python - <<'PY'
+          import requests,os,base64,concurrent.futures,json
+          from pathlib import Path
+          text="""You're building the first Cadillac. You've got four wheels... and ONE cylinder.
+          Now, how do you get those wheels to turn?
+          See that piston? It slides back and forth. That's it.
+          So you pin a rod to it. Here's the trick. You attach the other end just OFF the center of a crank.
+          Now watch. The piston goes straight... but that pin goes around.
+          Run a chain from the transmission to the rear axle, and there you go. You've got motion.
+          But where do you put the engine?
+          Detroit, nineteen oh three. You sit right on top of it."""
+          Path('script.txt').write_text(text)
+          def api(path,**data):
+           r=requests.post('https://api.openai.com/v1/'+path,headers={'Authorization':'Bearer '+os.environ['OPENAI_API_KEY']},json=data,timeout=220)
+           r.raise_for_status()
+           return r
+          def speak(v):
+           style="Speak in natural American English. A quick, warm male storyteller telling one friend a clever true story, conversational chest voice, with a smile in the eyes. One uninterrupted flowing take, momentum around 175 words per minute. Curious and quietly incredulous on ONE cylinder. Brief suspense, then speed through the physical verbs, punch OFF. Sound delighted by the pin going around. Lower your pitch for the last question. Let the punchline land with dry amusement. No exaggerated announcer cadence, no music. No words added."
+           Path(v+'.wav').write_bytes(api('audio/speech',model='gpt-4o-mini-tts',voice=v,input=text,instructions=style,response_format='wav').content)
+          shots=[
+          ['Very clear hero portrait full view of the car, three-quarter front on, warm outdoor daylight at the brick factory entrance','over shoulder view of mechanic in cap and rolled up shirt assembling a wheel in this sunny factory','extreme closeup of a single horizontal cast iron engine cylinder on worn workbench','the mechanic kneels at a single large spoked wheel, looks down thoughtfully'],
+          ['an oily hand holding a cylindrical steel piston horizontally above a wooden bench','a machined connecting rod on the workbench beside a piston, dramatic macro','close up mechanic fitting crankshaft into the open crankcase','extreme macro of greasy metal roller chain engaging a brass sprocket'],
+          ['low side view up close rear axle of the car below wooden body from ground level, mechanical chain detail','wide full car side profile on cobbled Detroit street 1903, two workers pushing it','close up big tufted leather bench seat of the car from front left','driver in brown newsboy cap seated at steering wheel of the moving car on a Detroit street, full car front three-quarter view']]
+          def paint(i):
+           prompt="Create one sheet divided into exactly two rows and two columns, four equally sized portrait shots without any gaps, edge to edge. No writing or frame. A consistent cinematic educational historical reenactment, realistic detailed CGI in rich amber daylight, polished brass and textured dark steel, sunlight through workshop windows, authentic Detroit 1903. The car is always a tiny 1903 Cadillac Model A Runabout, horseless carriage, bright deep red wooden spoked wheels with thin black rubber tires, open black carriage body with a tiny squared stubby hood, brass headlights, no roof or windshield, high black leather bench. No modern or 1920s objects. Keep main subject centered in each quadrant. "+' '.join(k+': '+s+'.' for k,s in zip(['Top left','Top right','Bottom left','Bottom right'],shots[i]))
+           a=api('images/generations',model='gpt-image-2',size='1024x1536',quality='low',prompt=prompt)
+           Path(str(i)+'.png').write_bytes(base64.b64decode(a.json()['data'][0]['b64_json']))
+          with concurrent.futures.ThreadPoolExecutor(3) as pool:
+           jobs=[pool.submit(speak,v) for v in ('cedar','ash')]+[pool.submit(paint,i) for i in range(3)]
+           for j in jobs:
+            if j.exception():print(type(j.exception()).__name__)
+          from faster_whisper import WhisperModel
+          m=WhisperModel('base.en',device='cpu',compute_type='int8')
+          for v in Path('.').glob('*.wav'):
+           seg,_=m.transcribe(str(v),language='en',word_timestamps=True)
+           v.with_suffix('.json').write_text(json.dumps([(w.word,w.start,w.end) for s in seg for w in s.words]))
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cadillac-audition
+          path: sample/
+          retention-days: 1
