@@ -21,5 +21,15 @@
     "video_id": "R6OJcQMvGqA",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "slot": "manual-50394542936",
+    "run": "50394542936",
+    "theme": "Tower Bridge",
+    "title": "How London Built a Bridge That Splits in Two",
+    "plot": "How Victorian engineers kept the Thames open to tall ships while building Tower Bridge in London, from 1886 to 1894.",
+    "last": "When Tower Bridge opened in eighteen ninety-four, London finally had a road that could step aside for ships.",
+    "opening": "How do you build a bridge across London’s busiest stretch of river, and still let tall ships through?",
+    "status": "reserved"
   }
 ]
