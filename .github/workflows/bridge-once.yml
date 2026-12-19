@@ -1,0 +1,74 @@
+name: KarmaVibe - verified Brooklyn premiere
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bridge-once.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: youtube-shorts-serial
+  cancel-in-progress: false
+jobs:
+  premiere:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.event.head_commit.message == 'Publish the verified Brooklyn premiere once'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      PUBLISH: 'true'
+      YOUTUBE_PRIVACY: public
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: ledger
+          sparse-checkout: .karmavibe
+          persist-credentials: true
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install API clients
+        run: python -m pip install --disable-pip-version-check 'requests>=2.32,<3' 'google-api-python-client>=2.120,<3' 'google-auth-httplib2>=0.2'
+      - name: Check existing upload record
+        id: record
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            START=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+            export START
+          fi
+          python -m py_compile film.py plan.py research.py art.py brooklyn.py pulse.py youtube.py
+          python plan.py start
+      - uses: actions/download-artifact@v5
+        if: steps.record.outputs.skip != 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50465533110
+          artifact-ids: 17301205120
+          merge-multiple: true
+          path: approved
+      - name: Verify reviewed video, script and description
+        if: steps.record.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          echo '116bf599281e8890a852d4254e66a1f0c556031ff5e7f2056680c9fdecbf91f2  approved/short.mp4' | sha256sum --check
+          echo '28fc67b4a3f8c9052ba1b332abc41f6f0e670a528c0e4243b50b9ba06c7cfff6  approved/episode.json' | sha256sum --check
+          echo 'ebaf1edf69f4d4cc7ad291695b0735649fdcf844d046ff3d6de0ef7545bd910d  approved/description.txt' | sha256sum --check
+          cp approved/{short.mp4,episode.json,description.txt} .
+          python -c 'import json; assert json.load(open("episode.json"))["theme"]=="Brooklyn Bridge"'
+      - name: Upload once and confirm YouTube visibility
+        if: steps.record.outputs.skip != 'true' && env.PUBLISH == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python youtube.py publish
+
