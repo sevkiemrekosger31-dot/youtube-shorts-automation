@@ -400,7 +400,7 @@ jobs:
               q=j*pi/4+t;line([(x,737),(x+43*cos(q),737+43*sin(q))],6,brass)
              c.arc(x,737,38,0,2*pi);col(brass);c.set_line_width(6);c.stroke();dot(x,737,9,'faf4cc')
           @lru_cache(12)
-          def photo(i):return ca.ImageSurface.create_from_png('scene%d.png'%i)
+          def photo(i):return ca.ImageSurface.create_from_png('detail%d.png'%(i-100) if i>=100 else 'scene%d.png'%i)
           def section(i,p):
            sky(0,760,'3e83b6','93c9e1','ffebc7')
            for j in range(6):
@@ -416,6 +416,12 @@ jobs:
              x=(j*53+11*t)%750-30;line([(x,741+j%8*7),(x+22,741+j%8*7)],2,'98d5df')
            for j in range(160):dot(j*127%723,804+j*31%155,1+j%4,'edd1a1',.24)
            if D.get('section')=='plan':
+            # Drafting grid and a stratified ground cut.
+            sky(0,735,'102538','204760','417887')
+            for x in range(0,721,36):line([(x,0),(x,735)],1,'ccf3ff',.1)
+            for y in range(15,736,36):line([(0,y),(720,y)],1,'ccf3ff',.1)
+            for x in range(0,721,18):line([(x,735),(x,735+(12 if x%90 else 23))],2,sand,.7)
+            line([(0,735),(720,735)],2,sand)
             colors=dict(stone='e2c499',brick='be6447',iron='4f6573',timber='885434',glass='aedce5',gold='f5c659',slate='394659')
             for j,x,y,w,h,q,m,n,dx in sorted(D['parts'],key=lambda a:a[0]):
              if j>i:continue
@@ -432,11 +438,20 @@ jobs:
               elif q=='arch':
                c.new_path();c.rectangle(X,y,w,h);c.move_to(X+.14*w,Y);c.line_to(X+.14*w,y+.58*h);c.curve_to(X+.14*w,y+.04*h,X+.86*w,y+.04*h,X+.86*w,y+.58*h);c.line_to(X+.86*w,Y);c.close_path();c.set_fill_rule(ca.FILL_RULE_EVEN_ODD);col(S);c.fill()
               else:
-               box(X,y,w,h,G(X,w,S,S,'695446'),min(2,w/4))
+               box(X,y,w,h,G(X,w,*(metal if m=='iron' else (S,S,'695446'))),min(2,w/4))
+               if m=='timber':
+                for v in range(X+4,X+w,8):line([(v,y),(v,Y)],1,ink,.32)
+               if q=='rect' and m=='glass':
+                for v in range(X,X+w,21):line([(v,y),(v-21,y+42)],4,'ffffff',.45)
                if q=='window':
                 box(X+w*.14,y+h*.13,w*.72,h*.76,ink);line([(X+w/2,y),(X+w/2,Y)],2,S)
                elif m in ('brick','stone'):
-                for v in range(y+13,Y,13):line([(X,v),(X+w,v)],1,ink,.28)
+                for row,v in enumerate(range(y,Y,13)):
+                 line([(X,v),(X+w,v)],1,ink,.35)
+                 for xx in range(X+14*(row%2),X+w,28):line([(xx,v),(xx,v+13)],1,ink,.31)
+               line([(X,y),(X+w,y),(X+w,Y)],1.6,'fff4cb',.7)
+              if i==j and q in ('rect','window') and u<1:
+               line([(X,Y-u*h+1),(X+w,Y-u*h+1)],3,'ffde79')
               c.restore()
             return
            # Florence: drum, shell cross-section, then finished elevation
@@ -467,15 +482,18 @@ jobs:
            if i==4:
             box(146,370,428,204,'4f3028',12)
             c.save();c.rectangle(154,378,412,188);c.clip()
-            for j in range(6):
-             for k in range(5):
-              if j*5+k>p*40:continue
-              x=154+k*86;y=538-j*31
-              box(x,y,60,28,'db8457',2)
-              if j%2==0:box(x+63,y-31,21,59,'ffbb78',2)
+            for k in range(5):
+             for row in range(-1,7):
+              x=154+k*96;y=536-row*32
+              if row+k*.2>p*10:continue
+              if (row+k)%2==0:
+               box(x,y-32,30,62,G(x,30,'ffd295','e49954'),2)
+              box(x+32,y,62,30,G(x+32,62,'c86944','ed9663'),2)
             c.restore()
            if i==7:
-            x,y=pt(1,.49,ease(p)*.94);dot(x,y,11,'fff369');dot(x,y,6,ink)
+            u=ease(p)*.94
+            line([pt(1,.49,u*j/45) for j in range(46)],3,'fff6ac')
+            x,y=pt(1,.49,u);dot(x,y,15,'fff369',.28);dot(x,y,9,'fff369');dot(x,y,5,ink)
            if i>=8:
             c.save();u=ease((z-8)*1.24);c.rectangle(76,740-u*480,568,480);c.clip()
             box(170,603,380,132,'e2d4bd')
@@ -483,10 +501,63 @@ jobs:
              dot(x,666,31,'48635e');dot(x,666,23,ink)
             for j in range(40):
              a=j/40;b=(j+1)/40
-             poly([pt(-1,1,a),pt(-1,1,b),pt(1,1,b),pt(1,1,a)],'b74e31' if j%2 else 'ce603c')
+             poly([pt(-1,1,a),pt(-1,1,b),pt(1,1,b),pt(1,1,a)],G(117,486,'95362c','e78851','ca5c39','733332'))
+             line([pt(-1,1,a),pt(1,1,a)],1,'64312a',.46)
             for j in [-1,-.67,0,.67,1]:
              line([(360+j*247*(1-(m/40)**2*.76),597-m/40*316) for m in range(41)],10,'fff0d1')
             box(291,270,138,17,'f3e4c6');box(88,592,544,19,'f9e8ca');c.restore()
+
+          def edit_point(i):
+           # Cut on a phrase boundary, leaving enough time to read both shots.
+           a,b=times[i:i+2]
+           if b-a<2.65:return None
+           lo,hi=K['idx'][i:i+2]
+           candidates=[j for j in range(lo+1,hi) if a+1.05<=starts[j]<=b-1.2]
+           if not candidates:return None
+           return starts[min(candidates,key=lambda j:abs(starts[j]-(a+b)/2)-.52*(words[j-1][-1] in '.,?!'))]
+
+          def detail(i,p):
+           if D['section']=='dome':
+            if i==7:
+             u=ease(p)*.94
+             return 360+(188+59*.49)*(1-u*u*.76),597-u*(284+32*.49),1.95
+            return {2:(174,574,1.75),3:(252,371,1.86),4:(360,473,1.46),5:(568,432,1.75),6:(543,452,2.1),8:(360,420,1.47)}.get(i)
+           parts=[r for r in D['parts'] if r[0]==i]
+           if not parts or i in (0,len(times)-2):return None
+           _,x,y,w,h,q,m,n,dx=max(parts,key=lambda r:abs(r[3])*r[4])
+           return x+(n-1)//2*dx+w/2,y+h/2,min(2.35,max(1.28,480/max(1,abs(w),h)))
+
+          def cutaway(i,p):
+           target=detail(i,p)
+           cut=edit_point(i)
+           close=target and (i==7 and D['section']=='dome' or (cut and t>=cut))
+           c.save()
+           if close:
+            x,y,z=target
+            z+=.06*p
+            # Keep the camera within the drawing even for details at its edges.
+            x=min(720-360/z,max(360/z,x))
+            y=min(1280-553/z,max(527/z,y))
+            c.translate(360,527);c.scale(z,z);c.translate(-x,-y)
+           section(i,p)
+           c.restore()
+           if close:
+            for x,dx in ((55,1),(665,-1)):
+             for y,dy in ((257,1),(814,-1)):
+              line([(x+28*dx,y),(x,y),(x,y+28*dy)],3,'fff0bf',.82)
+            box(55,213,141,33,ink,6,.87);txt(125,236,'DETAIL',19,'ffdb89')
+
+          def documentary(i,p):
+           cut=edit_point(i)
+           extra=Path('detail%d.png'%i).exists()
+           insert=extra and (cut is None or t>=cut)
+           a=photo(i+100 if insert else i)
+           w,h=a.get_width(),a.get_height()
+           beat=(t-cut)/(times[i+1]-cut) if insert and cut else p
+           tight=cut and t>=cut and not insert and times[i+1]-times[i]>4.25
+           z=max(720/w,1280/h)*((1.29+.07*beat) if tight else 1.015+.09*(beat if i%2 else 1-beat))
+           c.translate((720-w*z)*(.46+.08*beat),(1280-h*z)*(.43 if tight else .5))
+           c.scale(z,z);c.set_source_surface(a,0,0);c.paint()
 
           def draw(t0):
            global c,t
@@ -494,13 +565,12 @@ jobs:
            surf=ca.ImageSurface(ca.FORMAT_RGB24,720,1280);c=ca.Context(surf)
            box(0,0,720,1280,'081823')
            c.save();c.rectangle(0,0,720,1280);c.clip()
-           if D.get('section'):section(i,p)
+           if D.get('section'):cutaway(i,p)
            elif D['theme']=='Tower Bridge':
             x,y,z=[(360,602,.98),(164,479,1.62),(360,706,1.46),(315,696,1.22),(477,597,1.18),(354,472,1.35),(267,728,1.45),(360,600,.95)][i]
             c.translate(360,551);c.scale(z+p*.1,z+p*.1);c.translate(-x,-y);bridge(i,p)
            else:
-            a=photo(i);w,h=a.get_width(),a.get_height();z=max(720/w,1280/h)*(1.02+.18*(p if i%2 else 1-p))
-            c.translate((720-w*z)*(.42+.16*p),(1280-h*z)/2);c.scale(z,z);c.set_source_surface(a,0,0);c.paint()
+            documentary(i,p)
            c.restore()
            g=ca.LinearGradient(0,690,0,1280);g.add_color_stop_rgba(0,0,0,0,0);g.add_color_stop_rgba(1,.01,.04,.08,.89);box(0,690,720,590,g)
            if D.get("section") or i==0 or any(x.isdigit() for x in D['scenes'][i][0]) or D['scenes'][i][0]=='GUSTAVE EIFFEL':
@@ -620,7 +690,7 @@ jobs:
            images={i:v[0] for i,v in enumerate(assets)}
            synthetic=len(images)<3
            if synthetic:
-            images={i:'Original 3D reconstruction of step '+str(i+1) for i in range(12)}
+            images={i:'Documentary illustration of step '+str(i+1) for i in range(12)}
             brief+=' Use exactly twelve chronological shots, image IDs zero through eleven. Each shot will be drawn from its sentence, so describe physical actions.'
            prompt=f"""Create an original 40-55 second KarmaVibe short on {name}. {brief}
            Put the viewer on site in second person. Show a concrete obstacle, a hands-on response and the next complication. Let one short question hang before answering. Mix quick verbs with quiet reveals and end by resolving the opening visual. Avoid lists and hype. Use a precise question or paradox in the first two seconds, no intro. Short varied sentences, warm, cinematic, accessible. Spell out numbers in spoken English. No calls to action. Use {'exactly 12' if synthetic else '8 to 11'} scenes totaling 93 to 125 spoken words. Use each shot to advance one idea. Match the supplied image IDs to the action based on captions, avoid irrelevant images and adjacent duplicate shots. Use at least three different images. Never present modern photos as historical evidence. Provide JSON with title (max 78 characters), plot (one original teaser under 250 characters), scenes (arrays of [heading of 1-3 words under 23 characters, spoken English, integer image ID]). 
@@ -644,7 +714,7 @@ jobs:
             scenes.append([heading,line])
            if synthetic:
             assert len(scenes)==12
-            return dict(theme=name,title=b['title'],plot=b['plot'],scenes=scenes,tags=[name,'engineering','history'],shots=[a+' '+line for a,line in scenes])
+            return dict(theme=name,title=b['title'],plot=b['plot'],scenes=scenes,tags=[name,'engineering','history'],shots=[['Establishing view','Close detail of physical action','Side view of the process','Human scale view'][j%4]+' '+a+' '+line for j,(a,line) in enumerate(scenes)])
            assert len(used)>=3
            credits=['Images cropped for vertical video. Original files and licenses:']+[assets[j][1] for j in used]
            assert sum(map(len,credits))<3900
@@ -666,7 +736,7 @@ jobs:
              d=script(kind,name,body,assets)
              d['sources']=[url];d['format']=kind
              if not d.get('shots'):
-              d['insert']=[1,len(d['scenes'])//2-1,len(d['scenes'])//2+1,len(d['scenes'])-2]
+              d['insert']=sorted(range(1,len(d['scenes'])-1),key=lambda j:(sum(r[0]==d['scenes'][j][0] for r in d['scenes']),len(d['scenes'][j][1].split())),reverse=True)[:4]
               d['shots']=['Close detail of the process, show the actual parts or materials in action. '+ ' '.join(d['scenes'][j]) for j in d['insert']]
              return d
             except (requests.RequestException,ValueError,TypeError,AssertionError,KeyError,IndexError) as e:
@@ -695,7 +765,7 @@ jobs:
            shots=d.get('shots')
            if not shots:return
            for i in range(0,len(shots),4):
-            prompt='Exactly 2 by 2 equal edge-to-edge rectangular photographs on one canvas, perfectly aligned quadrants, no gutters, no typography or labels. Cinematic museum 3D reconstruction, tactile surfaces, strong natural light, atmospheric depth, central subjects. '+d['theme']+'. '+('1880s period, copper always reddish brown, no green patina, no modern objects. ' if d['theme']=='Statue of Liberty' else '')+' '.join(a+': '+b+'.' for a,b in zip(['Upper left','Upper right','Lower left','Lower right'],shots[i:i+4]))
+            prompt='Exactly 2 by 2 equal edge-to-edge rectangular photographs on one canvas, perfectly aligned quadrants, no gutters, no typography or labels. Cinematic documentary illustration, tactile materials, warm directional light. Compose each panel for vertical cropping. Show the exact action described. Keep object design consistent. No decorative machinery, invented interiors or text. '+d['theme']+'. '+('1880s period, copper always reddish brown, no green patina, no modern objects. ' if d['theme']=='Statue of Liberty' else '')+' '.join(a+': '+b+'.' for a,b in zip(['Upper left','Upper right','Lower left','Lower right'],shots[i:i+4]))
             for model in ('gpt-image-2','gpt-image-1.5','gpt-image-2.6-flare'):
              r=requests.post('https://api.openai.com/v1/images/generations',headers={'Authorization':'Bearer '+os.environ['OPENAI_API_KEY']},json=dict(model=model,quality='low',size='1024x1536',prompt=prompt),timeout=180)
              print('Storyboard',i,r.status_code,flush=True)
@@ -708,7 +778,8 @@ jobs:
             w,h=im.width//2,im.height//2
             for j in range(4):
              x=j%2*w;y=j//2*h
-             im.crop((x+24,y+32,x+w-24,y+h-32)).save('scene%d.png'%(d['insert'][j] if d.get('insert') else i+j))
+             target='detail%d.png'%d['insert'][j] if d.get('insert') else 'scene%d.png'%(i+j)
+             im.crop((x+24,y+32,x+w-24,y+h-32)).save(target)
 
           def florence():
            return dict(theme="Florence Cathedral",format="Build",title="How Do You Build a Dome Inside a Dome?",plot="In Florence, you can climb between the two shells of Brunelleschi’s dome. Here’s how they fit together. Simplified section, not to scale.",sources=['https://duomo.firenze.it/en/discover/dome','https://duomo.firenze.it/en/opera-magazine/post/5017/august-7-start-of-work-of-the-dome'],tags=['Florence Cathedral','Brunelleschi','architecture'],section='dome',scenes=[
@@ -725,7 +796,7 @@ jobs:
            ["FLORENCE","Congratulations. You just built the dome of Florence Cathedral!"]])
 
           def blueprint(name,body,url):
-           brief=f"""Design a narrated US English short that builds {name} in a single evolving side elevation or section. Use only facts from evidence below. Start with a physical problem, then date, place and designer if documented. Explain one engineering dilemma, its solution, materials, how loads travel if documented, and the completion. Second person. Ask a brief question mid-build, answer with physical action. 10 scenes, 110 to 141 spoken words. Short natural phrases. Spell out numbers in speech. Final scene exactly Congratulations. You just built [natural English landmark name]! JSON title, plot, scenes as pairs [short English visual label, spoken line], ground as land or water, parts as 14 to 28 arrays [sceneIndex,x,y,width,height,shape,material,repeat,spacing]. Coordinates are integer pixels, top-left origin. x between 50 and 670. Sky y 235 to 735, ground line y=735, soil down to y=850. Center on x=360. Shapes rect, arch (masonry with arched opening), roof (triangle), dome (half ellipse), circle, cable (line from top left to bottom right, negative width allowed), window. Materials stone, brick, iron, timber, glass, gold, slate. repeat=1 unless repeating columns, windows etc horizontally with positive spacing. Use layers that stay visible after their scene, build a recognizable silhouette. No text in shapes. Begin a visible element in scene zero. Add details at each action in scenes 1 to 8, scene 9 celebrates the whole. No imaginary piles or foundations. Never supply code. Evidence: {body}"""
+           brief=f"""Design a narrated US English short that builds {name} in a single evolving side elevation or section. Use only facts from evidence below. Start with a physical problem, then date, place and designer if documented. Explain one engineering dilemma, its solution, materials, how loads travel if documented, and the completion. Second person. Ask a brief question mid-build, answer with physical action. 10 scenes, 110 to 141 spoken words. Short natural phrases. Spell out numbers in speech. Final scene exactly Congratulations. You just built [natural English landmark name]! JSON title, plot, scenes as pairs [short English visual label, spoken line], ground as land or water, parts as 14 to 28 arrays [sceneIndex,x,y,width,height,shape,material,repeat,spacing]. Coordinates are integer pixels, top-left origin. x between 50 and 670. Sky y 235 to 735, ground line y=735, soil down to y=850. Center on x=360. Shapes rect, arch (masonry with arched opening), roof (triangle), dome (half ellipse), circle, cable (line from top left to bottom right, negative width allowed), window. Materials stone, brick, iron, timber, glass, gold, slate. repeat=1 unless repeating columns, windows etc horizontally with positive spacing. Place the key part named in each line in that same scene, largest new part first. Use layers that stay visible after their scene, build a recognizable silhouette. No text in shapes. Begin a visible element in scene zero. Add details at each action in scenes 1 to 8, scene 9 celebrates the whole. No imaginary piles or foundations. Never supply code. Evidence: {body}"""
            draft=ask(brief)
            d=ask("Check factual accuracy and geometry against the brief. Return corrected JSON with the same schema plus verified=true only if supported. "+brief+" Draft: "+json.dumps(draft))
            assert d['verified'] is True and d['ground'] in ('land','water')
@@ -835,3 +906,4 @@ jobs:
         run: |
           set -euo pipefail
           python youtube.py publish
+
