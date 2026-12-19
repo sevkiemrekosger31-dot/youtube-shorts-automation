@@ -1,8 +1,5 @@
 name: KarmaVibe - How It Was Built
 on:
-  push:
-    branches: [main]
-    paths: ['brooklyn.py']
   schedule:
     - cron: '0 8 * * *'
       timezone: 'America/New_York'
@@ -23,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   video:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || (github.run_attempt == 1 && github.event.head_commit.message == 'Review a more expressive continuous narration for Brooklyn'))
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -76,6 +73,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libsndfile1
           python -m pip install 'numpy>=2,<3' 'scipy>=1.14,<2' 'pillow>=11,<14' cairocffi==1.7.1 'faster-whisper>=1.1,<2' beautifulsoup4
+          python test_sections.py
       - name: Select and verify educational episode
         if: steps.record.outputs.skip != 'true'
         env:

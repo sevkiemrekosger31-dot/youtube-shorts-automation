@@ -12,7 +12,7 @@ def write(obj,path):
 def require(ok,msg):
  if not ok:raise ValueError(msg)
 def slot():
- if env.get('GITHUB_EVENT_NAME')=='push':return 'brooklyn-caisson-20261219'
+ if env.get('GITHUB_EVENT_NAME') not in ('workflow_dispatch','schedule'):raise ValueError('Expected a scheduled or manual run')
  run=env['GITHUB_RUN_ID']
  if env.get('GITHUB_EVENT_NAME')!='schedule':return 'manual-'+run
  hour=int(env['CRON'].split()[1])

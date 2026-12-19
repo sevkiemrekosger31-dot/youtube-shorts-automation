@@ -248,24 +248,40 @@ def detail(i,p):
    return 360+(188+59*.49)*(1-u*u*.76),597-u*(284+32*.49),1.95
   return {2:(174,574,1.75),3:(252,371,1.86),4:(360,473,1.46),5:(568,432,1.75),6:(543,452,2.1),8:(360,420,1.47)}.get(i)
  parts=[r for r in D['parts'] if r[0]==i]
- if not parts or i in (0,len(times)-2):return None
+ if not parts or i==len(times)-2:return None
  _,x,y,w,h,q,m,n,dx=max(parts,key=lambda r:abs(r[3])*r[4])
  return x+(n-1)//2*dx+w/2,y+h/2,min(2.35,max(1.28,480/max(1,abs(w),h)))
 
 def cutaway(i,p):
- target=detail(i,p)
+ plan=D.get('section')=='plan'
+ # A cold open shows the goal, then viewers rebuild it one layer at a time.
+ if plan and i==0:
+  c.save()
+  zoom=1.0+.13*ease(p)
+  c.translate(360,530);c.scale(zoom,zoom);c.translate(-360,-530)
+  section(9,1.)
+  c.restore()
+  return
+ end=plan and i==len(times)-2
+ target=detail(D.get('focus_scene',0) if end else i,p)
  cut=edit_point(i)
- close=target and (i==7 and D['section']=='dome' or (cut and t>=cut))
+ close=target and (end or i==7 and D['section']=='dome' or (cut and t>=cut))
  c.save()
  if close:
   x,y,z=target
-  z+=.06*p
+  z=1+(z-1)*ease(p*1.8) if end else z+.06*p
   # Keep the camera within the drawing even for details at its edges.
   x=min(720-360/z,max(360/z,x))
-  y=min(1280-553/z,max(527/z,y))
+  y=min(1280-753/z,max(527/z,y))
   c.translate(360,527);c.scale(z,z);c.translate(-x,-y)
  section(i,p)
  c.restore()
+ if plan and i==8:
+  for j in range(12):
+   a=j*pi/6;length=12+18*sin(p*pi)**2
+   line([(360+248*cos(a),480+254*sin(a)),(360+(248+length)*cos(a),480+(254+length)*sin(a))],5,'ffda46',.95)
+  line([(333,213),(351,231),(390,192)],16,ink)
+  line([(333,213),(351,231),(390,192)],8,'ffdc45')
  if close and D.get('section')!='plan':
   for x,dx in ((55,1),(665,-1)):
    for y,dy in ((257,1),(814,-1)):

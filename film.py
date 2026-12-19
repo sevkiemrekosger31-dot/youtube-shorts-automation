@@ -17,10 +17,10 @@ pilot=dict(theme='Tower Bridge',title="How London Built a Bridge That Splits in 
 ['1894','When Tower Bridge opened in eighteen ninety-four, London finally had a road that could step aside for ships.']])
 def plan():
  from research import episode
- if env.get('GITHUB_EVENT_NAME')=='push':
+ if sys.argv[1]=="brooklyn-preview":
   from brooklyn import episode as special
   d=special()
-  assert not any(v.get('theme')==d['theme'] for v in read())
+  # Local preview only. No scheduled workflow uses this episode.
  else:
   d=episode(read())
  d['beats']=d['scenes']
@@ -29,7 +29,7 @@ def plan():
 def voice(d):
  style="""Natural conversational American English. Tell one curious friend a true story in one flowing take. Warm, grounded mid-low register with natural breaths and contractions. No host introduction. Vary the tempo around 155 words a minute. Short, connected physical verbs. Take a small beat to think when a problem comes up. Ask each question genuinely, then answer with a little lift of discovery. No sales pitch, no exaggerated suspense. Read only the supplied text once."""
  if d.get('format')=='Build':
-  style+=" Keep the listener beside you. On Congratulations, brighten briefly with a real smile, like a shared success. Drop back to a quieter, intimate voice for the twist."
+  style+=" Take the listener through the build in connected thoughts, as though explaining it to a friend in the room. As the last piece goes into place, let the pitch rise with genuine surprise. Say Congratulations and the achievement in one breath with a smile. On the final line lean in quietly and land on the detail that answers the opening question. Avoid a formal newsreader cadence."
  if d.get('section')=='east_river':
   style="""Act this as a lively, intimate, conversational American storyteller in the room with a friend. Speak in connected thoughts. Aim for a brisk, fluid 165 words per minute. Start with a genuinely puzzled rising question, then rush us under the river. Laugh a little in disbelief at 'no floor'. Lower your voice when the men get sick. Leave a beat after 'Would you keep digging?' Stop is a definite, quiet decision. Build excitement through the next two sentences. On 'Congratulations, you just built the Brooklyn Bridge!' let the pitch really soar with a big smile of delighted surprise, all in one breath. Then turn quietly conspiratorial, leaning in, and land on 'sand'. Never sound like you're reading lines or presenting the news. Only speak the exact supplied words."""
  text=' '.join(b[1] for b in d['scenes'])
@@ -131,7 +131,7 @@ def sound(d,test=False):
  mix[-10000:]*=np.linspace(1,0,10000)
  wavfile.write('mix.wav',R,np.int16(31000*np.tanh(mix*1.2)))
 if __name__=='__main__':
- if sys.argv[1]=='plan':plan()
+ if sys.argv[1] in ('plan','brooklyn-preview'):plan()
  elif sys.argv[1]=='test':sound(pilot,True)
  else:
   data=json.load(open('episode.json'))
