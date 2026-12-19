@@ -76,5 +76,16 @@
     "video_id": "_C1vTh9kUQQ",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "manual-20261219-cut",
+    "run": "50455233977",
+    "theme": "Espresso machine",
+    "title": "The Puck Decides Everything",
+    "plot": "Water alone doesn't make espresso. Follow the path from cold water through heat and pressure to crema — and discover why the compressed puck is the real machine.",
+    "last": "The machine never changed. Your hands did. Same water, same heat — the puck decides everything.",
+    "opening": "Why does the same machine taste different every morning?",
+    "status": "reserved"
   }
 ]
