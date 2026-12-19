@@ -1,0 +1,60 @@
+import sys, os, json, re
+from pathlib import Path
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+def oauth():
+ names=['YOUTUBE_CLIENT_ID','YOUTUBE_CLIENT_SECRET','YOUTUBE_REFRESH_TOKEN']
+ for k in names:
+  if not os.getenv(k,'').strip():raise RuntimeError('Missing '+k)
+ a,b,c=[os.environ[k].strip() for k in names]
+ cred=Credentials(token=None,client_id=a,client_secret=b,refresh_token=c,token_uri='https://oauth2.googleapis.com/token',scopes=['https://www.googleapis.com/auth/youtube.upload'])
+ try:cred.refresh(Request())
+ except Exception:raise RuntimeError('YouTube OAuth refresh failed. Check the KarmaVibe OAuth credentials.') from None
+ return cred
+def description(d):
+ parts=[d['plot'],'Sources:']+d['sources']+d.get('credits',[])+['Original educational short by KarmaVibe. AI-generated narration. Includes illustrative reconstructions.','#KarmaVibe #Engineering #Shorts']
+ return '\n'.join(parts)[:4900]
+def prepare(d,privacy):
+ assert privacy in ['public','private','unlisted']
+ return dict(snippet=dict(title=d['title'].strip()+' #Shorts',description=description(d),categoryId='27',defaultLanguage='en',defaultAudioLanguage='en-US',tags=d['tags']+['KarmaVibe']),status=dict(privacyStatus=privacy,selfDeclaredMadeForKids=False,containsSyntheticMedia=True))
+def main():
+ if sys.argv[1]=='preview':
+  d=json.loads(Path('episode.json').read_text())
+  Path('description.txt').write_text(description(d),encoding='utf-8')
+  return
+ creds=oauth()
+ if sys.argv[1]=='check':
+  from pulse import snapshot
+  from plan import read
+  snapshot(build('youtube','v3',credentials=creds,cache_discovery=False),read())
+  print('YouTube OAuth refresh succeeded. No upload in this step.');return
+ if sys.argv[1]!='publish' or os.environ.get('PUBLISH')!='true' or os.environ.get('GITHUB_REF')!='refs/heads/main':raise RuntimeError('Upload not authorized for this run')
+ d=json.loads(Path('episode.json').read_text())
+ meta=prepare(d,os.environ['YOUTUBE_PRIVACY'].strip().lower())
+ expected=meta['snippet']['description']
+ if Path('description.txt').read_text(encoding='utf-8')!=expected:raise RuntimeError('Description changed after preview')
+ y=build('youtube','v3',credentials=creds,cache_discovery=False)
+ import plan
+ plan.remember('reserved')
+ try:
+  req=y.videos().insert(part='snippet,status',body=meta,media_body=MediaFileUpload('short.mp4',mimetype='video/mp4',resumable=True,chunksize=5*1024*1024))
+  response=None
+  while response is None:_,response=req.next_chunk(num_retries=3)
+ except Exception as error:
+  code=getattr(getattr(error,'resp',None),'status','unknown')
+  raise RuntimeError('YouTube upload did not confirm. HTTP '+str(code)+'. Check Studio before retrying this slot.') from None
+ vid=response['id']
+ if not re.fullmatch('[A-Za-z0-9_-]{6,20}',vid):raise RuntimeError('Invalid video ID')
+ actual=response.get('status',{}).get('privacyStatus','unknown')
+ saved=(response.get('snippet') or {}).get('description','')
+ confirmed=' '.join((saved or '').split())==' '.join(expected.split())
+ plan.write(dict(video_id=vid,privacy=actual,description_confirmed=confirmed),'receipt.json')
+ print('YouTube:',vid,'visibility:',actual)
+ plan.remember('uploaded')
+ if not confirmed:print('::warning::YouTube did not confirm the expected description. Check Studio. Do not re-upload.')
+ else:print('YouTube description confirmed.')
+ with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:print('Uploaded https://youtu.be/'+vid+' ('+actual+')',file=f)
+ if meta['status']['privacyStatus']!=actual:raise RuntimeError('Video exists, visibility differs. Review YouTube Studio, do not re-upload.')
+if __name__=='__main__':main()

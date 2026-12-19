@@ -1,0 +1,25 @@
+"""Original animated East River section. All geometry is schematic."""
+def episode():
+    return dict(theme='Brooklyn Bridge',format='Build',section='east_river',
+      title="Why the Brooklyn Bridge Stops Short of Bedrock",
+      plot="A room full of air, deep under the East River. Would you keep digging? Follow the Manhattan tower of the Brooklyn Bridge down to its hidden footing. Animated section, not to scale.",
+      sources=['https://cdn2.brooklynmuseum.org/features/docs/GERB_05_The_Builders.pdf',
+               'https://www.asce.org/publications-and-news/civil-engineering-source/civil-engineering-magazine/issues/magazine-issue/article/2022/07/new-yorks-brooklyn-bridge-is-an-engineering-marvel/',
+               'https://www.nyc.gov/html/dot/html/bridges/brooklyn_bridge.shtml'],
+      tags=['Brooklyn Bridge','New York','caisson','East River','Washington Roebling','engineering'],
+      scenes=[
+        ["WHAT'S UNDER IT?", "See that stone tower? What's holding it up?"],
+        ["MANHATTAN  •  1872", "You're under New York's East River. It's eighteen seventy-two."],
+        ["THE CAISSON", "Take a giant wooden box. Flip it upside down."],
+        ["OPEN BOTTOM", "Wait. There's no floor. Why doesn't it flood?"],
+        ["COMPRESSED AIR", "Pump in air. The pressure holds the river back."],
+        ["DIG BELOW", "Now the crew can dig right under the box."],
+        ["STONE ABOVE", "Stack stone on top, and the whole thing sinks."],
+        ["DEEPER STILL", "The deeper they go, the more pressure it takes."],
+        ["A DEADLY COST", "Workers are getting sick. Some have died."],
+        ["KEEP DIGGING?", "And they still haven't reached bedrock. Would you keep digging?"],
+        ["ROEBLING STOPS", "Washington Roebling says stop. The sand here is packed tight enough."],
+        ["CONCRETE", "Fill the chamber with concrete. Finish the tower."],
+        ["1883", "String the cables. Hang the roadway. It's eighteen eighty-three."],
+        ["CONGRATULATIONS!", "Congratulations! You just built the Brooklyn Bridge."],
+        ["PACKED SAND", "And that Manhattan tower? It's standing on sand."]])

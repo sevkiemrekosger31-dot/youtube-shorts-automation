@@ -1,0 +1,12 @@
+set -euo pipefail
+ffmpeg -loglevel error -y -i picture.mp4 -i mix.wav -c:v copy -c:a aac -b:a 160k -ar 44100 -movflags +faststart short.mp4
+ffprobe -v error -show_entries stream=codec_name,duration,nb_frames,width,height -of json short.mp4 > report.json
+python - <<'PY'
+import json, math
+v,a=json.load(open('report.json'))['streams']
+assert v['codec_name']=='h264' and (v['width'],v['height']) == (720,1280)
+assert a['codec_name']=='aac' and abs(float(v['duration'])-float(a['duration']))<.08
+assert int(v['nb_frames'])==json.load(open('clock.json'))['frames']
+print(v,a)
+PY
+ffmpeg -v error -xerror -i short.mp4 -f null -

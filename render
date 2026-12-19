@@ -1,0 +1,12 @@
+set -euo pipefail
+frames=$(python -c 'import json,math; print(json.load(open("clock.json"))["frames"])')
+workers=${WORKERS:-2}
+pids=()
+: > concat
+for ((j=0;j<workers;j++)); do
+  printf "file 'part%s.mp4'\n" "$j" >> concat
+  (python art.py $((frames*j/workers)) $((frames*(j+1)/workers)) | ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgr0 -video_size 720x1280 -r 24 -i - -filter_threads 1 -c:v libx264 -threads 2 -pix_fmt yuv420p -crf 17 -preset veryfast -g 48 "part$j.mp4") &
+  pids+=("$!")
+done
+for pid in "${pids[@]}"; do wait "$pid"; done
+ffmpeg -v error -y -f concat -safe 0 -i concat -c copy picture.mp4
