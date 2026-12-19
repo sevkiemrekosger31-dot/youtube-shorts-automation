@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   video:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || (github.run_attempt == 1 && github.event.head_commit.message == 'Preview the Brooklyn Bridge animated cutaway'))
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || (github.run_attempt == 1 && github.event.head_commit.message == 'Review a more expressive continuous narration for Brooklyn'))
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:

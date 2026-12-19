@@ -31,8 +31,8 @@ def voice(d):
  if d.get('format')=='Build':
   style+=" Keep the listener beside you. On Congratulations, brighten briefly with a real smile, like a shared success. Drop back to a quieter, intimate voice for the twist."
  if d.get('section')=='east_river':
-  style+=" Start with casual curiosity. Take Wait as a genuine interruption. Give the losses gravity, slow down. Give the listener time after Would you keep digging. Stress stop. Leave a tiny beat before the final sand, then finish low."
- text='\n'.join(b[1] for b in d['scenes'])
+  style="""Act this as a lively, intimate, conversational American storyteller in the room with a friend. Speak in connected thoughts. Aim for a brisk, fluid 165 words per minute. Start with a genuinely puzzled rising question, then rush us under the river. Laugh a little in disbelief at 'no floor'. Lower your voice when the men get sick. Leave a beat after 'Would you keep digging?' Stop is a definite, quiet decision. Build excitement through the next two sentences. On 'Congratulations, you just built the Brooklyn Bridge!' let the pitch really soar with a big smile of delighted surprise, all in one breath. Then turn quietly conspiratorial, leaning in, and land on 'sand'. Never sound like you're reading lines or presenting the news. Only speak the exact supplied words."""
+ text=' '.join(b[1] for b in d['scenes'])
  k=env.get('OPENAI_API_KEY','').strip()
  fish=env.get('FISH_API_KEY','').strip()
  vid=env.get('FISH_VOICE_ID','').strip()
