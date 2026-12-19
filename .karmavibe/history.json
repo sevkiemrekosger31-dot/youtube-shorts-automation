@@ -62,5 +62,16 @@
     "video_id": "MsM304G5HJY",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-18-19",
+    "run": "50437288031",
+    "theme": "Florence Cathedral",
+    "title": "How Do You Build a Dome Inside a Dome?",
+    "plot": "In Florence, you can climb between the two shells of Brunelleschi’s dome. Here’s how they fit together. Simplified section, not to scale.",
+    "last": "Congratulations. You just built the dome of Florence Cathedral!",
+    "opening": "You’re in Florence. It’s fourteen twenty. Look at that gap.",
+    "status": "reserved"
   }
 ]
