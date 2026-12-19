@@ -72,6 +72,9 @@
     "plot": "In Florence, you can climb between the two shells of Brunelleschi’s dome. Here’s how they fit together. Simplified section, not to scale.",
     "last": "Congratulations. You just built the dome of Florence Cathedral!",
     "opening": "You’re in Florence. It’s fourteen twenty. Look at that gap.",
-    "status": "reserved"
+    "status": "uploaded",
+    "video_id": "_C1vTh9kUQQ",
+    "privacy": "public",
+    "description_confirmed": true
   }
 ]
