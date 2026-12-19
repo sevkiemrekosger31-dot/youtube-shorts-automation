@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   video:
-    if: github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.event.head_commit.message == 'Publish one KarmaVibe documentary on December 19'
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.event.head_commit.message == 'Retry verified KarmaVibe documentary December 19'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -689,10 +689,16 @@ jobs:
            Available images: {json.dumps(images)}
            Evidence: {body}"""
            a=ask(prompt)
-           b=ask(f"""Fact-check this original short against the evidence. Correct unsupported claims, attribution and dates, preserve pacing, word count and the required format. No speculation. Return only the corrected JSON with the same title, plot, scenes keys and an additional boolean verified. Set verified false if the source cannot support the main premise. {brief} Available images: {json.dumps(images)} Draft: {json.dumps(a)} Evidence: {body}""")
+           b=ask(f"""Fact-check this original short against the evidence. Correct unsupported claims, attribution and dates, preserve pacing, word count and the required format. No speculation. Return only the corrected JSON with the same title, plot, scenes keys and an additional boolean verified. Set verified false if the source cannot support the main premise. Output scenes strictly as a list of three-element JSON arrays [heading, spoken line, image ID] with heading under 23 characters and each spoken line under 20 words. Never output scene objects. Use only integer IDs from the available images, at least three distinct ones. Use exactly {12 if synthetic else 10} scenes, 98 to 120 words total. Title under 78 characters and plot under 250 characters. {brief} Available images: {json.dumps(images)} Draft: {json.dumps(a)} Evidence: {body}""")
            if b.get('verified') is not True:raise ValueError('Fact check')
            assert 5<=len(b['title'])<=86 and 8<=len(b['plot'])<=320 and not re.search(r'[<>]|https?://',b['title']+b['plot'])
-           rows=b['scenes']
+           rows=[]
+           for row in b['scenes']:
+            if isinstance(row,dict):
+             row=[next(row[k] for k in keys if k in row) if any(k in row for k in keys) else None for keys in [('heading','label','caption'),('spoken','line','narration','spoken_line','speech','text'),('image_id','image','id','imageId')]]
+            if not isinstance(row,list) or len(row)!=3 or not all(isinstance(v,str) for v in row[:2]):raise ValueError('Invalid scene')
+            if isinstance(row[2],str) and row[2].isdigit():row[2]=int(row[2])
+            rows.append(row)
            assert 7<=len(rows)<=13 and 78<=sum(len(r[1].split()) for r in rows)<=145
            if kind=='Build':
             label=name if name.startswith(('Florence','London','Notre','Himeji','St.','Westminster','Neuschwanstein')) else 'the '+name.split(' (')[0]
@@ -732,7 +738,7 @@ jobs:
               d['shots']=['Close detail of the process, show the actual parts or materials in action. '+ ' '.join(d['scenes'][j]) for j in d['insert']]
              return d
             except (requests.RequestException,ValueError,TypeError,AssertionError,KeyError,IndexError) as e:
-             print('Skipped',name,type(e).__name__)
+             print('Skipped',name,type(e).__name__,e.__traceback__.tb_next.tb_lineno if e.__traceback__.tb_next else e.__traceback__.tb_lineno)
             if attempts>=2:break
            raise RuntimeError('No verified short for this slot')
 
