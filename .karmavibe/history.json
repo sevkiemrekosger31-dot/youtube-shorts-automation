@@ -132,5 +132,16 @@
     "video_id": "R44cQMSzXtw",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-20-08",
+    "run": "50657307778",
+    "theme": "Taj Mahal",
+    "title": "What’s Under the White Marble of the Taj Mahal?",
+    "plot": "Lift one panel in Agra and rebuild the wall from the inside out. Then follow a tiny stone petal into the marble. Animated reconstruction with scale and timing simplified.",
+    "last": "And behind those delicate stone flowers? Row after row of brick.",
+    "opening": "Peel the marble off the Taj Mahal. What color is the wall underneath?",
+    "status": "reserved"
   }
 ]
