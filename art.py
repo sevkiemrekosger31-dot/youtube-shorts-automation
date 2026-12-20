@@ -147,7 +147,7 @@ def section(i,p):
 
   for x in range(0,721,18):line([(x,735),(x,735+(12 if x%90 else 23))],2,sand,.7)
   line([(0,735),(720,735)],2,sand)
-  colors=dict(stone='e2c499',brick='be6447',iron='4f6573',timber='885434',glass='aedce5',gold='f5c659',slate='394659')
+  colors=dict(marble='f2f0df',stone='e2c499',brick='be6447',iron='4f6573',timber='885434',glass='aedce5',gold='f5c659',slate='394659')
   for j,x,y,w,h,q,m,n,dx in sorted(D['parts'],key=lambda a:a[0]):
    if j>i:continue
    for l in range(n):
@@ -170,10 +170,11 @@ def section(i,p):
       for v in range(X,X+w,21):line([(v,y),(v-21,y+42)],4,'ffffff',.45)
      if q=='window':
       box(X+w*.14,y+h*.13,w*.72,h*.76,ink);line([(X+w/2,y),(X+w/2,Y)],2,S)
-     elif m in ('brick','stone'):
+     elif m in ('brick','stone','marble'):
       for row,v in enumerate(range(y,Y,13)):
        line([(X,v),(X+w,v)],1,ink,.35)
-       for xx in range(X+14*(row%2),X+w,28):line([(xx,v),(xx,v+13)],1,ink,.31)
+       pitch=21 if m=='marble' else 28
+       for xx in range(X+pitch//2*(row%2),X+w,pitch):line([(xx,v),(xx,v+13)],1,ink,.31)
      line([(X,y),(X+w,y),(X+w,Y)],1.6,'fff4cb',.7)
     if i==j and q in ('rect','window') and u<1:
      line([(X,Y-u*h+1),(X+w,Y-u*h+1)],3,'ffde79')
@@ -491,13 +492,148 @@ def river(i,p):
  if i==13:
   line([(334,212),(353,232),(393,188)],18,ink);line([(334,212),(353,232),(393,188)],9,'ffdc45')
 
+def gateway(i,p):
+ # Side elevation. Exaggerate the crown gap and heat deflection in the close-ups.
+ done=i>=10
+ spray=i in (0,8)
+ heat=ease(p*1.8-.3) if i==7 else 1-ease(p*1.6) if i==8 else 0
+ jack=ease(p*2-.6) if i==6 else 1-ease(4*p-2.8) if i==9 else float(i in (0,7,8))
+ height={2:.12*ease(p),3:.12+.30*ease(p),4:.42+.23*ease(p),5:.65+.35*ease(2*p-1)}.get(i,1.)
+ x,y,z=[(558,665,1.85),(360,301,2.65),(360,537,1.03),(142,644,1.85),
+        (530,498,1.48),(360,415,1.68),(360,350,1.95),(360,320,1.82),
+        (548,671,2.07),(360,304,3.18),(360,530,1.05),(360,533,1.01)][i]
+ if i==0:
+  u=ease(1.55*p-.4);x-=198*u;y-=135*u;z-=.83*u
+ if i==3:y-=170*ease(p)
+ if i==4:x-=36*p;y-=118*p
+ if i==8 and p>.65:x,y,z=360,323,2.1
+ if i==11:
+  u=ease((p-.32)*1.6);y-=233*u;z+=2.27*u
+ if i==10:z+=.09*ease(p)
+ c.save();c.translate(360,532);c.scale(z,z);c.translate(-x,-y)
+ sky(-150,928,'0c528e','43b6ed','fff0cb')
+ # Sun, thin clouds and downtown silhouettes behind the Mississippi levee.
+ for r,a in [(76,.13),(58,.29),(40,1)]:dot(518,229 if i==7 else 289,r,'fff3ab',a)
+ for m in range(6):
+  u=(m*211+5*t)%1040-160;v=184+(m*97)%328
+  for dx,dy,r in [(0,0,14),(20,-9,21),(43,0,16)]:dot(u+dx,v+dy,r,'fffbec',.72)
+  box(u-16,v,86,14,'fffbec',7,.73)
+ for j in range(36):
+  X=j*26-95;h=58+(j*193)%97
+  box(X,750-h,23,h,'82b3bb')
+  if j%3==0:box(X+6,737-h,11,16,'82b3bb')
+  for n in range(8):box(X+4+n%2*9,757-h+n//2*11,5,7,'d5e3d2')
+ for j in range(23):
+  X=j*43-120;h=28+j*149%76
+  box(X,760-h,40,h,['486a82','5c818e','997061'][j%3])
+  for n in range(8):box(X+4+n%4*9,766-h+n//4*15,5,9,'ffe0a4')
+ # Old Courthouse dome.
+ box(303,700,114,58,'f1d29b');box(340,660,40,42,'ffdfbb')
+ dot(360,662,21,'287a78');box(337,663,46,6,'efe6cd')
+ box(356,629,8,14,'f9efe6');line([(360,630),(360,614)],2,'24505a')
+ for j in range(5):box(341+8*j,671,5,24,'875d4f')
+ poly([(300,713),(360,689),(420,713)],'fff3d5')
+ for j in range(11):box(310+10*j,716,5,34,'fff3d5')
+ box(-200,750,1200,56,'539267')
+ for j in range(42):
+  X=j*26-105;dot(X,748,10+j%9,'28765e');dot(X-6,742,6+j%6,'72ab54')
+ box(-200,777,1200,12,'d9b78c')
+ sky(789,800,'237c9c','11456a','091d31')
+ for j in range(110):
+  X=(73*j+t*17)%1030-151;Y=796+151*j%419
+  line([(X,Y),(X+9+j%41,Y)],2.5,'a1deeb',.39)
+ # Two tapered steel legs. Each panel is drawn along the catenary normal.
+ gap=10+8*jack if i!=1 else 5
+ def pt(side,u,edge=0):
+  v=1-u
+  slope=473*2.8*sinh(2.8*v)/(cosh(2.8)-1)
+  norm=hypot(233,slope)
+  a=360+side*(233*v+gap*u**4)
+  b=302+473*(cosh(2.8*v)-1)/(cosh(2.8)-1)+(14*heat*u**3 if side==1 else 0)
+  r=edge*(10+13*v**1.7)
+  return a+side*r*slope/norm,b-r*233/norm
+ if i==2:
+  for s in (-1,1):
+   for j in range(0,64,2):line([pt(s,j/64),pt(s,(j+1)/64)],3,'fffeeb',.72)
+ if (i==5 or (height==1 and not done)):
+  Y=pt(1,.65)[1]+375*(1-ease(p*2.5)) if i==5 else pt(1,.65)[1]
+  a=pt(-1,.65)[0];b=720-a
+  for dy in (-6,6):line([(a,Y+dy),(b,Y+dy)],3,'743d27')
+  for j in range(12):
+   X=a+j*(b-a)/12
+   line([(X,Y+6),(X+(b-a)/24,Y-6),(X+(b-a)/12,Y+6)],2,'e78330')
+ for s in (-1,1):
+  for j in range(54):
+   a=j/54;b=min((j+1)/54,height)
+   if a>=b:break
+   c1=['b9d3de','eff9fd','d1e5eb','94b2c3'][j%4]
+   if heat and s==1:c1='ffac57' if heat>.3 else 'ffe1af'
+   for e,f,color in [(-1,-.51,'34546d'),(-.51,-.38,'7c99a8'),(-.38,.87,c1),(.87,1,'fffbea')]:
+    poly([pt(s,a,e),pt(s,b,e),pt(s,b,f),pt(s,a,f)],color)
+   line([pt(s,a,-1),pt(s,a,1)],.75,'385e73',.66)
+   if j>=48:line([pt(s,a,.09),pt(s,a+.009,.09)],2,'254453')
+  if i in (3,4,5,6,7,8,9,0,1):
+   X,Y=pt(s,max(0,height-.06))
+   X+=s*21
+   # Braced, level derrick platform and hoist.
+   line([(X+24*s,Y),(X-8*s,Y+37),(X-10*s,Y)],3,'273f56')
+   box(X-25,Y-4,50,7,'753d2b');box(X-20,Y-14,30,11,'ffb53d')
+   V=360 if height==1 else X-s*43
+   W=Y-91
+   line([(X+s*17,Y-9),(X,Y-44),(V,W)],1.3,ink)
+   line([(X,Y-6),(V,W)],6,'86431e')
+   line([(X,Y-6),(V,W)],3,'ffc32d')
+   if height<1:
+    line([(V,W),(V,Y-41+sin(6*t)*7)],1.2,ink)
+    box(V-8,Y-42+sin(6*t)*7,16,9,'e0e9f1')
+  if i==3:
+   X,Y=pt(s,height)
+   for n in range(13):
+    a=n*11+t*7;u=(t*4+n*.24)%1
+    line([(X,Y),(X+u*23*cos(a),Y+u*22*sin(a)+u*u*12)],1.8,'ffdd65',1-u)
+ if spray:
+  # Fire engine, nozzle and moving water.
+  box(413,738,100,30,'b52623',4);box(478,724,31,29,'d3382f',4);box(484,728,20,12,'b4ecf4',2)
+  for X in (431,491):dot(X,767,10,ink);dot(X,767,4,'b0e1e4')
+  for m in range(3):box(420,744+m*5,45,3,'fff0b1')
+  dot(494,721,4,'ffb149')
+  line([(441,739),(460,717),(479,710)],9,ink)
+  for j in range(7):
+   pts=[(478+97*u,710-219*u+113*u*u+u*(j-3)*3+3*u*sin(t*8+j)) for u in (k/20 for k in range(21))]
+   line(pts,3,'e2fbff' if j%2 else '54d9ff',.82)
+  for j in range(60):
+   v=(j*.73+t*1.7)%1
+   dot(575+v*34*sin(23*j),604+67*v*v-23*v+sin(15*j)*13,1+j%3,'e4fcff',1-v)
+ if i in (1,6,7,8,9) or done:
+  drop=0 if done else (1-ease(p*1.9-.21))*54 if i==9 else 54+sin(t*2)*2
+  Y=302-drop
+  if not done:
+   line([(360,160),(360,Y-24),(352,Y-10),(368,Y-10),(360,Y-24)],1.5,ink)
+   dot(360,Y-23,3,'e65c23')
+   box(360-gap,321,2*gap,4,'273943');box(351,319,14,8,'ff7637',1)
+  box(349.7,Y-10,20.6,20,G(350,20,'a0bcc9','f2ffff','a6c4d3') if done else 'ffbd28')
+  box(350,Y+4,20,6,'3e586e')
+  for X in (353,363):box(X,Y-2,5,2,'243e50')
+ if i in (1,6) and p>.35:
+  for s in (-1,1):arrow(360+s*8,358,360+s*(32+5*sin(6*t)),358)
+ if i==7:
+  for j in range(4):
+   X=438+j*22
+   line([(X+4*sin(t*6+k*.4),237+k*3) for k in range(15)],3,'ffdf72')
+ if i==10:
+  for j in range(19):
+   a=pi*2*j/19;d=75+120*ease(p)
+   line([(360+d*cos(a),303+d*sin(a)),(360+(d+20)*cos(a),303+(d+20)*sin(a))],5,'ffdf62',1-p)
+ c.restore()
+
 def draw(t0):
  global c,t
  t=t0;i=bisect.bisect_right(times,t)-1;p=(t-times[i])/(times[i+1]-times[i])
  surf=ca.ImageSurface(ca.FORMAT_RGB24,720,1280);c=ca.Context(surf)
  box(0,0,720,1280,'081823')
  c.save();c.rectangle(0,0,720,1280);c.clip()
- if D.get('section')=='east_river':river(i,p)
+ if D.get('section')=='gateway':gateway(i,p)
+ elif D.get('section')=='east_river':river(i,p)
  elif D.get('section'):cutaway(i,p)
  elif D['theme']=='Tower Bridge':
   x,y,z=[(360,602,.98),(164,479,1.62),(360,706,1.46),(315,696,1.22),(477,597,1.18),(354,472,1.35),(267,728,1.45),(360,600,.95)][i]

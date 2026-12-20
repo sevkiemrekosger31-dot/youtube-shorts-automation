@@ -16,13 +16,13 @@ pilot=dict(theme='Tower Bridge',title="How London Built a Bridge That Splits in 
 ['STEAM POWER','Steam engines pumped water under pressure. That stored energy powered the machinery that tilted the roadway up.'],
 ['1894','When Tower Bridge opened in eighteen ninety-four, London finally had a road that could step aside for ships.']])
 def plan():
- from research import episode
+ from research import episode, standby
  if sys.argv[1]=="brooklyn-preview":
   from brooklyn import episode as special
   d=special()
   # Local preview only. No scheduled workflow uses this episode.
  else:
-  d=episode(read())
+  d=standby(read()) if '--standby' in sys.argv[2:] else episode(read())
  d['beats']=d['scenes']
  write(d,'episode.json')
  print(d['title'])
@@ -30,6 +30,8 @@ def voice(d):
  style="""Natural conversational American English. Tell one curious friend a true story in one flowing take. Warm, grounded mid-low register with natural breaths and contractions. No host introduction. Vary the tempo around 155 words a minute. Short, connected physical verbs. Take a small beat to think when a problem comes up. Ask each question genuinely, then answer with a little lift of discovery. No sales pitch, no exaggerated suspense. Read only the supplied text once."""
  if d.get('format')=='Build':
   style+=" Take the listener through the build in connected thoughts, as though explaining it to a friend in the room. As the last piece goes into place, let the pitch rise with genuine surprise. Say Congratulations and the achievement in one breath with a smile. On the final line lean in quietly and land on the detail that answers the opening question. Avoid a formal newsreader cadence."
+ if d.get('section')=='gateway':
+  style+=" Start with genuine surprise at the fire hoses. Lower your voice on Nothing’s burning. Give the viewer a moment to see the gap. Bring us closer on Watch the cranes. A little tension on the sun. Leave space around Slowly. Land the final word air softly."
  if d.get('section')=='east_river':
   style="""Act this as a lively, intimate, conversational American storyteller in the room with a friend. Speak in connected thoughts. Aim for a brisk, fluid 165 words per minute. Start with a genuinely puzzled rising question, then rush us under the river. Laugh a little in disbelief at 'no floor'. Lower your voice when the men get sick. Leave a beat after 'Would you keep digging?' Stop is a definite, quiet decision. Build excitement through the next two sentences. On 'Congratulations, you just built the Brooklyn Bridge!' let the pitch really soar with a big smile of delighted surprise, all in one breath. Then turn quietly conspiratorial, leaning in, and land on 'sand'. Never sound like you're reading lines or presenting the news. Only speak the exact supplied words."""
  text=' '.join(b[1] for b in d['scenes'])
@@ -116,6 +118,11 @@ def sound(d,test=False):
     for a,hz in enumerate((440,554.4,659.25,880)):note(t+.094*a,hz,.97,.031)
    if j==14:noise(t,830,.8,.057)
    continue
+  if d.get('section')=='gateway':
+   if j in (0,8):noise(t,3600,1.55,.048)
+   if j==9:note(t+.26,126,.58,.052)
+   if j==10:
+    for n,hz in enumerate((392,494,587,784)):note(t+.115*n,hz,.83,.03)
   noise(t-.13,910,.42,.034);note(t,77,.46,.03)
   if d.get('format')=='Build':
    if 2<=j<len(idx)-1:

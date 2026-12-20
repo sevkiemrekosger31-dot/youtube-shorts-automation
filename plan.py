@@ -19,8 +19,8 @@ def slot():
  dt=datetime.datetime.fromisoformat(env['START'].replace('Z','+00:00')).astimezone(ZoneInfo('America/New_York'))
  if dt.hour<hour:dt-=datetime.timedelta(days=1)
  return f'{dt.date()}-{hour:02d}'
-def begin():
- s=slot()
+def begin(s=None):
+ if s is None:s=slot()
  if any(v['slot']==s for v in read()):
   print('Already reserved or published. Check YouTube Studio before any retry.')
   with open(env['GITHUB_OUTPUT'],'a') as f: print('skip=true',file=f)
