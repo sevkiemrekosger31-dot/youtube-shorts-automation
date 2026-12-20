@@ -1,5 +1,6 @@
 """Offline regression tests for the two planning failures and upload deduplication."""
-import json
+from contextlib import redirect_stdout
+from io import StringIO
 import os
 from pathlib import Path
 import tempfile
@@ -12,6 +13,21 @@ import reserves
 
 
 class Recovery(unittest.TestCase):
+    def setUp(self):
+        # Keep simulated model failures and upload markers out of production logs.
+        self.messages=self.enterContext(redirect_stdout(StringIO()))
+
+    def test_valid_plan_does_not_use_reserve(self):
+        d=dict(reserves.empire(),verified=True)
+        with patch.object(research,'queue',return_value=('USA',['Empire State Building'])), \
+             patch.object(research,'page',return_value=('url','body',{})), \
+             patch.object(research,'ask',side_effect=[d,d]) as model, \
+             patch.object(research,'standby',side_effect=AssertionError('unexpected standby')):
+            result=research.episode([])
+            self.assertEqual(model.call_count,2)
+            self.assertEqual(result['theme'],'Empire State Building')
+            self.assertEqual(result['section'],'plan')
+
     def test_truncated_and_malformed(self):
         for reply in ({'stop_reason':'max_tokens'}, {'content':[{'type':'text','text':'{"title":'}]},
                       {'content':[{'type':'text','text':'{bad}'}]}):
