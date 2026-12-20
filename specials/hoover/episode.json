@@ -1,0 +1,148 @@
+{
+  "theme": "Hoover Dam",
+  "title": "How They Built Hoover Dam Without a 125-Year Wait",
+  "plot": "How do you pour a dam in the middle of the Colorado River? Watch crews divert the water, lower concrete by cable and cool the dam from the inside. Engineers estimated that a single continuous pour would have taken 125 years to cool. This animated reconstruction compresses time and exaggerates gaps and pipe sizes for clarity.",
+  "format": "Build",
+  "section": "hoover",
+  "sources": [
+    "https://www.usbr.gov/lc/hooverdam/history/essays/concrete.html",
+    "https://www.usbr.gov/lc/hooverdam/faqs/tunlfaqs.html",
+    "https://www.usbr.gov/lc/hooverdam/history/essays/coffer.html",
+    "https://www.usbr.gov/lc/region/pao/faq.html"
+  ],
+  "tags": [
+    "Hoover Dam",
+    "Colorado River",
+    "Black Canyon",
+    "How it was built",
+    "construction",
+    "civil engineering",
+    "concrete cooling",
+    "Nevada",
+    "Arizona"
+  ],
+  "scenes": [
+    [
+      "HOOVER DAM",
+      "If you poured Hoover Dam all at once, the concrete could still be cooling today."
+    ],
+    [
+      "ONE GIANT POUR?",
+      "Engineers estimated a hundred and twenty-five years."
+    ],
+    [
+      "THE COLORADO RIVER",
+      "So how did they do it? First, move the river."
+    ],
+    [
+      "4 DIVERSION TUNNELS",
+      "Blast four tunnels through the canyon walls."
+    ],
+    [
+      "2 TEMPORARY DAMS",
+      "Build two temporary dams to keep the water out."
+    ],
+    [
+      "DOWN TO BEDROCK",
+      "Now dig through the riverbed until you hit solid rock."
+    ],
+    [
+      "CABLEWAY",
+      "Stretch cables across the canyon and lower a bucket of concrete."
+    ],
+    [
+      "BOTTOM DUMP BUCKET",
+      "Watch the bottom open."
+    ],
+    [
+      "5 FEET PER LIFT",
+      "Build up each column in layers, five feet at a time."
+    ],
+    [
+      "INSIDE THE CONCRETE",
+      "See those pipes? As the concrete hardens, it heats up."
+    ],
+    [
+      "WATER COOLING",
+      "Run river water through them first. Then switch to chilled water."
+    ],
+    [
+      "COOLING & SHRINKAGE",
+      "As the columns cool, they shrink."
+    ],
+    [
+      "SEAL THE JOINTS",
+      "Pump grout into the gaps to lock the columns together."
+    ],
+    [
+      "CONGRATULATIONS!",
+      "Congratulations, you just built Hoover Dam!"
+    ],
+    [
+      "THE COLORADO RIVER",
+      "And the very river you moved helped cool it."
+    ]
+  ],
+  "beats": [
+    [
+      "HOOVER DAM",
+      "If you poured Hoover Dam all at once, the concrete could still be cooling today."
+    ],
+    [
+      "ONE GIANT POUR?",
+      "Engineers estimated a hundred and twenty-five years."
+    ],
+    [
+      "THE COLORADO RIVER",
+      "So how did they do it? First, move the river."
+    ],
+    [
+      "4 DIVERSION TUNNELS",
+      "Blast four tunnels through the canyon walls."
+    ],
+    [
+      "2 TEMPORARY DAMS",
+      "Build two temporary dams to keep the water out."
+    ],
+    [
+      "DOWN TO BEDROCK",
+      "Now dig through the riverbed until you hit solid rock."
+    ],
+    [
+      "CABLEWAY",
+      "Stretch cables across the canyon and lower a bucket of concrete."
+    ],
+    [
+      "BOTTOM DUMP BUCKET",
+      "Watch the bottom open."
+    ],
+    [
+      "5 FEET PER LIFT",
+      "Build up each column in layers, five feet at a time."
+    ],
+    [
+      "INSIDE THE CONCRETE",
+      "See those pipes? As the concrete hardens, it heats up."
+    ],
+    [
+      "WATER COOLING",
+      "Run river water through them first. Then switch to chilled water."
+    ],
+    [
+      "COOLING & SHRINKAGE",
+      "As the columns cool, they shrink."
+    ],
+    [
+      "SEAL THE JOINTS",
+      "Pump grout into the gaps to lock the columns together."
+    ],
+    [
+      "CONGRATULATIONS!",
+      "Congratulations, you just built Hoover Dam!"
+    ],
+    [
+      "THE COLORADO RIVER",
+      "And the very river you moved helped cool it."
+    ]
+  ]
+}
