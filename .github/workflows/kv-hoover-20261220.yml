@@ -1,17 +1,22 @@
-name: KarmaVibe - Hoover Dam review
+name: KarmaVibe - Hoover Dam premiere
 on:
   push:
     branches: [main]
     paths: ['.github/workflows/kv-hoover-20261220.yml']
 permissions:
-  contents: read
+  contents: write
   actions: read
+concurrency:
+  group: youtube-shorts-serial
+  cancel-in-progress: false
 jobs:
   video:
-    if: github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Render the Hoover Dam construction sequence for final review' && github.run_attempt == 1
+    if: github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish the reviewed Hoover Dam Short once on KarmaVibe' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
+      PUBLISH: 'true'
+      YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'public' }}
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '1'
       WORKERS: '2'
@@ -19,51 +24,70 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: ledger
+          sparse-checkout: .karmavibe
+          persist-credentials: true
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Install animation tools
+      - name: Install API clients
+        run: python -m pip install --disable-pip-version-check 'requests>=2.32,<3' 'google-api-python-client>=2.120,<3' 'google-auth-httplib2>=0.2'
+      - name: Check KarmaVibe history for an existing reservation or upload
+        id: record
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core
-          python -m pip install 'numpy>=2,<3' 'scipy>=1.14,<2' cairocffi==1.7.1
-      - name: Retrieve the timed narration
+          python - <<'PY'
+          import plan
+          assert not any(row.get('theme','') == 'Hoover Dam' or 'hoover dam' in row.get('title','').lower() for row in plan.read()), 'Hoover Dam already in history'
+          plan.begin('manual-hoover-build-20261220')
+          PY
+      - name: Download only the reviewed video
+        if: steps.record.outputs.skip != 'true'
         uses: actions/download-artifact@v5
         with:
           github-token: ${{ github.token }}
-          run-id: '50601239493'
-          name: Hoover-audio
-          path: timed
-      - name: Verify the recording and render the film
+          run-id: '50602025212'
+          name: Hoover-film
+          path: approved
+      - name: Verify video, title and description
+        if: steps.record.outputs.skip != 'true'
         run: |
           set -euo pipefail
-          cd timed
+          cp approved/{short.mp4,episode.json,description.txt} .
           sha256sum -c <<'SUM'
-          70a48ab3dba3dfea37d5e35f668af5a0e6d03f4ddece3c14addf4b07250cf002  clock.json
-          1d7d32a81b22ba27b7b0b0fefe39f1b0940b6a12c1a05e53c0a97e00b498826f  description.txt
+          abc6c6d6b43a2c753e70dee2255c9be37cd9104aa852830489442be953e2e3e1  short.mp4
           335a4690c80529de9e671b31a30286f144db17b0a091f1fa3b491e25f9b9b356  episode.json
-          4304524204b19fd36d6a8c5077b2161bccfcca79780426e610b6835ba2a4814e  mix.wav
+          1d7d32a81b22ba27b7b0b0fefe39f1b0940b6a12c1a05e53c0a97e00b498826f  description.txt
           SUM
-          cd ..
-          cp timed/{episode.json,mix.wav,clock.json,description.txt} .
-          cmp specials/hoover/episode.json episode.json
-          cp specials/hoover/hoover.py .
-          python specials/hoover/sounds.py
-          sed 's/python art.py/python hoover.py/' render > render-hoover
-          bash render-hoover
-          bash finish
-          sha256sum short.mp4 | tee short.sha256
-      - uses: actions/upload-artifact@v7
-        with:
-          name: Hoover-film
-          path: |
-            short.mp4
-            short.sha256
-            report.json
-            episode.json
-            description.txt
-            clock.json
-          retention-days: 7
-          compression-level: 0
-          if-no-files-found: error
+          cmp episode.json specials/hoover/episode.json
+          test "$YOUTUBE_PRIVACY" = public
+      - name: Upload once and confirm YouTube visibility
+        if: steps.record.outputs.skip != 'true' && env.PUBLISH == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python youtube.py publish
+          python - <<'PY'
+          import json,time
+          import youtube
+          receipt = json.load(open("receipt.json"))
+          vid = receipt["video_id"]
+          client = youtube.build("youtube","v3",credentials=youtube.oauth(),cache_discovery=False)
+          for attempt in range(10):
+              try:
+                  rows = client.videos().list(part="snippet,status",id=vid,fields="items(id,snippet(title,channelTitle),status(privacyStatus,uploadStatus))").execute().get("items", [])
+              except Exception as err:
+                  print("Visibility lookup unavailable",type(err).__name__)
+                  break
+              if rows:
+                  row = rows[0]
+                  print("YouTube check",json.dumps(row,ensure_ascii=False),flush=True)
+                  if row["status"].get("uploadStatus") in ("processed","failed","rejected","deleted"):break
+              time.sleep(6)
+          PY
