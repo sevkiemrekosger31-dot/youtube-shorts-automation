@@ -1,4 +1,4 @@
-name: KarmaVibe - Hoover Dam narration
+name: KarmaVibe - Hoover Dam review
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   video:
-    if: github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Prepare the English narration and timing for the Hoover Dam short' && github.run_attempt == 1
+    if: github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Render the Hoover Dam construction sequence for final review' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -22,34 +22,48 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Install API clients
-        run: python -m pip install --disable-pip-version-check 'requests>=2.32,<3' 'google-api-python-client>=2.120,<3' 'google-auth-httplib2>=0.2'
-      - name: Install rendering tools
+      - name: Install animation tools
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libsndfile1
-          python -m pip install 'numpy>=2,<3' 'scipy>=1.14,<2' 'pillow>=11,<14' cairocffi==1.7.1 'faster-whisper>=1.1,<2' beautifulsoup4
-      - name: Read the script
+          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core
+          python -m pip install 'numpy>=2,<3' 'scipy>=1.14,<2' cairocffi==1.7.1
+      - name: Retrieve the timed narration
+        uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: '50601239493'
+          name: Hoover-audio
+          path: timed
+      - name: Verify the recording and render the film
         run: |
-          cp specials/hoover/episode.json episode.json
-          python youtube.py preview
-      - name: Record continuous English documentary narration
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
-          FISH_VOICE_ID: ${{ secrets.FISH_VOICE_ID }}
-          FISH_MODEL: ${{ vars.FISH_MODEL || 's3-pro-free' }}
-        run: python film.py voice
-      - name: Time each word
-        run: python film.py align
+          set -euo pipefail
+          cd timed
+          sha256sum -c <<'SUM'
+          70a48ab3dba3dfea37d5e35f668af5a0e6d03f4ddece3c14addf4b07250cf002  clock.json
+          1d7d32a81b22ba27b7b0b0fefe39f1b0940b6a12c1a05e53c0a97e00b498826f  description.txt
+          335a4690c80529de9e671b31a30286f144db17b0a091f1fa3b491e25f9b9b356  episode.json
+          4304524204b19fd36d6a8c5077b2161bccfcca79780426e610b6835ba2a4814e  mix.wav
+          SUM
+          cd ..
+          cp timed/{episode.json,mix.wav,clock.json,description.txt} .
+          cmp specials/hoover/episode.json episode.json
+          cp specials/hoover/hoover.py .
+          python specials/hoover/sounds.py
+          sed 's/python art.py/python hoover.py/' render > render-hoover
+          bash render-hoover
+          bash finish
+          sha256sum short.mp4 | tee short.sha256
       - uses: actions/upload-artifact@v7
         with:
-          name: Hoover-audio
+          name: Hoover-film
           path: |
-            clock.json
-            mix.wav
+            short.mp4
+            short.sha256
+            report.json
             episode.json
             description.txt
+            clock.json
           retention-days: 7
+          compression-level: 0
           if-no-files-found: error
