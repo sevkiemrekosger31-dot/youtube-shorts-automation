@@ -33,7 +33,7 @@ copper=('9c481f','ffc085','ffdda6','b44d22','e4884b')
 ink='0a1520';blue='41daff';gold='ffac58'
 import json,bisect
 from pathlib import Path
-D=json.load(open('episode.json'));K=json.load(open('clock.json'))
+D=json.loads(Path('episode.json').read_text());K=json.loads(Path('clock.json').read_text())
 times=K['times'];words=K['words'];starts=K['starts']
 sand='edd3a2';dark='112739';steel='286881';brass='ffbd58'
 def poly(p,s):
@@ -632,7 +632,10 @@ def draw(t0):
  surf=ca.ImageSurface(ca.FORMAT_RGB24,720,1280);c=ca.Context(surf)
  box(0,0,720,1280,'081823')
  c.save();c.rectangle(0,0,720,1280);c.clip()
- if D.get('section')=='gateway':gateway(i,p)
+ if D.get('section') in ('sequence','taj','steam','empire','obelisk'):
+  from motion import shot
+  shot(sys.modules[__name__],i,p)
+ elif D.get('section')=='gateway':gateway(i,p)
  elif D.get('section')=='east_river':river(i,p)
  elif D.get('section'):cutaway(i,p)
  elif D['theme']=='Tower Bridge':

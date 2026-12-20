@@ -5,7 +5,8 @@ from bs4 import BeautifulSoup
 from PIL import Image,ImageOps
 from pathlib import Path
 from plan import write
-from reserves import standby
+from reviewed import BUILDERS, story, backup as standby
+from sequence import generate, SequenceError
 from datetime import date
 S=requests.Session()
 S.headers.update({'User-Agent':'KarmaVibeEducationalShorts/1.0 (https://github.com/sevkiemrekosger31-dot/youtube-shorts-automation)'})
@@ -18,7 +19,7 @@ catalog={
 def queue(h):
  old=[x for x in h if x.get('series')=='kv-doc' or x.get('theme')=='Tower Bridge']
  kind=['World','USA','Origins','Build','Mechanism'][sum(x.get('status')=='uploaded' for x in old)%5]
- used={x.get('theme') for x in old[-70:]}
+ used={x.get('theme') for x in old[-70:]} | {x.get('theme') for x in h if x.get('status')=='reserved'}
  names=[x for x in catalog[kind].split('|') if x not in used and x!='Cadillac Runabout and Tonneau']
  # Advance two places on each scheduled slot, even when uploads stalled.
  slot=Path('slot').read_text().strip() if Path('slot').exists() else ''
@@ -204,32 +205,24 @@ def script(kind,name,body,assets):
  assert sum(map(len,credits))<3900
  return dict(theme=name,title=b['title'],plot=b['plot'],scenes=scenes,tags=[name,'engineering','history'],mechanism=kind=='Mechanism',credits=credits)
 def episode(h):
- kind,names=queue(h)
- if kind=='Build' and names and names[0]=='Florence Cathedral':
-  return florence()
- print('Series:',kind,flush=True)
- attempts=0
- for name in names[:5]:
-  try:
-   url,body,pics=page(name)
-   if kind in ('Build','USA','World'):
-    attempts+=1
-    return blueprint(name,body,url)
-   assets=media(pics) if len(pics)>=3 else []
-   print(name,len(assets),'licensed images',flush=True)
+    kind,names = queue(h)
+    print('Series:',kind,flush=True)
+    used={row.get('theme') for row in h}
+    attempts=0
+    for name in names[:5]:
+        if name in BUILDERS and name not in used:
+            return story(name)
+        try:
+            url,body,_=page(name)
+            attempts+=1
+            return generate(kind,name,body,url,ask)
+        except (requests.RequestException,ValueError,TypeError,AssertionError,KeyError,IndexError,AttributeError,OverflowError) as e:
+            reason=str(e) if isinstance(e,(PlanError,SequenceError)) else type(e).__name__+' at line '+str(traceback.extract_tb(e.__traceback__)[-1].lineno)
+            print('Skipped',name,reason,flush=True)
+        if attempts>=2:
+            break
+    return standby(h)
 
-   attempts+=1
-   d=script(kind,name,body,assets)
-   d['sources']=[url];d['format']=kind
-   if not d.get('shots'):
-    d['insert']=sorted(range(1,len(d['scenes'])-1),key=lambda j:(sum(r[0]==d['scenes'][j][0] for r in d['scenes']),len(d['scenes'][j][1].split())),reverse=True)[:4]
-    d['shots']=['Close detail of the process, show the actual parts or materials in action. '+ ' '.join(d['scenes'][j]) for j in d['insert']]
-   return d
-  except (requests.RequestException,ValueError,TypeError,AssertionError,KeyError,IndexError,AttributeError,OverflowError) as e:
-   reason=str(e) if isinstance(e,PlanError) else type(e).__name__+' at line '+str(traceback.extract_tb(e.__traceback__)[-1].lineno)
-   print('Skipped', name, reason, flush=True)
-  if attempts>=2:break
- return standby(h)
 
 def liberty():
  rows=[

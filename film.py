@@ -52,8 +52,9 @@ def voice(d):
    break
   except (requests.RequestException,subprocess.CalledProcessError):print(name,'unavailable')
  else:raise RuntimeError('No high-quality voice available. Check OpenAI or Fish voice credentials.')
- from research import illustrate
- illustrate(d)
+ if d.get('shots'):
+  from research import illustrate
+  illustrate(d)
 def sound(d,test=False):
  R=24000
  words=[];idx=[]
@@ -125,6 +126,25 @@ def sound(d,test=False):
     for n,hz in enumerate((392,494,587,784)):note(t+.115*n,hz,.83,.03)
   noise(t-.13,910,.42,.034);note(t,77,.46,.03)
   if d.get('format')=='Build':
+   if d.get('section') in ('sequence','taj','steam','empire','obelisk'):
+    # Use this take's timing, never the fixed offsets of the Hoover recording.
+    length=(starts[idx[j+1]] if j+1<len(idx) else end)-t
+    if j in (1,13):
+     for k,hz in enumerate((392,494,587,784,988)):
+      note(t+k*min(.138,length/6),hz,1.22,.026 if j==13 else .013)
+    if 3<=j<=12:
+     action=d['steps'][j-3][0] if d.get('steps') else None
+     if action=='flow' or d['section']=='steam' and j in (4,5,6,7):
+      noise(t,3200,min(2.4,length),.026)
+     elif action in ('spin','pump') or d['section']=='steam':
+      for frac in (.25,.75):
+       note(t+length*frac,116,.24,.043)
+       noise(t+length*frac,2800,.12,.043)
+     else:
+      for frac in (.28,.64):
+       noise(t+length*frac,3400,.085,.045)
+       note(t+length*frac,149,.22,.048)
+    continue
    if 2<=j<len(idx)-1:
     for frac in (.28,.64):
      beat=t+frac*(starts[idx[j+1]]-t)
