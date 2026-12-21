@@ -174,5 +174,16 @@
     "video_id": "E4SVZOvqjbE",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-21-08",
+    "run": "50888855850",
+    "theme": "Empire State Building",
+    "title": "Where Did They Keep the Steel for the Empire State Building?",
+    "plot": "A skyscraper in a hurry and a Manhattan job site with no space for stockpiles. Follow a shipment from the East River to Fifth Avenue. Illustrated construction sequence. Dimensions simplified.",
+    "last": "That missing storage space? The next two floors were still on their way.",
+    "opening": "Where do you store a skyscraper on a crowded Manhattan street?",
+    "status": "reserved"
   }
 ]
