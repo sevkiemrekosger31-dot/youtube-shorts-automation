@@ -1,0 +1,39 @@
+name: KarmaVibe narration preview
+on:
+  push:
+    branches: ['karmavibe/lock-camera-preview']
+    paths: ['.github/workflows/lock-preview.yml']
+permissions:
+  contents: read
+jobs:
+  listen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python -m pip install requests numpy scipy pillow beautifulsoup4 'faster-whisper>=1.1,<2'
+          python film.py plan
+      - run: python film.py voice
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_VOICE_ID: ${{ secrets.FISH_VOICE_ID }}
+          FISH_MODEL: ${{ vars.FISH_MODEL || 's3-pro-free' }}
+      - run: python film.py align
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Panama-voice
+          retention-days: 2
+          path: |
+            voice.wav
+            episode.json
+            clock.json
