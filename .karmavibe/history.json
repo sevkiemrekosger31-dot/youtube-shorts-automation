@@ -160,5 +160,16 @@
     "video_id": "aRbt4I5FJTY",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "manual-50768048227",
+    "run": "50768048227",
+    "theme": "Panama Canal",
+    "title": "How Do You Lift a Cargo Ship Up a Flight of Stairs?",
+    "plot": "Build one of the original Panama Canal locks. Follow water through the wall and find out why a hundred openings lie under the ship. Animated model with distances, levels and timing simplified.",
+    "last": "See that gate up ahead? That’s the next step.",
+    "opening": "How do you get this whole ship up a flight of stairs?",
+    "status": "reserved"
   }
 ]
