@@ -5,8 +5,10 @@ pids=()
 : > concat
 for ((j=0;j<workers;j++)); do
   printf "file 'part%s.mp4'\n" "$j" >> concat
-  (python art.py $((frames*j/workers)) $((frames*(j+1)/workers)) | ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgr0 -video_size 720x1280 -r 24 -i - -filter_threads 1 -c:v libx264 -threads 2 -pix_fmt yuv420p -crf 17 -preset veryfast -g 48 "part$j.mp4") &
+  (python theatre.py $((frames*j/workers)) $((frames*(j+1)/workers)) | ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -video_size 1080x1920 -r 24 -i - -filter_threads 1 -c:v libx264 -threads 2 -pix_fmt yuv420p -crf 18 -preset veryfast -g 48 "part$j.mp4") &
   pids+=("$!")
 done
-for pid in "${pids[@]}"; do wait "$pid"; done
+failed=0
+for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+if ((failed)); then exit 1; fi
 ffmpeg -v error -y -f concat -safe 0 -i concat -c copy picture.mp4

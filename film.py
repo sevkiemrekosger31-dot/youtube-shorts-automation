@@ -73,16 +73,8 @@ def sound(d,test=False):
  else:
   rate,y=wavfile.read('voice.wav');assert rate==R
   y=y.astype(float)/32768
-  # Preserve breaths and shorten only the quiet middle of long pauses.
-  frame=R//100
-  quiet=np.max(abs(y[:len(y)//frame*frame].reshape(-1,frame)),axis=1)<.009
-  edges=np.flatnonzero(np.diff(np.r_[0,quiet.astype(int),0])).reshape(-1,2)
-  for a,b in edges[::-1]:
-   if b-a<80:continue
-   lo=(a+29)*frame;hi=(b-26)*frame
-   y[lo-100:lo]*=np.linspace(1,0,100);y[hi:hi+100]*=np.linspace(0,1,100)
-   y=np.r_[y[:lo],y[hi:]]
-
+  from pacing import edit
+  y,_=edit(y,R)
  end=len(y)/R
  assert 24<end<78 and np.std(y)>.015
  starts=np.r_[0,np.cumsum([len(w)**.52+int(w[-1] in '?.!,')*1.6 for w in words])]
@@ -102,6 +94,9 @@ def sound(d,test=False):
   starts=np.interp(starts,starts[list(anchors)],list(anchors.values()))
  duration=math.ceil((end+.72)*24)/24
  write(dict(times=starts[idx].tolist()+[duration],words=words,starts=starts.tolist(),idx=idx+[len(words)],frames=round(duration*24)),'clock.json')
+ if d.get('section') in ('locks','sequence','empire','obelisk','steam','taj'):
+  from soundtrack import mixdown
+  return mixdown(d,y,json.loads(Path('clock.json').read_text()))
  rng=np.random.default_rng(42);mix=np.zeros(round(R*duration));mix[:len(y)]=y
  def add(t,v):
   i=max(0,int(t*R));m=min(len(v),len(mix)-i)

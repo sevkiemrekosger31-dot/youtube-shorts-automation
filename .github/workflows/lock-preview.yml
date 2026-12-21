@@ -1,14 +1,18 @@
-name: KarmaVibe narration preview
+name: KarmaVibe offline 3D checks
 on:
   push:
     branches: ['karmavibe/lock-camera-preview']
-    paths: ['.github/workflows/lock-preview.yml']
 permissions:
   contents: read
 jobs:
-  listen:
+  test:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      LP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      WORKERS: '2'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,24 +20,30 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: |
+      - name: Install
+        run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg
-          python -m pip install requests numpy scipy pillow beautifulsoup4 'faster-whisper>=1.1,<2'
+          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libsndfile1 libegl1 libgl1-mesa-dri
+          python -m pip install 'numpy>=2,<3' 'scipy>=1.14,<2' 'pillow>=11,<14' cairocffi==1.7.1 'moderngl>=5.12,<6' beautifulsoup4 requests
+      - name: Test planning, movement and narration timing
+        run: |
+          python test_sections.py
+          python -m unittest test_recovery
+          python test_studio.py
+      - name: Encode a 3 second silent-test-clock sequence with synthetic audio
+        run: |
           python film.py plan
-      - run: python film.py voice
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
-          FISH_VOICE_ID: ${{ secrets.FISH_VOICE_ID }}
-          FISH_MODEL: ${{ vars.FISH_MODEL || 's3-pro-free' }}
-      - run: python film.py align
-      - if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: Panama-voice
-          retention-days: 2
-          path: |
-            voice.wav
-            episode.json
-            clock.json
+          python - <<'PY'
+          import json,film
+          from scipy.io import wavfile
+          film.sound(json.load(open('episode.json')),True)
+          c=json.load(open('clock.json'))
+          speed=c['times'][-1]/3
+          for key in ['times','starts']: c[key]=[t/speed for t in c[key]]
+          c['frames']=72
+          film.write(c,'clock.json')
+          rate,sound=wavfile.read('mix.wav')
+          wavfile.write('mix.wav',rate,sound[:3*rate])
+          PY
+          bash render
+          bash finish

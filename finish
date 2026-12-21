@@ -4,7 +4,7 @@ ffprobe -v error -show_entries stream=codec_name,duration,nb_frames,width,height
 python - <<'PY'
 import json, math
 v,a=json.load(open('report.json'))['streams']
-assert v['codec_name']=='h264' and (v['width'],v['height']) == (720,1280)
+assert v['codec_name']=='h264' and (v['width'],v['height']) == (1080,1920)
 assert a['codec_name']=='aac' and abs(float(v['duration'])-float(a['duration']))<.08
 assert int(v['nb_frames'])==json.load(open('clock.json'))['frames']
 print(v,a)
