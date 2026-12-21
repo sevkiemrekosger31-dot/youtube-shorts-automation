@@ -146,5 +146,16 @@
     "video_id": "1lSBu1i4z_w",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-20-19",
+    "run": "50721082252",
+    "theme": "Steam engine",
+    "title": "Why a Steam Engine Keeps Turning When Its Piston Stops",
+    "plot": "Freeze a single-cylinder steam engine at the end of a stroke. Follow the pressure through a double-acting cylinder and see what gets the crank past dead center. Simplified animation with changes of speed.",
+    "last": "Watch again. The piston pauses. The flywheel keeps going.",
+    "opening": "This piston stops twice every turn. So why doesn’t the wheel stop too?",
+    "status": "reserved"
   }
 ]
