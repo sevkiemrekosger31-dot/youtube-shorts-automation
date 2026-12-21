@@ -208,6 +208,15 @@ def episode(h):
     kind,names = queue(h)
     print('Series:',kind,flush=True)
     used={row.get('theme') for row in h}
+    # Prefer an unused directed story of the requested category. Once used,
+    # the normal source-backed generator continues with the same cost limits.
+    from featured import FILMS, build
+    if names and names[0] in BUILDERS and names[0] not in used:
+        return story(names[0])
+    for name in names:
+        if name not in used and name in FILMS and FILMS[name][0]==kind:
+            print('Directed episode:',name,flush=True)
+            return build(name)
     attempts=0
     for name in names[:5]:
         if name in BUILDERS and name not in used:

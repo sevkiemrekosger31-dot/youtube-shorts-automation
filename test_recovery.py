@@ -11,6 +11,7 @@ import plan
 import research
 import reserves
 import reviewed
+import featured
 import sequence
 import sys
 import importlib
@@ -29,6 +30,7 @@ def fixture():
         ['lift',['gear','steel',409,574,118,118]],
         ['spin',7],
         ['trace',6]])
+    d['support']=['steam pushes a piston','energy stored in the flywheel']
     return d
 
 
@@ -41,7 +43,7 @@ class Recovery(unittest.TestCase):
         for category in research.catalog:
             d=fixture()
             with patch.object(research,'queue',return_value=(category,['Example'])), \
-                 patch.object(research,'page',return_value=('url','body',{})), \
+                 patch.object(research,'page',return_value=('url','steam pushes a piston and energy stored in the flywheel',{})), \
                  patch.object(research,'ask',side_effect=[d,d]) as model, \
                  patch.object(research,'media',side_effect=AssertionError('photo fallback')), \
                  patch.object(research,'standby',side_effect=AssertionError('unexpected standby')):
@@ -53,7 +55,7 @@ class Recovery(unittest.TestCase):
 
     def test_all_automatic_reserves_match_format_and_skip_duplicates(self):
         history=[dict(theme='Hoover Dam',status='uploaded')]
-        for name in ('Empire State Building','Washington Monument','Taj Mahal','Steam engine'):
+        for name in ('Washington Monument','Taj Mahal','Steam engine',*featured.FILMS):
             d=research.standby(history)
             self.assertEqual(d['theme'],name)
             self.assertEqual(d['format'],'Build')
@@ -139,12 +141,12 @@ class Recovery(unittest.TestCase):
     def test_both_candidates_fail(self):
         for errors in ([ValueError(),ValueError()], [AssertionError(),ValueError()]):
             with patch.object(research,'queue',return_value=('USA',['Example','Another','third'])), \
-                 patch.object(research,'page',return_value=('url','body',{})), \
+                 patch.object(research,'page',return_value=('url','steam pushes a piston and energy stored in the flywheel',{})), \
                  patch.object(research,'generate',side_effect=errors) as build:
                 d=research.episode([])
                 self.assertEqual(build.call_count, 2)
-                self.assertEqual(d['theme'], 'Empire State Building')
-                self.assertEqual(d['section'], 'empire')
+                self.assertEqual(d['theme'], 'Washington Monument')
+                self.assertEqual(d['section'], 'obelisk')
 
     def test_used_and_pending_never_replayed(self):
         history=[]

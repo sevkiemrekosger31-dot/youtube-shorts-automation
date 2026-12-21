@@ -32,6 +32,8 @@ def main():
   print('YouTube OAuth refresh succeeded. No upload in this step.');return
  if sys.argv[1]!='publish' or os.environ.get('PUBLISH')!='true' or os.environ.get('GITHUB_REF')!='refs/heads/main':raise RuntimeError('Upload not authorized for this run')
  d=json.loads(Path('episode.json').read_text())
+ from sequence import check_detail
+ check_detail(d)
  meta=prepare(d,os.environ['YOUTUBE_PRIVACY'].strip().lower())
  expected=meta['snippet']['description']
  if Path('description.txt').read_text(encoding='utf-8')!=expected:raise RuntimeError('Description changed after preview')

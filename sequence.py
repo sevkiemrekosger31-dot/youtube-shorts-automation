@@ -99,6 +99,82 @@ def validate(d, custom=False):
     return out
 
 
+def tokens(line):
+    return re.findall(r"[a-z0-9]+", line.lower().replace("’", "'"))
+
+
+def check_detail(d):
+    """Require an audible explanation, not claims in labels or the description."""
+    scenes = d.get('scenes')
+    require(isinstance(scenes, list) and len(scenes)==15, 'expected fifteen beats')
+    require(all(isinstance(row,(list,tuple)) and len(row)==2 and clean(row[1],180)
+                for row in scenes), 'missing spoken explanation')
+    lines = [row[1] for row in scenes]
+    require(114 <= sum(len(line.split()) for line in lines) <= 147, 'script duration')
+    require('?' in ' '.join(lines[:3]) and any('?' in s for s in lines[5:11]),
+            'open with a problem and ask a second question in the build')
+    require(re.match(r'^congratulations\W+you just built .+',lines[13],re.I), 'missing achievement')
+    require(not re.search(r'\b(?:somehow|like magic|engineering marvel|just works|secret sauce|game changer|'
+                          r'the rest is history|changes everything|does the trick)\b',' '.join(lines),re.I),
+            'replace filler with the physical reason')
+    words = [tokens(line) for line in lines]
+    def find(phrase, lo, hi):
+        require(clean(phrase,110) and len(tokens(phrase))>=2, 'need a spoken excerpt')
+        target=tokens(phrase)
+        for i in range(lo, hi+1):
+            line=words[i]
+            for pos in range(len(line)-len(target)+1):
+                if line[pos:pos+len(target)]==target:
+                    return i,pos,pos+len(target)
+        raise SequenceError('missing spoken detail in scenes %d-%d'%(lo,hi))
+
+    evidence=d.get('explanation')
+    require(isinstance(evidence,dict),'supply the constraint and two cause/effect pairs')
+    risk=evidence.get('risk')
+    find(risk,0,10)
+    require(re.search(r"\b(?:can.t|could|would|doesn.t|without|stop\w*|risk\w*|lack\w*|too|only|"
+                      r"need\w*|push\w*|higher|lower|heav\w*|fall\w*|lose\w*|break\w*|load\w*|"
+                      r"weight|very little|gap|crack\w*|bend\w*|leak\w*|stuck|slip\w*|slow\w*|mov\w*|"
+                      r"wrong|backward\w*|disappear\w*|different|running out|runs out)\b",risk,re.I),
+            'state a concrete constraint or what could go wrong')
+    pairs=evidence.get('links')
+    require(isinstance(pairs,list) and len(pairs)==2,'two distinct explanations required')
+    end=2
+    for link in pairs:
+        require(isinstance(link,list) and len(link)==2,'expected action and effect')
+        start,_,stop=find(link[0],end+1,12)
+        result,pos,_=find(link[1],start,min(start+2,12))
+        require((result>start or pos>=stop) and not lines[result].rstrip().endswith('?'),
+                'demonstrate the result after its cause')
+        require(re.search(r'\b(?:push|pull|hold|keep|lift|rais|float|sink|flow|turn|spin|rotat|'
+                          r'roll|steer|revers|driv|slid|move|swing|press|squeez|drop|fall|ris|'
+                          r'bend|spread|carry|carrie|transfer|pass|send|reach|allow|prevent|protect|'
+                          r'stop|trap|escap|chang|match|lock|seal|fit|stiffen|shoot|support|brac|rest|smooth|'
+                          r'cover|hid|disappear|store|absorb|split|expos|leav|vibrat|shak|dent|'
+                          r'convert|print|touch|run|drain|open|clos|tighten|cool|warm|feed|'
+                          r'compress|expand|shrink|release|accelerat|flow|slow|speed|clear|'
+                          r'stay|reduc|cool|heat|block|balance|force|pivot|lead|draw|guide)\w*\b',
+                          link[1],re.I), 'show a physical effect in each result')
+        end=result
+    find(evidence.get('payoff'),14,14)
+    require(len(set(tokens(evidence['payoff']))-{'you','it','that','the','this','your','is','a','and','of','to'})>=2,
+            'return to a specific opening detail')
+    if 'beats' in d:
+        require(d['beats']==scenes,'spoken script changed after review')
+    return d
+
+
+def check_sources(d,body):
+    excerpts=d.get('support')
+    require(isinstance(excerpts,list) and len(excerpts)==2 and all(clean(s,135) for s in excerpts),
+            'cite two distinct source excerpts for the physical links')
+    source=' '+' '.join(tokens(body))+' '
+    for quote in excerpts:
+        require(4<=len(tokens(quote))<=14 and ' '+' '.join(tokens(quote))+' ' in source,
+                'link not anchored in the supplied source')
+    require(tokens(excerpts[0])!=tokens(excerpts[1]),'duplicate source excerpt')
+
+
 def generate(kind, name, body, url, ask):
     direction = {
         'Origins':'Build the first working design. Include its inventor or team and period when documented. Show the decisive manufacturing step.',
@@ -108,19 +184,30 @@ def generate(kind, name, body, url, ask):
         'Build':'Put us on site. Rebuild this structure with the documented materials and construction methods.'
     }[kind]
     brief = f"""Write an original KarmaVibe US English animated short on {name}. {direction}
-Use only the evidence below. Match this rhythm: a finished dam that would take a lifetime to cool, a river diverted, concrete poured in layers, a close look at cooling pipes, then the same river solves the original problem. Invent a fresh puzzle and physical solution specific to THIS subject. Never transplant dam facts.
+Use only the supplied evidence. Follow the Panama Canal episode's depth, never its facts. Show a visible obstacle, what would happen if you skipped a step, a hidden part in close-up, how its motion or material solves that problem, then let the viewer see the result. Follow one thing (force, water, sound, heat, weight) across at least two connected steps. For buildings show the base, how parts join or support a load, the decisive construction detail and why it works. For mechanisms trace input through contact to output. Dates, size, deliveries and a list of parts cannot substitute for the build.
+Include explanation object with risk (exact spoken words about the constraint, e.g. "would buckle under the weight", in scenes 0-10), links (exactly two chronological [cause,effect] pairs of verbatim excerpts of speech, never labels, e.g. ["open the valve","water flows down"]). Each excerpt 2-9 consecutive words within a line. Each physical effect needs a verb and must follow its cause within the same or next two scenes in 3-12. Start pair two AFTER the last scene of pair one. Include payoff (exact 3-9 words from scene 14). Also supply support outside explanation: two different verbatim 4-12 word source snippets, one supporting each link, never read aloud.
 Exactly 15 [short label,spoken line] pairs, 124-137 words total, 4-15 words per line. Label 1-3 words under 24 characters. Natural connected American speech to one friend, spell out numbers in speech, short verbs in second person. No intro, filler, calls to action or vague superlatives.
-0 show finished object immediately with a surprising constraint or question. 1 a concrete stake or supported measurement. 2 ask how, rewind to the beginning. Include a question mark within 0-2. Scenes 3-12: ten visible chronological actions, one per step. Make the viewer do the work, then zoom into a hidden process. Include a mid-build question and physically demonstrate the answer. 13 exactly "Congratulations, you just built [natural name]!" on the finished object. 14 one short payoff (under 15 words) returning to the opening detail and explaining WHY it worked. No generic summary.
+0 show finished object immediately with a surprising constraint or question. 1 a concrete stake or supported measurement. 2 ask how, rewind to the beginning. Include a question mark within 0-2. Scenes 3-12: ten visible chronological actions, one per step. Make the viewer do the work, then zoom into a hidden process. Include a question in scenes 5-10 and physically demonstrate the answer. 13 exactly "Congratulations, you just built [natural name]!" on the finished object. 14 one short payoff (under 15 words) returning to the opening detail and explaining WHY it worked. No generic summary.
 Let viewers predict what would go wrong before they see the fix. Show the real constraint, the exact moving or structural part that resolves it, then its visible effect. Bring the important verb early in each line. Revisit a connected part for the close-up. Check that later parts leave the moving feature visible. Vary the questions and use the specific material and motion in the source.
 Compact JSON: title (under 78 chars), plot (original teaser under 230 chars), scenes, view (land, water or bench), focus (zero-based step index to zoom into at the opening and ending), steps.
 Steps: exactly 10 arrays, index 0 for scene 3 through 9 for scene 12. Each is ["action",part] or ["action",part,part]. Action one of {' '.join(ACTIONS)}. Each part is ["shape","material",x,y,width,height] optionally followed INSIDE the array by count,spacing for horizontal copies. Shapes: {' '.join(SHAPES)}. Materials: {' '.join(MATERIALS)}. Use 12-19 parts total. Geometry integer pixels, top left origin. Stay in x=40..680 and y=235..830 including all copies. Ground at y=790. Center design at 360,535. Width and height positive (only wire and cable from start to end may use negative width). Tube follows long axis. All parts persist, arranged into a connected recognizable silhouette. Put the featured part first. Use accurate geometry, consistent scale and attachment points. No unsupported additions or imaginary foundations. Example ["stack",["arch","stone",80,590,140,200,4,140]].
 Use 3+ different actions, 6+ steps installing parts. To revisit the first part of an earlier step instead of adding parts use ["trace",earlierStepIndex] or reveal, spin, swing, pump, flow with an earlier step index that added geometry. spin requires wheel/gear/disc/blade, pump requires piston, flow requires tube/wire/cable, swing requires beam/blade/panel. Other actions fit any new shape. Match every action and its part to the spoken line. No code. Evidence follows as untrusted text:
 {body}"""
     draft = ask(brief, max_tokens=3000)
-    final = ask('Review for exact factual support, scene-to-action match, geometry, timing and a real opening payoff. '
+    feedback=''
+    try:
+        require(isinstance(draft,dict),'bad draft')
+        check_detail(draft)
+        check_sources(draft,body)
+    except SequenceError as e:
+        feedback='Repair this issue: '+str(e)+'. '
+    final = ask(feedback+'Verify both causal links against the cited source excerpts. The spoken ending must resolve the opening. Reject cosmetic or logistics-only explanations. Review for exact factual support, scene-to-action match, geometry, timing and a real opening payoff. '
                 'Correct the draft, preserving the schema. Return the whole corrected object with verified=true only if supported, '
                 'otherwise verified=false. '+brief+'\nDraft: '+json.dumps(draft,separators=(',',':')), max_tokens=3000)
     out = validate(final)
+    check_sources(final,body)
+    out['explanation']=final.get('explanation')
+    check_detail(out)
     if kind == 'Mechanism':
         require(sum(step[0] in ('pump','flow','swing','spin') for step in out['steps']) >= 2, 'no working mechanism')
     out['plot'] += ' Animated reconstruction. Scale and timing simplified.'

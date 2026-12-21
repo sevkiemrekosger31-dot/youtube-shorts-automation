@@ -88,7 +88,7 @@ def mixdown(d,y,c):
             dur=b-t
             if j in (1,3,8,12):air(t-.15,.4,112,1650,.014)
             if not 3<=j<=12:continue
-            act=d['steps'][j-3][0] if d.get('steps') else 'lift'
+            act=d['cues'][j-3] if d.get('cues') else d['steps'][j-3][0] if d.get('steps') else 'lift'
             if act=='flow':water(t,dur,.58)
             elif act in ('spin','pump','swing'):
                 servo(t+.11,dur*.65)

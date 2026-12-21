@@ -153,6 +153,9 @@ def element(s,part,op,u,t,index,hot,view):
 
 
 def construct(s,d,t,j,p):
+    if d['section']=='study':
+        from demonstrations import direct
+        return direct(s,d,t,j,p)
     if d['section']!='sequence':
         from landmarks import special
         return special(s,d,t,j,p)

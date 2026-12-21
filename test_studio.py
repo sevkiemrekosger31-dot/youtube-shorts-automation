@@ -3,6 +3,7 @@ import json,sys
 import numpy as np
 from theatre import Movie,lerp
 from locks import panama
+import featured
 from reviewed import story,BUILDERS
 from test_recovery import fixture
 from sequence import validate
@@ -36,3 +37,5 @@ if __name__=='__main__':
     assert len(edit(y,24000)[0])==56160
     for d in [panama(),dict(validate(fixture()),section='sequence',theme='Test')]+[story(k) for k in BUILDERS]:
         check(d,'--samples' in sys.argv)
+    for k in featured.FILMS:
+        check(featured.build(k))

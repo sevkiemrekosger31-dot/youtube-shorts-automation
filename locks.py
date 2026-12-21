@@ -1,5 +1,5 @@
 """An original short about one chamber of the original Panama locks."""
-from sequence import validate
+from sequence import validate, check_detail
 
 
 def panama():
@@ -26,4 +26,7 @@ def panama():
         tags=['Panama Canal','canal locks','engineering','how it works'],
         sources=['https://pancanal.com/en/design-of-the-locks/'],scenes=scene)
     d.update(validate(dict(d,verified=True),custom=True))
-    return d
+    d['explanation']=dict(risk='jet could toss the ship',links=[
+        ['open a valve','gravity pulls water'],
+        ['split the flow','whole ship floats up']],payoff='the next step')
+    return check_detail(d)

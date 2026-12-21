@@ -5,6 +5,7 @@ from scipy.io import wavfile
 from scipy.signal import butter,sosfilt,resample_poly
 from difflib import SequenceMatcher
 from plan import read,write
+from sequence import check_detail
 env=os.environ
 pilot=dict(theme='Tower Bridge',title="How London Built a Bridge That Splits in Two",plot="How Victorian engineers kept the Thames open to tall ships while building Tower Bridge in London, from 1886 to 1894.",sources=['https://www.towerbridge.org.uk/stories/how-was-tower-bridge-built','https://www.towerbridge.org.uk/stories/how-did-the-engine-rooms-work'],tags=['Tower Bridge','London','engineering','bridge construction'],scenes=[
 ['TOWER BRIDGE','How do you build a bridge across London’s busiest stretch of river, and still let tall ships through?'],
@@ -27,10 +28,12 @@ def plan():
   if '--standby' in sys.argv[2:]:d=standby(history)
   elif not any(v.get('theme')=='Panama Canal' for v in history):d=panama()
   else:d=episode(history)
+  check_detail(d)
  d['beats']=d['scenes']
  write(d,'episode.json')
  print(d['title'])
 def voice(d):
+ if d.get('section')!='east_river':check_detail(d)
  style="""Natural conversational American English. Tell one curious friend a true story in one flowing take. Warm, grounded mid-low register with natural breaths and contractions. No host introduction. Vary the tempo around 155 words a minute. Short, connected physical verbs. Take a small beat to think when a problem comes up. Ask each question genuinely, then answer with a little lift of discovery. No sales pitch, no exaggerated suspense. Read only the supplied text once."""
  if d.get('format')=='Build':
   style+=" Take the listener through the build in connected thoughts, as though explaining it to a friend in the room. As the last piece goes into place, let the pitch rise with genuine surprise. Say Congratulations and the achievement in one breath with a smile. On the final line lean in quietly and land on the detail that answers the opening question. Avoid a formal newsreader cadence."
@@ -38,7 +41,7 @@ def voice(d):
   style+=" Start with genuine surprise at the fire hoses. Lower your voice on Nothing’s burning. Give the viewer a moment to see the gap. Bring us closer on Watch the cranes. A little tension on the sun. Leave space around Slowly. Land the final word air softly."
  if d.get('section')=='east_river':
   style="""Act this as a lively, intimate, conversational American storyteller in the room with a friend. Speak in connected thoughts. Aim for a brisk, fluid 165 words per minute. Start with a genuinely puzzled rising question, then rush us under the river. Laugh a little in disbelief at 'no floor'. Lower your voice when the men get sick. Leave a beat after 'Would you keep digging?' Stop is a definite, quiet decision. Build excitement through the next two sentences. On 'Congratulations, you just built the Brooklyn Bridge!' let the pitch really soar with a big smile of delighted surprise, all in one breath. Then turn quietly conspiratorial, leaning in, and land on 'sand'. Never sound like you're reading lines or presenting the news. Only speak the exact supplied words."""
- if d.get('section') in ('locks','sequence','empire','obelisk','steam','taj'):
+ if d.get('section') in ('locks','sequence','study','empire','obelisk','steam','taj'):
   style='''Tell this in one flowing take, like an excited engineer showing a working model to a friend up close. Contemporary American English, warm resonant voice, quick, clear, playful. About 175 words per minute. Hook us on the first syllable. Carry the ends of sentences into the next thought. Let little words fly by, lean on a few surprising physical details. Drop low and quick when something could go wrong. Hold a tiny breath at the puzzle. Brighten with a grin when it clicks. A spontaneous, delighted Congratulations, then lean in gently for the very last discovery. Avoid announcing, shouting, dramatic pauses and a repeated cadence. Speak only the exact text.'''
   if d['section']=='locks':
    style+=' Sound almost amused by the stairs. Real urgency on straight at you. Be curious about the V. A playful, quick reveal on Right through the wall. Stress a HUNDRED, then soften on Watch the red stripe. Say eighteen foot wide naturally.'
@@ -94,7 +97,7 @@ def sound(d,test=False):
   starts=np.interp(starts,starts[list(anchors)],list(anchors.values()))
  duration=math.ceil((end+.72)*24)/24
  write(dict(times=starts[idx].tolist()+[duration],words=words,starts=starts.tolist(),idx=idx+[len(words)],frames=round(duration*24)),'clock.json')
- if d.get('section') in ('locks','sequence','empire','obelisk','steam','taj'):
+ if d.get('section') in ('locks','sequence','study','empire','obelisk','steam','taj'):
   from soundtrack import mixdown
   return mixdown(d,y,json.loads(Path('clock.json').read_text()))
  rng=np.random.default_rng(42);mix=np.zeros(round(R*duration));mix[:len(y)]=y
