@@ -156,6 +156,9 @@
     "plot": "Freeze a single-cylinder steam engine at the end of a stroke. Follow the pressure through a double-acting cylinder and see what gets the crank past dead center. Simplified animation with changes of speed.",
     "last": "Watch again. The piston pauses. The flywheel keeps going.",
     "opening": "This piston stops twice every turn. So why doesn’t the wheel stop too?",
-    "status": "reserved"
+    "status": "uploaded",
+    "video_id": "aRbt4I5FJTY",
+    "privacy": "public",
+    "description_confirmed": true
   }
 ]
