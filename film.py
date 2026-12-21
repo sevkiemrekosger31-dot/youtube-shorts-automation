@@ -17,12 +17,16 @@ pilot=dict(theme='Tower Bridge',title="How London Built a Bridge That Splits in 
 ['1894','When Tower Bridge opened in eighteen ninety-four, London finally had a road that could step aside for ships.']])
 def plan():
  from research import episode, standby
+ from locks import panama
  if sys.argv[1]=="brooklyn-preview":
   from brooklyn import episode as special
   d=special()
   # Local preview only. No scheduled workflow uses this episode.
  else:
-  d=standby(read()) if '--standby' in sys.argv[2:] else episode(read())
+  history=read()
+  if '--standby' in sys.argv[2:]:d=standby(history)
+  elif not any(v.get('theme')=='Panama Canal' for v in history):d=panama()
+  else:d=episode(history)
  d['beats']=d['scenes']
  write(d,'episode.json')
  print(d['title'])
@@ -34,6 +38,10 @@ def voice(d):
   style+=" Start with genuine surprise at the fire hoses. Lower your voice on Nothing’s burning. Give the viewer a moment to see the gap. Bring us closer on Watch the cranes. A little tension on the sun. Leave space around Slowly. Land the final word air softly."
  if d.get('section')=='east_river':
   style="""Act this as a lively, intimate, conversational American storyteller in the room with a friend. Speak in connected thoughts. Aim for a brisk, fluid 165 words per minute. Start with a genuinely puzzled rising question, then rush us under the river. Laugh a little in disbelief at 'no floor'. Lower your voice when the men get sick. Leave a beat after 'Would you keep digging?' Stop is a definite, quiet decision. Build excitement through the next two sentences. On 'Congratulations, you just built the Brooklyn Bridge!' let the pitch really soar with a big smile of delighted surprise, all in one breath. Then turn quietly conspiratorial, leaning in, and land on 'sand'. Never sound like you're reading lines or presenting the news. Only speak the exact supplied words."""
+ if d.get('section') in ('locks','sequence','empire','obelisk','steam','taj'):
+  style='''Tell this in one flowing take, like an excited engineer showing a working model to a friend up close. Contemporary American English, warm resonant voice, quick, clear, playful. About 175 words per minute. Hook us on the first syllable. Carry the ends of sentences into the next thought. Let little words fly by, lean on a few surprising physical details. Drop low and quick when something could go wrong. Hold a tiny breath at the puzzle. Brighten with a grin when it clicks. A spontaneous, delighted Congratulations, then lean in gently for the very last discovery. Avoid announcing, shouting, dramatic pauses and a repeated cadence. Speak only the exact text.'''
+  if d['section']=='locks':
+   style+=' Sound almost amused by the stairs. Real urgency on straight at you. Be curious about the V. A playful, quick reveal on Right through the wall. Stress a HUNDRED, then soften on Watch the red stripe. Say eighteen foot wide naturally.'
  text=' '.join(b[1] for b in d['scenes'])
  k=env.get('OPENAI_API_KEY','').strip()
  fish=env.get('FISH_API_KEY','').strip()
@@ -41,7 +49,7 @@ def voice(d):
  for name in ['OpenAI','Fish']:
   try:
    if name=='OpenAI' and k:
-    r=requests.post('https://api.openai.com/v1/audio/speech',headers={'Authorization':'Bearer '+k},json=dict(model='gpt-4o-mini-tts',voice='ash',input=text,response_format='wav',instructions=style),timeout=145)
+    r=requests.post('https://api.openai.com/v1/audio/speech',headers={'Authorization':'Bearer '+k},json=dict(model='gpt-4o-mini-tts',voice='cedar',input=text,response_format='wav',instructions=style),timeout=145)
    elif name=='Fish' and fish and vid:
     r=requests.post('https://api.fish.audio/v1/tts',headers={'Authorization':'Bearer '+fish,'model':env.get('FISH_MODEL') or 's3-pro-free'},json=dict(reference_id=vid,text=text,format='mp3',mp3_bitrate=192,normalize=True,prosody=dict(speed=.94,volume=0)),timeout=160)
    else:continue
@@ -65,16 +73,8 @@ def sound(d,test=False):
  else:
   rate,y=wavfile.read('voice.wav');assert rate==R
   y=y.astype(float)/32768
-  # Preserve breaths and shorten only the quiet middle of long pauses.
-  frame=R//100
-  quiet=np.max(abs(y[:len(y)//frame*frame].reshape(-1,frame)),axis=1)<.009
-  edges=np.flatnonzero(np.diff(np.r_[0,quiet.astype(int),0])).reshape(-1,2)
-  for a,b in edges[::-1]:
-   if b-a<80:continue
-   lo=(a+29)*frame;hi=(b-26)*frame
-   y[lo-100:lo]*=np.linspace(1,0,100);y[hi:hi+100]*=np.linspace(0,1,100)
-   y=np.r_[y[:lo],y[hi:]]
-
+  from pacing import edit
+  y,_=edit(y,R)
  end=len(y)/R
  assert 24<end<78 and np.std(y)>.015
  starts=np.r_[0,np.cumsum([len(w)**.52+int(w[-1] in '?.!,')*1.6 for w in words])]
@@ -94,6 +94,9 @@ def sound(d,test=False):
   starts=np.interp(starts,starts[list(anchors)],list(anchors.values()))
  duration=math.ceil((end+.72)*24)/24
  write(dict(times=starts[idx].tolist()+[duration],words=words,starts=starts.tolist(),idx=idx+[len(words)],frames=round(duration*24)),'clock.json')
+ if d.get('section') in ('locks','sequence','empire','obelisk','steam','taj'):
+  from soundtrack import mixdown
+  return mixdown(d,y,json.loads(Path('clock.json').read_text()))
  rng=np.random.default_rng(42);mix=np.zeros(round(R*duration));mix[:len(y)]=y
  def add(t,v):
   i=max(0,int(t*R));m=min(len(v),len(mix)-i)

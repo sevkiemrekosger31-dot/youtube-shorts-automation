@@ -29,6 +29,8 @@ jobs:
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '1'
       WORKERS: '2'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      LP_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,7 +57,7 @@ jobs:
             START=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
             export START
           fi
-          python -m py_compile film.py plan.py research.py art.py brooklyn.py pulse.py youtube.py
+          python -m py_compile film.py plan.py research.py art.py brooklyn.py pulse.py youtube.py sequence.py studio.py theatre.py workshop.py landmarks.py locks.py canal.py pacing.py soundtrack.py test_studio.py
           python plan.py start
       - name: Verify KarmaVibe OAuth without uploading
         if: steps.record.outputs.skip != 'true'
@@ -71,10 +73,11 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libsndfile1
-          python -m pip install 'numpy>=2,<3' 'scipy>=1.14,<2' 'pillow>=11,<14' cairocffi==1.7.1 'faster-whisper>=1.1,<2' beautifulsoup4
+          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libsndfile1 libegl1 libgl1-mesa-dri
+          python -m pip install 'numpy>=2,<3' 'scipy>=1.14,<2' 'pillow>=11,<14' cairocffi==1.7.1 'moderngl>=5.12,<6' 'faster-whisper>=1.1,<2' beautifulsoup4
           python test_sections.py
           python -m unittest test_recovery
+          python test_studio.py
       - name: Select and verify educational episode
         if: steps.record.outputs.skip != 'true'
         env:
