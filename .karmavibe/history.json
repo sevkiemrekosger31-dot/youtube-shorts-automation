@@ -170,6 +170,9 @@
     "plot": "Build one of the original Panama Canal locks. Follow water through the wall and find out why a hundred openings lie under the ship. Animated model with distances, levels and timing simplified.",
     "last": "See that gate up ahead? That’s the next step.",
     "opening": "How do you get this whole ship up a flight of stairs?",
-    "status": "reserved"
+    "status": "uploaded",
+    "video_id": "E4SVZOvqjbE",
+    "privacy": "public",
+    "description_confirmed": true
   }
 ]
