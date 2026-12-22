@@ -177,7 +177,8 @@ def construct(s,d,t,j,p,action_phase=None):
         return special(s,d,t,j,p)
     view=d['view'];environment(s,view)
     steps=d['steps'];focus=d['focus']
-    finished=j<3 or j>=13
+    final=len(d['scenes'])-2
+    finished=j<3 or j>=final
     here=focus if finished else j-3
     item=steps[here]
     mode=d['shot_plan'][j-3][0] if not finished else 'establish'
@@ -198,7 +199,7 @@ def construct(s,d,t,j,p,action_phase=None):
             continue
         act=item[0] if i==current else row[0]
         if i!=current:
-            for change in steps[i+1:(10 if finished else here+1)]:
+            for change in steps[i+1:(len(steps) if finished else here+1)]:
                 if change[1]==i and change[0] in ('spin','pump','swing','flow'):act=change[0]
         for k,part in enumerate(row[1:]):
             for l in range(part[6]):
@@ -211,7 +212,7 @@ def construct(s,d,t,j,p,action_phase=None):
     world=((left+right-720)/90,(1580-top-base)/90-.44,0)
     broad=max((right-left)/45*2.53,(base-top)/45*1.56,12.4)
     tight=max(6.4,min(broad,3.15*size+3))
-    amount={0:.16+.39*p,1:.94,2:.12,13:.03,14:.55+.42*ease(p)}.get(j,
+    amount={0:.16+.39*p,1:.94,2:.12,final:.03,final+1:.55+.42*ease(p)}.get(j,
         {'establish':.12,'follow':.61,'detail':.96,'section':1.,'overhead':.33}[mode])
     center=blend(world,(x,y-.13,.85),amount)
     dist=lerp(broad,tight,amount)+.6*(1-p)

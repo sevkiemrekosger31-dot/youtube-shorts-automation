@@ -15,14 +15,14 @@ def timeline(d):
     for _,line in d['scenes']:
         idx.append(len(words));words+=line.split()
     idx.append(len(words))
-    return dict(times=list(range(0,46,3)),words=words,idx=idx,
-                starts=np.interp(np.arange(len(words)+1),idx,np.arange(0,46,3)).tolist())
+    return dict(times=list(range(0,3*len(idx),3)),words=words,idx=idx,
+                starts=np.interp(np.arange(len(words)+1),idx,np.arange(0,3*len(idx),3)).tolist())
 
 
 def check(d,save=False):
     clock=timeline(d)
     movie=Movie(d,clock,144)
-    for j in range(15):
+    for j in range(len(d['scenes'])):
         a,b=[movie.frame(j*3+p*3,False) for p in (.14,.76)]
         if save:b.save('/tmp/'+d['section']+str(j)+'.png')
         data=np.array(a).astype(float)[:,:,:3]
@@ -33,7 +33,7 @@ def check(d,save=False):
     overlay=movie.frame(19.4,True)
     plain=movie.frame(19.4,False)
     assert (np.abs(np.array(overlay).astype(float)-np.array(plain))>10).mean()>.01
-    print('Passed 15 shots',d['section'],flush=True)
+    print('Passed',len(d['scenes']),'shots',d['section'],flush=True)
 
 
 if __name__=='__main__':

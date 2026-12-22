@@ -1,11 +1,11 @@
 """Individually directed episodes for normal rotation and offline recovery."""
-from sequence import validate, check_detail
+from sequence import validate, check_release
 import reserves
 
 
 def taj():
     return dict(theme='Taj Mahal', category='Build', section='taj',
-        explanation=dict(risk='bricks disappear',links=[
+        explanation=dict(risk='bricks disappear',setup=['square platform','lay thin earthen bricks','carry the walls down to the platform'],links=[
             ['lay thin earthen bricks','the red disappears'],
             ['carve a shallow pocket','fit colored stone inside']],payoff='row after row of brick'),
         title='What’s Under the White Marble of the Taj Mahal?',
@@ -19,7 +19,7 @@ def taj():
             ['UNDER THE MARBLE','Reddish brown. You’re looking at bricks.'],
             ['AGRA • INDIA','So how do you make those bricks disappear?'],
             ['THE PLATFORM','Start in Agra, on a raised, square platform.'],
-            ['THE CORE','Lay thin earthen bricks, one row over another.'],
+            ['THE CORE','Lay thin earthen bricks, one row over another, so the masonry can carry the walls down to the platform.'],
             ['THE ARCH','Leave an opening for that enormous central arch.'],
             ['WHITE MARBLE','Now cover the brickwork with white marble from Makrana. The red disappears.'],
             ['THE DRUM','Above the roof, build a cylinder called a drum.'],
@@ -34,7 +34,7 @@ def taj():
 
 def steam():
     return dict(theme='Steam engine', category='Mechanism', section='steam',
-        explanation=dict(risk='push can’t turn the crank',links=[
+        explanation=dict(risk='push can’t turn the crank',setup=['a piston','slide a piston into a cylinder','keeps the piston aligned'],links=[
             ['let steam from the boiler in','pressure push the piston down'],
             ['add a heavy flywheel','energy carries the crank']],payoff='flywheel keeps going'),
         title='Why a Steam Engine Keeps Turning When Its Piston Stops',
@@ -46,7 +46,7 @@ def steam():
             ['STEAM ENGINE','This piston stops twice every turn. So why doesn’t the wheel stop too?'],
             ['DEAD CENTER','Right here, even a harder push can’t turn the crank.'],
             ['ONE CYLINDER','Let’s build it and slow it down.'],
-            ['THE PISTON','Slide a piston into a cylinder.'],
+            ['THE PISTON','Slide a piston into a cylinder. A close-fitting bore keeps the piston aligned and gives the steam a moving surface to press on.'],
             ['STEAM IN','Let steam from the boiler in on one side.'],
             ['PRESSURE','Watch the pressure push the piston down.'],
             ['THE VALVE','Now switch sides. Let the used steam escape.'],
@@ -65,20 +65,21 @@ def washington():
     d.pop('parts')
     d.pop('focus_scene')
     d.pop('ground')
-    d['sources'].append('https://www.nps.gov/wamo/learn/historyculture/index.htm')
+    d['sources'].extend(['https://www.nps.gov/wamo/learn/historyculture/index.htm',
+                        'https://parkplanning.nps.gov/showFile.cfm?projectID=31299&sfid=117266#page=23'])
     d.update(section='obelisk',category='USA',
-        explanation=dict(risk='money runs out',links=[
+        explanation=dict(risk='money runs out',setup=['square base','fit white marble along the outside','gneiss supports the facing'],links=[
             ['fit white marble','gneiss supports the facing'],
             ['different quarry','the new rows leave a stripe']],payoff='line in the marble'),scenes=[
         ['WASHINGTON MONUMENT','Why does the Washington Monument change color partway up?'],
         ['150 FEET','Look closely, about a hundred and fifty feet above the ground.'],
         ['THE SEAM','What happened between those two rows of marble?'],
-        ['WASHINGTON • 1848','Go back to eighteen forty-eight. Start with a square base.'],
-        ['THE STONE','Fit white marble along the outside. Now look behind it.'],
-        ['BEHIND THE MARBLE','A thick layer of blue gneiss supports the facing.'],
+        ['WASHINGTON • 1848','Go back to eighteen forty-eight. Build a square base of stepped masonry, spreading the load out below the towering shaft.'],
+        ['THE STONE','Fit white marble along the outside, laying the blocks in courses. Now look behind the white facing at the masonry that carries it.'],
+        ['BEHIND THE MARBLE','A thick layer of blue gneiss supports the facing. It forms the inner stonework of the early monument.'],
         ['THE SHAFT','Keep adding rows, narrowing the tower as you climb.'],
         ['1854','But what if the money runs out? In eighteen fifty-four, work stalls.'],
-        ['REINFORCEMENT','Years later, strengthen the foundation before adding more weight.'],
+        ['REINFORCEMENT','Years later, strengthen the foundation before adding more weight. The new concrete support widens the old footing, helping it bear the much greater load of the finished tower.'],
         ['A DIFFERENT QUARRY','Your next marble comes from a different quarry.'],
         ['LOOK CLOSER','Lay it over the old marble. The new rows leave a stripe.'],
         ['THE POINT','Finish the shaft and build a pyramid on top.'],
@@ -95,7 +96,7 @@ BUILDERS = {'Taj Mahal':taj, 'Steam engine':steam,
 def story(name):
     d = BUILDERS[name]()
     d.update(validate(dict(d, verified=True), custom=True), format='Build')
-    return check_detail(d)
+    return check_release(d)
 
 
 def backup(history):

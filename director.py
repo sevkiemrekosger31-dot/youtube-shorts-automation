@@ -3,7 +3,10 @@ import re
 
 CAMERAS = ('establish', 'follow', 'detail', 'section', 'overhead')
 # The bar measures narrated process steps, NOT a historical percentage.
-REVISION = 'process-film-v8'
+REVISION = 'process-film-v9-depth'
+MIN_SCENES, MAX_SCENES = 15, 21
+MAX_WORDS = 360
+MAX_VOICE_SECONDS = 175  # operational/Shorts safety bound, not a duration target
 
 def word_tokens(line):
     return re.findall(r"[a-z0-9]+", line.lower())
@@ -34,9 +37,9 @@ def speech_phase(clock, scene, time, phrase):
     finish = min(b-.02, onset+max(.20,min(1.2,(b-onset)*.78)))
     return max(0.,min(1.,(time-onset)/max(.05,finish-onset)))
 
-def stage_progress(scene, phase):
+def stage_progress(scene, phase, scene_count=15):
     if scene < 3:
         return ('THE QUESTION', 0., 0)
-    if scene >= 13:
-        return ('THE RESULT', 1., 10)
-    return ('THE PROCESS', (scene-3+phase)/10, scene-2)
+    if scene >= scene_count-2:
+        return ('THE RESULT', 1., scene_count-5)
+    return ('THE PROCESS', (scene-3+phase)/(scene_count-5), scene-2)

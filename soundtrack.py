@@ -8,7 +8,7 @@ from pathlib import Path
 
 def mixdown(d,y,c):
     R=24000
-    times=c['times'];total=times[-1]
+    times=c['times'];total=times[-1];final=len(times)-3
     rng=np.random.default_rng(803)
     bed=np.zeros(round(total*R));fx=bed.copy()
     voice=bed.copy();voice[:len(y)]=y
@@ -50,7 +50,7 @@ def mixdown(d,y,c):
     for i,t in enumerate(np.arange(0,total,beat)):
         chord=[(38,57,62,65,69),(34,53,58,62,69),(41,57,60,65,69),(36,55,60,62,67)][(i//8)%4]
         if times[5]<t<times[6]+.33:continue
-        if t>times[13]:chord=(41,53,60,65,69)
+        if t>times[final]:chord=(41,53,60,65,69)
         if i%4==0:
             tone(bed,t,key(chord[0]),1.95,.047,2.7,.047)
             for k in (2,3,4):
@@ -81,13 +81,13 @@ def mixdown(d,y,c):
         for i in range(10):tick(times[10]+.042+i*.11)
         water(times[10]+.61,times[12]-times[10]-.48,.79)
         servo(when(12,'swing',.42),at(12,.92)-at(12,.42));crash(at(12,.92),.68)
-        for f in (108,144,216):tone(fx,times[13]+1.23,f,1.89,.021,1.2,.26)
-        water(times[13]+.2,3.31,.5)
+        for f in (108,144,216):tone(fx,times[final]+1.23,f,1.89,.021,1.2,.26)
+        water(times[final]+.2,3.31,.5)
     else:
         for j,(t,b) in enumerate(zip(times,times[1:])):
             dur=b-t
             if j in (1,3,8,12):air(t-.15,.4,112,1650,.014)
-            if not 3<=j<=12:continue
+            if not 3<=j<final:continue
             act=d['cues'][j-3] if d.get('cues') else d['steps'][j-3][0] if d.get('steps') else 'lift'
             if act=='flow':water(t,dur,.58)
             elif act in ('spin','pump','swing'):
@@ -98,7 +98,7 @@ def mixdown(d,y,c):
                 crash(t+dur*.68,.56)
             else:air(t,.56,182,2110,.015)
     for i,m in enumerate((65,69,72,77)):
-        tone(fx,times[13]+i*.119,key(m),1.38,.032,3,.009)
+        tone(fx,times[final]+i*.119,key(m),1.38,.032,3,.009)
     # Duck the sound design, never the spoken words.
     power=np.sqrt(np.maximum(0,uniform_filter1d(voice**2,R//7)))
     control=uniform_filter1d(np.clip(power*10,0,1),R//10)

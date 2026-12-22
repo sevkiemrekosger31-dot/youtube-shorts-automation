@@ -18,18 +18,19 @@ def overlay_process(frame,d,clock,j,p,t):
     def stamp(x,y,text,size,color,anchor='lm'):
         f=face(max(8,round(size*scale)))
         draw.text((x*scale,y*scale),text,font=f,fill=color,anchor=anchor)
-    phase,completion,step=stage_progress(j,p)
+    final=len(d['scenes'])-2
+    phase,completion,step=stage_progress(j,p,len(d['scenes']))
     label=d['scenes'][j][0].upper()
-    if j==13: label=d['theme'].upper()
+    if j==final: label=d['theme'].upper()
     # Avoid the top and right Shorts controls. This is step progress, not a claimed engineering statistic.
     rect(35,106,643,210,16,'#142831')
     stamp(54,127,phase,15,'#9ad6c9')
-    stamp(625,127,('COMPLETE' if j>=13 else '%02d / 10'%step if step else 'SETUP'),15,'#ffce86','rm')
+    stamp(625,127,('COMPLETE' if j>=final else '%02d / %02d'%(step,final-3) if step else 'SETUP'),15,'#ffce86','rm')
     fs=min(31,int(31*28/max(28,len(label))))
     stamp(54,163,label,fs,'#fff5df')
     rect(54,188,624,194,3,'#40535a')
     if completion>0:
-        rect(54,188,54+570*completion,194,3,'#63d3ba' if j>=13 else '#f4a866')
+        rect(54,188,54+570*completion,194,3,'#63d3ba' if j>=final else '#f4a866')
     words=clock['words'];starts=clock['starts']
     lo,hi=clock['idx'][j:j+2]
     k=max(lo,min(hi-1,bisect.bisect_right(starts,t+.025)-1))
@@ -75,7 +76,7 @@ class Movie:
         else:
             from workshop import construct
             action_phase=p
-            if self.d['section']=='sequence' and 3<=j<=12:
+            if self.d['section']=='sequence' and 3<=j<len(self.d['scenes'])-2:
                 action_phase=speech_phase(self.clock,j,t,self.d['shot_plan'][j-3][1])
             construct(s,self.d,t,j,p,action_phase=action_phase)
         frame=Image.frombytes('RGBA',(s.w,s.h),s.render(t),'raw','RGBA',0,-1)

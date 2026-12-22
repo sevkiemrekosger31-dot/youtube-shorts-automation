@@ -42,3 +42,7 @@ python test_studio.py
 Önce Actions özetini ve YouTube Studio’daki son videoları kontrol edin. `reserved` durumundaki kaydı ve varsa `receipt.json` bilgisini Studio ile karşılaştırın. Video yüklenmişse aynı kaydı doğrulayın. Kaydı silerek yeni üretim başlatmayın.
 
 Sürüm geri alınacaksa ilgili kod değişikliğini ayrı bir PR ile geri alın. Yayın geçmişini ve sonradan eklenen kayıtları koruyun.
+
+## Anlatım derinliği
+
+V9, video süresini konuya göre belirler. Sabit 54–60 saniye hedefi yoktur. Senaryo ve görsel plan 15–21 sahneye genişleyebilir. Kurulumda taban veya taşıyıcı parça, gerçek bağlantı şekli ve fiziksel işlevi; ardından mekanizmanın çalışma biçimi anlatımda bulunmalıdır. Teknik üst sınırlar 360 kelime ve 175 saniye işlenmiş seslendirmedir. Ses bu sınırı aşarsa video kesilmez, hızlandırılmaz veya eksik olarak yayımlanmaz. Mevcut iki model çağrısı ve TTS akışı korunur.

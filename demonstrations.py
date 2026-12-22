@@ -107,6 +107,11 @@ def pelton(s,t,j,p):
     s.rod((-4,1.52,0),(-2.31,1.52,0),.43,steel)
     if full or j>=4:path(s,(-4,7,.46),(-4,1.52,.46),t*.55,10,.19)
     if full or j>=5:
+        s.box((-2.17,.74,0),(.71,1.1,.91),iron,3)
+        s.cyl((-2.25,1.52,0),.57,.14,steel,3,rz(pi/2),32)
+        for k in range(6):
+            a=k*tau/6
+            s.cyl((-2.14,1.52+.49*cos(a),.49*sin(a)),.09,.16,gold,3,rz(pi/2),6)
         s.shape('cone',(-1.91,1.52,0),(.79,1,.79),gold,3,rz(-pi/2))
         s.rod((-1.71,1.52,0),(1,1.52,0),.092,blue,5)
         path(s,(-1.71,1.52,0),(1,1.52,0),t*2,12,.18,'b6f3ff')
@@ -114,6 +119,11 @@ def pelton(s,t,j,p):
         a=t*2 if full or j in (7,11,12) else 0
         s.cyl((1,3.94,-.21),2.07,.45,iron,3,rx(pi/2),40)
         s.rod((1,3.94,-2.85),(1,3.94,.66),.3,gold)
+        for z in (-1.1,-2.05):
+            s.box((1,1.91,z),(.68,3.35,.53),iron,3)
+            s.cyl((1,3.94,z),.44,.42,steel,3,rx(pi/2),32)
+            s.cyl((1,3.94,z+.22),.32,.11,gold,3,rx(pi/2),32)
+        s.cyl((1,3.94,-2.45),.34,.38,gold,3,rx(pi/2),24)
         if full or j>=12:s.cyl((1,3.94,-2.5),1.27,1.94,red,3,rx(pi/2))
         for u in range(16):
             b=a+u*tau/16
@@ -131,7 +141,7 @@ def pelton(s,t,j,p):
                 for k in range(20):
                     q=(k/20+1.6*t)%1
                     dot(s,(1+.23*sin(q*pi)-1.72*q*q,1.52-q*q,sign*(1.26*q)),.113)
-    if j==5:camera(s,p,(-2.14,1.5,0),6.7,-.37,.52)
+    if j==5:camera(s,p,(-2.14,1.45,0),6.15,.47,.46)
     elif j in (1,8,9,10,11,14):camera(s,p,(.61,1.51,.08),4.23,-.48,1.24)
     elif j==12:camera(s,p,(1,3.9,-1),12.6,1.87,.33)
     else:camera(s,p,(-.28,3.54,0),20.5,-.21,.28)
@@ -153,7 +163,11 @@ def aqueduct(s,t,j,p):
         for i in range(n+1):
             x=-8.5+w*i
             base=h-.54*w
-            s.box((x,y+base*u/2,0),(.2*w,base*u,1.47-.36*row),stone,1)
+            for course in range(max(1,int(6*base*u))):
+                bh=base/ max(1,int(6*base))
+                yy=y+bh*(course+.5)
+                if yy>y+base*u:continue
+                s.box((x,yy,0),(.2*w,bh*.97,1.47-.36*row),stone,1)
             if i<n and v*n>i:
                 arc(s,x+w*.5,y+base,w,w*.5,0,1.47-.36*row,12 if row<2 else 6)
         if v:s.box((-8.5+8.5*v,y+h-.104,0),(17*v,.2,1.56-.34*row),stone,1)
@@ -203,6 +217,11 @@ def suspension(s,t,j,p):
     for side in (-1,1):
         sx=4.2*side
         s.box((sx,.28,0),(1.42,.56,2.8),stone,1)
+        if j==3:
+            s.box((sx,-.37,0),(1.7,.75,3.1),stone,1)
+            for z in (-.85,.85):
+                for k in (-1,1):
+                    s.cyl((sx+.16*k,.67,z),.064,.14,iron,3,N=6)
         s.box((sx,.58,0),(1.17,.24,2.36),white,1)
         for z in (-.85,.85):
             s.box((sx,.71+3.30*h,z),(.40,6.60*h,.39),red,3)
@@ -268,7 +287,7 @@ def suspension(s,t,j,p):
                     xx=lerp(x,4.2,(t*.6+k/12)%1)
                     dot(s,(xx,height(xx),z),.073,'ffc65d')
     if j==3:
-        camera(s,p,(4.2,3.65,0),13.8,.40,.21)
+        camera(s,p,(4.2,1.1+2.6*ease(p),0),10.7+3.1*p,.40,.28)
     elif j==4:
         camera(s,p,(-8.1,1.35,0),7.9,.37,.65)
     elif j in (5,6):
@@ -323,8 +342,12 @@ def buttress(s,t,j,p):
     for z in (-3,-1,1,3):
         for side in (-1,1):
             x=side*1.86
-            s.cyl((x,3.05,z),.3,6.1,stone,1)
-            for y in (.32,3.72,5.94):s.cyl((x,y,z),.42,.28,white,1)
+            s.cyl((x,.17,z),.54,.34,stone,1,N=16)
+            for course in range(19):
+                if j==3 and course>=max(2,int(19*ease(p))):continue
+                s.cyl((x,.16+(course+.5)*.313,z),.3,.309,stone,1,N=16)
+            for y in (.32,3.72,5.94):
+                if j!=3 or y<.32+6*ease(p):s.cyl((x,y,z),.42,.28,white,1)
             if j!=3:
                 s.box((x,5.23,z-.92),(.19,2.6,1.9),stone,1)
                 s.box((x+.14*side,5.28,z-.92),(.08,1.9,1.38),'2769a4',4)
@@ -387,11 +410,115 @@ def wind(s,t,j,p):
     else:camera(s,p,(0,7.31,0),21.68,.35,.11)
 
 
+def wind_install(s,t,j,p):
+    """A typical spread foundation and sectional tower: illustrative, not a construction drawing."""
+    # Expose the footing rather than hiding the first stages under a flat ground mesh.
+    s.sky=(.53,.73,.87);s.fog=.8
+    for n in range(11):
+        s.shape('rock',(-25+5*n,-1,-24),(9,5,10),'71976a',6)
+    # Cutaway terrain, keeping the excavated shaft and cage visible.
+    for x in (-5.8,5.8):s.box((x,-1.15,0),(7.2,2.3,15),'88704b',1)
+    s.box((0,-1.15,-5.7),(5.4,2.3,4.1),'88704b',1)
+    s.box((0,-2.55,0),(6,.5,7.4),'84674b',1)
+    # visible foundation in the section, with exposed rebar and ring before concrete.
+    footing=-1.64
+    if j>=4:
+        for k in range(16):
+            a=k*tau/16;r=1.02
+            x,z=r*cos(a),r*sin(a)
+            height=.0+progress(j,p,4)*2.3
+            s.rod((x,-2.05,z),(x,-2.05+height,z),.045,steel,3,12)
+            s.cyl((x,-2.02,z),.105,.10,iron,3,N=12)
+        for q in range(3):
+            for k in range(16):
+                a=k*tau/16;b=(k+1)*tau/16;r=1.63+.16*q
+                s.rod((r*cos(a),-1.85+.52*q,r*sin(a)),
+                      (r*cos(b),-1.85+.52*q,r*sin(b)),.053,iron,3,8)
+        for k in range(9):
+            v=(k-4)*.36
+            s.rod((-1.8,-1.94,v),(1.8,-1.94,v),.035,iron)
+            s.rod((v,-1.86,-1.8),(v,-1.86,1.8),.035,iron)
+    if j>=5:
+        level=progress(j,p,5)
+        s.cyl((0,-2.15+.85*level,0),2.14,1.7*level,'b8b4a8',1,N=40)
+        s.cyl((0,-.48,.0),1.15,.96*level,'c9c3ae',1,N=32)
+        for k in range(16):
+            a=k*tau/16;x,z=1.02*cos(a),1.02*sin(a)
+            s.rod((x,-.035,z),(x,.32,z),.048,steel,3,12)
+        if j==5:
+            s.rod((2.65,2.2,-1.7),(1.68,.3,-.4),.145,'38464a')
+            path(s,(1.68,.3,-.4),(1.68,-.32,-.4),t*1.8,7,.15,'a8a495')
+    if j>=6:
+        u=progress(j,p,6)
+        dy=1.7*(1-u)
+        # Lower the flange over the ring of studs, then grout and tension nuts.
+        s.cyl((0,.26+dy,0),1.22,.14,steel,3,N=40)
+        s.cyl((0,1.86+dy,0),.95,3.24,white,1,N=40)
+        if u>.72:
+            s.cyl((0,.1,0),1.19,.18,'b7ac98',1,N=40)
+            for k in range(16):
+                a=k*tau/16;x,z=1.02*cos(a),1.02*sin(a)
+                y=.34+.25*(1-sat((p-.78)*5)) if j==6 else .34
+                s.cyl((x,y,z),.13,.11,iron,3,N=6)
+    if j>=7:
+        # Two hollow-looking stacked shell modules, joined at visible flanges.
+        u=progress(j,p,7)
+        for n in range(2):
+            f=ease(sat(u*2-n))
+            if f<=0: continue
+            y=3.48+n*3.03
+            dy=(1-f)*2.95
+            r=.95-n*.16
+            s.cyl((0,y+1.46+dy,0),r,2.92,white,1,N=40)
+            s.cyl((0,y+dy,0),r*1.045,.12,steel,3,N=40)
+            s.cyl((0,y+2.92+dy,0),r*1.045,.12,steel,3,N=40)
+    top=9.51
+    if j>=8:
+        dy=3.2*(1-progress(j,p,8))
+        s.cyl((0,top+.08,0),.72,.16,steel,3,N=32)
+        s.box((0,top+.65+dy,-.51),(1.69,1.12,3.05),white,1)
+    if j>=9:
+        q=progress(j,p,9);off=2.8*(1-q)
+        s.cyl((0,top+.65+off,1.05),.49,.77,gold,3,rx(pi/2))
+        for k in range(3):
+            b=k*tau/3
+            for n in range(12):
+                r=.45+n*.31
+                s.box((-r*sin(b),top+.65+off+r*cos(b),1.51),(.56-.034*n,.33,.105),white if n<11 else red,1,mul(rz(b),ry(.7-.04*n)))
+    # An actual crane with load lines moving with the section/nacelle/hub.
+    if j in (6,7,8,9):
+        y={6:3.48+1.7*(1-progress(j,p,6)),7:8.84+2.5*(1-progress(j,p,7)),
+           8:top+1.21+3.2*(1-progress(j,p,8)),9:top+.65+2.8*(1-progress(j,p,9))+3.9}[j]
+        s.box((5.0,.28,-.6),(2.2,.56,1.2),iron,3)
+        s.box((5,.84,-.6),(1.3,.65,.82),gold,3)
+        A=(5,1.15,-.6);B=(.05,17.4,-.05)
+        s.rod(A,B,.17,gold)
+        for k in range(1,13):
+            q=k/13
+            x,y0,z=blend(A,B,q)
+            s.rod((x-.24,y0,z-.24),(x+.24,y0,z+.24),.045,iron)
+        if y<17.3:
+            s.rod((.05,17.4,-.05),(.05,y+.12,-.05),.025,iron)
+            s.rod((.05,y+.12,-.05),(0,y,-.05),.09,gold)
+    if j<=5:camera(s,p,(0,-.62,0),8.9,.63,.68)
+    elif j==6:camera(s,p,(0,.66,0),7.5,.51,.54)
+    elif j==7:camera(s,p,(0,5.2,0),21.3,.44,.24)
+    elif j==8:camera(s,p,(0,10.4,0),12.8,.32,.28)
+    else:camera(s,p,(0,10.1,.3),15.5,.42,.18)
+
+
+def wind_extended(s,t,j,p):
+    if 3<=j<=9:
+        return wind_install(s,t,j,p)
+    # The remaining beats show the preserved drivetrain cutaway and final view.
+    return wind(s,t,j-5 if j>=10 else j,p)
+
+
 MODELS={f.__name__:f for f in (foil,twins,pelton,aqueduct,suspension,press,buttress,wind)}
 
 
 def direct(s,d,t,j,p):
-    MODELS[d['model']](s,t,j,p)
+    (wind_extended if d['model']=='wind' and len(d['scenes'])>15 else MODELS[d['model']])(s,t,j,p)
     if j in (0,1,4,7,9,10,11) and .06<p<.91:
         s.label=d['scenes'][j][0]
 

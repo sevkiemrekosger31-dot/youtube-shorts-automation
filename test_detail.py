@@ -25,7 +25,7 @@ class Narration(unittest.TestCase):
         for d in [panama()]+[reviewed.story(k) for k in reviewed.BUILDERS]+[
                 featured.build(k) for k in featured.FILMS]:
             self.assertTrue(d['sources'])
-            sequence.check_detail(json.loads(json.dumps(d)))
+            sequence.check_release(json.loads(json.dumps(d)))
         self.assertNotIn('Empire State Building',reviewed.BUILDERS)
 
     def test_real_planner_eight_windows_without_text_or_image_requests(self):
@@ -78,7 +78,7 @@ class Narration(unittest.TestCase):
         bad=copy.deepcopy(d)
         bad.pop('explanation')
         with patch('research.ask',side_effect=[bad,d]) as ask:
-            sequence.generate('Mechanism','Demo','Steam pushes a piston. Energy stored in the flywheel.',
+            sequence.generate('Mechanism','Demo','Steam pushes a piston. Energy stored in the flywheel. A piston inside a cylinder.',
                               'https://example.org',ask)
             self.assertEqual(ask.call_count,2)
             self.assertIn('Repair this issue',ask.call_args.args[0])
@@ -111,6 +111,67 @@ class Narration(unittest.TestCase):
         values=[stage_progress(j,.5)[1] for j in range(15)]
         self.assertEqual(values,sorted(values))
         self.assertEqual(values[-1],1)
+
+    def test_release_rejects_skipped_installation_before_paid_voice(self):
+        d=featured.build('Wind turbine')
+        self.assertGreater(len(d['scenes']),15)
+        self.assertGreater(sum(len(line.split()) for _,line in d['scenes']),280)
+        with patch('film.requests.post') as api:
+            old=copy.deepcopy(d)
+            del old['explanation']['setup']
+            with self.assertRaises(sequence.SequenceError):
+                film.voice(old)
+            d['scenes'][5][1]='Put that part in place and keep building.'
+            with self.assertRaises(sequence.SequenceError):
+                film.voice(d)
+            api.assert_not_called()
+
+    def test_extended_generic_camera_process(self):
+        from test_studio import check
+        d=fixture()
+        # Two extra independent process shots, immediately before the result.
+        d['scenes'][13:13]=[
+            ['MOTION TRANSFER','Trace the connected wheel and see how it carries the turning motion.'],
+            ['THE WHEEL','Observe the spinning wheel as it keeps moving with the shaft.']]
+        d['steps'] += [['trace',6],['spin',7]]
+        d['shot_plan'] += [['section','Trace the connected wheel'],['detail','spinning wheel']]
+        d.update(sequence.validate(d),section='sequence',theme='Extended test')
+        sequence.check_release(d)
+        self.assertEqual(len(d['steps']),12)
+        self.assertEqual(d['scenes'][-2][0],'CONGRATULATIONS!')
+        check(d)
+        from director import stage_progress
+        self.assertEqual(stage_progress(len(d['scenes'])-2,.5,len(d['scenes']))[1:],(1.,12))
+
+    def test_long_recording_is_not_trimmed(self):
+        # Route the real timing and sound-mix path through a deterministic
+        # speech-clock substitute, so no voice provider or model is contacted.
+        import numpy as np
+        import types
+        from scipy.io import wavfile
+        d=featured.build('Wind turbine')
+        words=' '.join(line for _,line in d['scenes']).split()
+        seconds=126
+        rate=24000
+        sample=(np.sin(np.arange(seconds*rate)*2*np.pi*220/rate)*4000).astype('int16')
+        heard=[types.SimpleNamespace(word=w,start=i*seconds/len(words)) for i,w in enumerate(words)]
+        class LocalWhisper:
+            def __init__(self,*args,**kwargs):pass
+            def transcribe(self,*args,**kwargs):
+                return [types.SimpleNamespace(words=heard)],None
+        with tempfile.TemporaryDirectory() as temp, contextlib.chdir(temp), \
+                patch.dict('sys.modules',{'faster_whisper':types.SimpleNamespace(WhisperModel=LocalWhisper)}), \
+                patch('film.requests.post') as api:
+            wavfile.write('voice.wav',rate,sample)
+            film.sound(d)
+            clock=json.loads(Path('clock.json').read_text())
+            self.assertEqual(clock['words'],words)
+            self.assertEqual(len(clock['times']),len(d['scenes'])+1)
+            self.assertGreater(clock['times'][-1],126)
+            self.assertLess(clock['times'][-1],127)
+            self.assertEqual(clock['frames'],round(clock['times'][-1]*24))
+            self.assertGreaterEqual(wavfile.read('mix.wav')[1].shape[0]/rate,126)
+            api.assert_not_called()
 
     def test_pending_theme_never_used(self):
         history=[dict(theme=k, status='reserved') for k in featured.FILMS]

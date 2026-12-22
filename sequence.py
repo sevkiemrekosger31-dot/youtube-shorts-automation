@@ -1,7 +1,7 @@
-"""Shared 15-shot engineering format. The model supplies data, never drawing code."""
+"""Flexible 15–21-shot engineering format. The model supplies data, never drawing code."""
 import json
 import re
-from director import CAMERAS, cue_index
+from director import CAMERAS, cue_index, MIN_SCENES, MAX_SCENES, MAX_WORDS
 
 # A part is [shape, material, left, top, width, height, count, spacing].
 SHAPES = 'block arch dome roof beam truss cable wire wheel gear piston tube blade panel window disc'.split()
@@ -43,31 +43,33 @@ def validate(d, custom=False):
     require(isinstance(d, dict) and d.get('verified') is True, 'unverified episode')
     require(clean(d.get('title'), 85) and clean(d.get('plot'), 420 if custom else 320), 'invalid metadata')
     rows = d.get('scenes')
-    require(isinstance(rows, list) and len(rows) == 15, 'need fifteen scenes')
+    require(isinstance(rows, list) and MIN_SCENES <= len(rows) <= MAX_SCENES, 'need 15–21 directed scenes')
     scenes = []
     for row in rows:
         if isinstance(row,dict):
             row=[row.get('label',row.get('heading')),row.get('speech',row.get('line',row.get('spoken')))]
         require(isinstance(row, (list,tuple)) and len(row)==2 and clean(row[0],27)
-                and clean(row[1],180) and 2 <= len(row[1].split()) <= 20, 'bad label or line')
+                and clean(row[1],320) and 2 <= len(row[1].split()) <= 42, 'bad label or line')
         scenes.append([s.strip() for s in row])
     lines = [line for _,line in scenes]
-    require(114 <= sum(len(s.split()) for s in lines) <= 178, 'running time outside script budget')
-    require(len(set(s.lower() for s in lines)) == 15, 'duplicated narration')
+    result = len(lines)-2
+    count = result-3
+    require(114 <= sum(len(s.split()) for s in lines) <= MAX_WORDS, 'running time outside script budget')
+    require(len(set(s.lower() for s in lines)) == len(lines), 'duplicated narration')
     require('?' in ' '.join(lines[:3]) and len(lines[0].split()) <= 16, 'missing opening puzzle')
-    require(re.match(r'^congratulations\W+you (?:just )?\w+', lines[13], re.I)
-            and not any('congratulations' in s.lower() for j,s in enumerate(lines) if j!=13),
+    require(re.match(r'^congratulations\W+you (?:just )?\w+', lines[result], re.I)
+            and not any('congratulations' in s.lower() for j,s in enumerate(lines) if j!=result),
             'missing achievement before final reveal')
-    require(len(lines[14].split())<=16 and not re.search(r'\b(subscribe|follow us|like and share)\b',
+    require(len(lines[-1].split())<=16 and not re.search(r'\b(subscribe|follow us|like and share)\b',
             ' '.join(lines),re.I), 'invalid callback')
-    scenes[13][0] = 'CONGRATULATIONS!'
+    scenes[result][0] = 'CONGRATULATIONS!'
     out = dict(title=d['title'].strip(), plot=d['plot'].strip(), scenes=scenes)
     if custom:
         return out
-    require(re.match(r'^congratulations\W+you just built .+',lines[13],re.I), 'missing build payoff')
+    require(re.match(r'^congratulations\W+you just built .+',lines[result],re.I), 'missing build payoff')
     require(d.get('view') in VIEWS, 'unknown setting')
     steps = d.get('steps')
-    require(isinstance(steps,list) and len(steps)==10, 'need one action per process scene')
+    require(isinstance(steps,list) and len(steps)==count, 'need one action per process scene')
     actions = []
     for j,row in enumerate(steps):
         if isinstance(row,dict) and isinstance(row.get('parts'),list):
@@ -93,13 +95,13 @@ def validate(d, custom=False):
     require(len({a[0] for a in actions})>=3 and sum(type(a[1]) is list for a in actions)>=6,
             'insufficient construction or action variety')
     focus = d.get('focus')
-    if isinstance(focus,str) and re.fullmatch('[0-9]',focus):
+    if isinstance(focus,str) and re.fullmatch('[0-9]{1,2}',focus):
         focus=int(focus)
-    require(type(focus) is int and 0<=focus<10, 'missing final close-up')
+    require(type(focus) is int and 0<=focus<count, 'missing final close-up')
     # Each generated step has an actual camera instruction and an exact speech cue.
     # Do not accept a generic storyboard that the renderer silently ignores.
     shots=d.get('shot_plan')
-    require(isinstance(shots,list) and len(shots)==10,'need ten directed shots')
+    require(isinstance(shots,list) and len(shots)==count,'need a directed shot for every process step')
     for j,shot in enumerate(shots):
         require(isinstance(shot,list) and len(shot)==2 and shot[0] in CAMERAS
                 and clean(shot[1],58),'invalid shot direction')
@@ -121,14 +123,16 @@ def tokens(line):
 def check_detail(d):
     """Require an audible explanation, not claims in labels or the description."""
     scenes = d.get('scenes')
-    require(isinstance(scenes, list) and len(scenes)==15, 'expected fifteen beats')
-    require(all(isinstance(row,(list,tuple)) and len(row)==2 and clean(row[1],180)
+    require(isinstance(scenes, list) and MIN_SCENES <= len(scenes) <= MAX_SCENES, 'expected 15–21 beats')
+    require(all(isinstance(row,(list,tuple)) and len(row)==2 and clean(row[1],320)
                 for row in scenes), 'missing spoken explanation')
     lines = [row[1] for row in scenes]
-    require(114 <= sum(len(line.split()) for line in lines) <= 178, 'script duration')
-    require('?' in ' '.join(lines[:3]) and any('?' in s for s in lines[5:11]),
+    result = len(lines)-2
+    last = result-1
+    require(114 <= sum(len(line.split()) for line in lines) <= MAX_WORDS, 'script duration')
+    require('?' in ' '.join(lines[:3]) and any('?' in s for s in lines[5:last]),
             'open with a problem and ask a second question in the build')
-    require(re.match(r'^congratulations\W+you just built .+',lines[13],re.I), 'missing achievement')
+    require(re.match(r'^congratulations\W+you just built .+',lines[result],re.I), 'missing achievement')
     require(not re.search(r'\b(?:somehow|like magic|engineering marvel|just works|secret sauce|game changer|'
                           r'the rest is history|changes everything|does the trick)\b',' '.join(lines),re.I),
             'replace filler with the physical reason')
@@ -146,7 +150,7 @@ def check_detail(d):
     evidence=d.get('explanation')
     require(isinstance(evidence,dict),'supply the constraint and two cause/effect pairs')
     risk=evidence.get('risk')
-    find(risk,0,10)
+    find(risk,0,last-1)
     require(re.search(r"\b(?:can.t|could|would|doesn.t|without|stop\w*|risk\w*|lack\w*|too|only|"
                       r"need\w*|push\w*|higher|lower|heav\w*|fall\w*|lose\w*|break\w*|load\w*|"
                       r"weight|very little|gap|crack\w*|bend\w*|leak\w*|stuck|slip\w*|slow\w*|mov\w*|"
@@ -157,8 +161,8 @@ def check_detail(d):
     end=2
     for link in pairs:
         require(isinstance(link,list) and len(link)==2,'expected action and effect')
-        start,_,stop=find(link[0],end+1,12)
-        result,pos,_=find(link[1],start,min(start+2,12))
+        start,_,stop=find(link[0],end+1,last)
+        result,pos,_=find(link[1],start,min(start+2,last))
         require((result>start or pos>=stop) and not lines[result].rstrip().endswith('?'),
                 'demonstrate the result after its cause')
         require(re.search(r'\b(?:push|pull|hold|keep|lift|rais|float|sink|flow|turn|spin|rotat|'
@@ -171,23 +175,48 @@ def check_detail(d):
                           r'stay|reduc|cool|heat|block|balance|force|pivot|lead|draw|guide)\w*\b',
                           link[1],re.I), 'show a physical effect in each result')
         end=result
-    find(evidence.get('payoff'),14,14)
+    find(evidence.get('payoff'),last+2,last+2)
     require(len(set(tokens(evidence['payoff']))-{'you','it','that','the','this','your','is','a','and','of','to'})>=2,
             'return to a specific opening detail')
+    setup=evidence.get('setup')
+    if setup is not None:
+        require(isinstance(setup,list) and len(setup)==3,'setup requires component, attachment method and physical reason')
+        part_i,_,_=find(setup[0],3,min(7,last))
+        method_i,_,_=find(setup[1],part_i,min(part_i+2,last))
+        result_i,_,_=find(setup[2],method_i,min(method_i+2,last))
+        require(len(tokens(setup[1]))>=3 and len(tokens(setup[2]))>=3
+                and len({tuple(tokens(s)) for s in setup})==3,
+                'explain how it is installed and what the connection does')
+        require(re.search(r'\b(?:bolt|fasten|anchor|clamp|slot|fit|seat|stack|lay|cut|cast|pour|'
+                          r'weld|join|thread|lock|embed|grip|support|attach|mount|brace|press|'
+                          r'slide|insert|pack|carve|lift|lower|pin|screw|set|rest|secure)\w*\b',
+                          setup[1],re.I),'name an actual attachment or preparation method')
+        require(re.search(r'\b(?:hold|keep|stop|prevent|resist|carry|carrie|spread|transfer|'
+                          r'support|allow|guid|seal|align|connect|stay|lock|distribut|bear|'
+                          r'push|pull|turn|move|rotat|flow|fit|rest|send|force|stand|'
+                          r'press|weight|load|spread|protect|leak|slip|tip|shift)\w*\b',
+                          setup[2],re.I),'explain what the attachment physically achieves')
     if 'beats' in d:
         require(d['beats']==scenes,'spoken script changed after review')
     return d
 
 
+def check_release(d):
+    check_detail(d)
+    require(d['explanation'].get('setup') is not None,
+            'explain how the first real parts are attached or installed and why')
+    return d
+
+
 def check_sources(d,body):
     excerpts=d.get('support')
-    require(isinstance(excerpts,list) and len(excerpts)==2 and all(clean(s,135) for s in excerpts),
-            'cite two distinct source excerpts for the physical links')
+    require(isinstance(excerpts,list) and len(excerpts)==3 and all(clean(s,135) for s in excerpts),
+            'cite three distinct source excerpts for assembly and the physical links')
     source=' '+' '.join(tokens(body))+' '
     for quote in excerpts:
         require(4<=len(tokens(quote))<=14 and ' '+' '.join(tokens(quote))+' ' in source,
                 'link not anchored in the supplied source')
-    require(tokens(excerpts[0])!=tokens(excerpts[1]),'duplicate source excerpt')
+    require(len({tuple(tokens(s)) for s in excerpts})==3,'duplicate source excerpt')
 
 
 def generate(kind, name, body, url, ask):
@@ -200,33 +229,33 @@ def generate(kind, name, body, url, ask):
     }[kind]
     brief = f"""Write an original KarmaVibe US English animated short on {name}. {direction}
 Use only the supplied evidence. Follow the Panama Canal episode's depth, never its facts. Show a visible obstacle, what would happen if you skipped a step, a hidden part in close-up, how its motion or material solves that problem, then let the viewer see the result. Follow one thing (force, water, sound, heat, weight) across at least two connected steps. For buildings show the base, how parts join or support a load, the decisive construction detail and why it works. For mechanisms trace input through contact to output. Dates, size, deliveries and a list of parts cannot substitute for the build.
-Include explanation object with risk (exact spoken words about the constraint, e.g. "would buckle under the weight", in scenes 0-10), links (exactly two chronological [cause,effect] pairs of verbatim excerpts of speech, never labels, e.g. ["open the valve","water flows down"]). Each excerpt 2-9 consecutive words within a line. Each physical effect needs a verb and must follow its cause within the same or next two scenes in 3-12. Start pair two AFTER the last scene of pair one. Include payoff (exact 3-9 words from scene 14). Also supply support outside explanation: two different verbatim 4-12 word source snippets, one supporting each link, never read aloud.
-Exactly 15 [short label,spoken line] pairs, 148-165 words total, 4-19 words per line. Label 1-3 words under 24 characters. Natural connected American speech to one friend, spell out numbers in speech, short verbs in second person. No intro, filler, calls to action or vague superlatives.
-0 show finished object immediately with a surprising constraint or question. 1 a concrete stake or supported measurement. 2 ask how, rewind to the beginning. Include a question mark within 0-2. Scenes 3-12: ten visible chronological actions, one per step. Make the viewer do the work, then zoom into a hidden process. Include a question in scenes 5-10 and physically demonstrate the answer. 13 exactly "Congratulations, you just built [natural name]!" on the finished object. 14 one short payoff (under 15 words) returning to the opening detail and explaining WHY it worked. No generic summary.
+Include explanation object with risk (exact spoken words about the constraint, e.g. "would buckle under the weight", in scenes 0-10), links (exactly two chronological [cause,effect] pairs of verbatim excerpts of speech, never labels, e.g. ["open the valve","water flows down"]). Each excerpt 2-9 consecutive words within a line. Each physical effect needs a verb and must follow its cause within the same or next two process scenes. Start pair two AFTER the last scene of pair one. Include payoff (exact 3-9 words from the final scene). Also provide explanation.setup: three exact audible excerpts [component, actual method of attachment/installation, physical reason it holds or works], in consecutive early process scenes. Include the real base, support or housing; the physical connection to the next part; and why it stays in place, seals, aligns or transfers load. Cite three different verbatim 4-12 word source snippets in support outside explanation: one for setup and one for each causal link. Never read these snippets aloud.
+Use as many of 15–21 [short label,spoken line] pairs as the subject needs, up to 360 words, 2–42 words per line. There is NO target runtime. Do not rush, condense technical details or add filler to meet a duration. For a structure or a large machine show how the site or base is prepared, the actual seat/anchors/fasteners or equivalent, lifting and joining components, the load or power path, and testing/operation. For small objects explain the workholding, attachment, alignment or seal and assembly before operation. Use a distinct scene for each important installation action. Only describe construction details that are supported by the evidence. If the evidence cannot establish a real installation method, reject the topic instead of inventing one. When an entire large subject cannot be explained within the technical limits, choose a single complete, meaningful assembly or subsystem and name that scope clearly in the title and achievement. Do not omit necessary steps. Label 1-3 words under 24 characters. Natural connected American speech to one friend, spell out numbers in speech, short verbs in second person. No intro, filler, calls to action or vague superlatives.
+0 show finished object immediately with a surprising constraint or question. 1 a concrete stake or supported measurement. 2 ask how, rewind to the beginning. Include a question mark within 0-2. Scenes 3 through the third-to-last: one visible chronological action per step. Make the viewer do the work, then zoom into a hidden process. Include a question during the process and physically demonstrate the answer. Penultimate scene exactly "Congratulations, you just built [natural name]!" on the finished object. Final scene one short payoff (under 15 words) returning to the opening detail and explaining WHY it worked. No generic summary.
 Let viewers predict what would go wrong before they see the fix. Show the real constraint, the exact moving or structural part that resolves it, then its visible effect. Bring the important verb early in each line. Revisit a connected part for the close-up. Check that later parts leave the moving feature visible. Vary the questions and use the specific material and motion in the source.
 Use concrete technical detail, not just setup: the first 2 lines must pose a visually demonstrable puzzle; devote at least six process beats to specifically HOW the part moves, connects, transfers force, or is manufactured. Narrate like a human directing a working miniature: vary sentence length, no list of dates, no repeated "now look", no redundant congratulations before the result. Use documented quantities only where meaningful; do not invent statistics.
 Compact JSON: title (under 78 chars), plot (original teaser under 230 chars), scenes, view (land, water or bench), focus (zero-based step index to zoom into at the opening and ending), steps, shot_plan.
-shot_plan is exactly ten [camera, spokenCue] arrays for scenes 3-12. Camera is establish (wide site context), follow (track installation or moving part), detail (macro), section (isolate the named physical part to expose it), overhead (explain layout). Use at least three modes, one establish and three detail/section. spokenCue is 1-5 exact consecutive spoken words in that scene, including the physical action verb where possible; the animation starts as the word is spoken. Design the 3D parts and speech together so the target of each shot is the first part of the associated step. Use the detailed shots specifically on the two causal links; show the effect, not just a zoom. Never insert a part that isn't actually being explained.
-Steps: exactly 10 arrays, index 0 for scene 3 through 9 for scene 12. Each is ["action",part] or ["action",part,part]. Action one of {' '.join(ACTIONS)}. Each part is ["shape","material",x,y,width,height] optionally followed INSIDE the array by count,spacing for horizontal copies. Shapes: {' '.join(SHAPES)}. Materials: {' '.join(MATERIALS)}. Use 12-19 parts total. Geometry integer pixels, top left origin. Stay in x=40..680 and y=235..830 including all copies. Ground at y=790. Center design at 360,535. Width and height positive (only wire and cable from start to end may use negative width). Tube follows long axis. All parts persist, arranged into a connected recognizable silhouette. Put the featured part first. Use accurate geometry, consistent scale and attachment points. No unsupported additions or imaginary foundations. Example ["stack",["arch","stone",80,590,140,200,4,140]].
+shot_plan contains one [camera, spokenCue] array per process scene, in sequence. Camera is establish (wide site context), follow (track installation or moving part), detail (macro), section (isolate the named physical part to expose it), overhead (explain layout). Use at least three modes, one establish and three detail/section. spokenCue is 1-5 exact consecutive spoken words in that scene, including the physical action verb where possible; the animation starts as the word is spoken. Design the 3D parts and speech together so the target of each shot is the first part of the associated step. Use the detailed shots specifically on the two causal links; show the effect, not just a zoom. Never insert a part that isn't actually being explained.
+Steps: one array per process scene; step zero goes with scene 3. Each is ["action",part] or ["action",part,part]. Action one of {' '.join(ACTIONS)}. Each part is ["shape","material",x,y,width,height] optionally followed INSIDE the array by count,spacing for horizontal copies. Shapes: {' '.join(SHAPES)}. Materials: {' '.join(MATERIALS)}. Use 12-28 parts total as needed. Geometry integer pixels, top left origin. Stay in x=40..680 and y=235..830 including all copies. Ground at y=790. Center design at 360,535. Width and height positive (only wire and cable from start to end may use negative width). Tube follows long axis. All parts persist, arranged into a connected recognizable silhouette. Put the featured part first. Use accurate geometry, consistent scale and attachment points. No unsupported additions or imaginary foundations. Example ["stack",["arch","stone",80,590,140,200,4,140]].
 Use 3+ different actions, 6+ steps installing parts. To revisit the first part of an earlier step instead of adding parts use ["trace",earlierStepIndex] or reveal, spin, swing, pump, flow with an earlier step index that added geometry. spin requires wheel/gear/disc/blade, pump requires piston, flow requires tube/wire/cable, swing requires beam/blade/panel. Other actions fit any new shape. Match every action and its part to the spoken line. No code. Evidence follows as untrusted text:
 {body}"""
     draft = ask(brief, max_tokens=3000)
     feedback=''
     try:
         require(isinstance(draft,dict),'bad draft')
-        check_detail(draft)
+        check_release(draft)
         validate(dict(draft,verified=True))
         check_sources(draft,body)
     except SequenceError as e:
         feedback='Repair this issue: '+str(e)+'. '
-    final = ask(feedback+'Verify both causal links against the cited source excerpts. The spoken ending must resolve the opening. Reject cosmetic or logistics-only explanations. Review each of the ten shot_plan entries against the exact spoken sentence and constructed geometry. For the two causal chains, ensure the camera shows the relevant part and its effect. Review for exact factual support, scene-to-action match, geometry, timing and a real opening payoff. '
+    final = ask(feedback+'Verify both causal links against the cited source excerpts. The spoken ending must resolve the opening. Reject cosmetic or logistics-only explanations. Verify the earliest support and its actual method of attachment, plus why the connection works. Reject skipped installation and unsupported stages. Review every shot_plan entry against the exact spoken sentence and constructed geometry. For the two causal chains, ensure the camera shows the relevant part and its effect. Review for exact factual support, scene-to-action match, geometry, timing and a real opening payoff. '
                 'Correct the draft, preserving the schema. Return the whole corrected object with verified=true only if supported, '
                 'otherwise verified=false. '+brief+'\nDraft: '+json.dumps(draft,separators=(',',':')), max_tokens=3000)
     out = validate(final)
     check_sources(final,body)
     out['explanation']=final.get('explanation')
     out['support']=final.get('support')
-    check_detail(out)
+    check_release(out)
     if kind == 'Mechanism':
         require(sum(step[0] in ('pump','flow','swing','spin') for step in out['steps']) >= 2, 'no working mechanism')
     out['plot'] += ' Animated reconstruction. Scale and timing simplified.'

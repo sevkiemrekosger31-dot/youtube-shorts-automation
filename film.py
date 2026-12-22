@@ -5,7 +5,8 @@ from scipy.io import wavfile
 from scipy.signal import butter,sosfilt,resample_poly
 from difflib import SequenceMatcher
 from plan import read,write
-from sequence import check_detail
+from sequence import check_release
+from director import MAX_VOICE_SECONDS
 env=os.environ
 pilot=dict(theme='Tower Bridge',title="How London Built a Bridge That Splits in Two",plot="How Victorian engineers kept the Thames open to tall ships while building Tower Bridge in London, from 1886 to 1894.",sources=['https://www.towerbridge.org.uk/stories/how-was-tower-bridge-built','https://www.towerbridge.org.uk/stories/how-did-the-engine-rooms-work'],tags=['Tower Bridge','London','engineering','bridge construction'],scenes=[
 ['TOWER BRIDGE','How do you build a bridge across London’s busiest stretch of river, and still let tall ships through?'],
@@ -28,18 +29,18 @@ def plan():
   if '--standby' in sys.argv[2:]:d=standby(history)
   elif not any(v.get('theme')=='Panama Canal' for v in history):d=panama()
   else:d=episode(history)
-  check_detail(d)
+  check_release(d)
  from director import REVISION
  d['revision']=REVISION
  d['beats']=d['scenes']
  write(d,'episode.json')
  print(d['title'])
 def voice(d):
- if d.get('section')!='east_river':check_detail(d)
+ if d.get('section')!='east_river':check_release(d)
  if d.get('section')=='sequence':
   from sequence import validate
   validate(dict(d,verified=True))
- style="""Speak only the supplied English script as one continuous, natural American documentary take. You're explaining a real working model to a curious friend, not reading bullet points. Aim for about 165 words per minute, with connected clauses, effortless contractions and clean consonants. Make the first question genuinely curious. Stress the precise action verbs and material names so each spoken action lands when shown. Give the crucial physical cause a slight slowdown and an audible lift of discovery on the effect. Use small natural breaths, no long dramatic gaps, no artificial shouting or radio-host voice. Let the completed result sound earned, then make the final explanation quietly satisfying. Keep the same warm, grounded voice throughout; no extra words or ad libs."""
+ style="""Speak only the supplied English script as one continuous, natural American documentary take. You're explaining a real working model to a curious friend, not reading bullet points. Use a natural pace with connected clauses, effortless contractions and clean consonants. Never rush to finish at a particular duration; let the technical explanation determine the time. Give the listener time to see and understand the mounting, joining and operation. Make the first question genuinely curious. Stress the precise action verbs and material names so each spoken action lands when shown. Give the crucial physical cause a slight slowdown and an audible lift of discovery on the effect. Use small natural breaths, no long dramatic gaps, no artificial shouting or radio-host voice. Let the completed result sound earned, then make the final explanation quietly satisfying. Keep the same warm, grounded voice throughout; no extra words or ad libs."""
  if d.get('section')=='locks':
   style+=" Give the listener a moment to notice the water levels and the hidden culvert; keep the rest flowing."
  text=' '.join(b[1] for b in d['scenes'])
@@ -76,7 +77,8 @@ def sound(d,test=False):
   from pacing import edit
   y,_=edit(y,R)
  end=len(y)/R
- assert 24<end<78 and np.std(y)>.015
+ if not (24 < end < MAX_VOICE_SECONDS and np.std(y)>.015):
+  raise ValueError("Narration outside the technical audio envelope; do not truncate or speed up")
  starts=np.r_[0,np.cumsum([len(w)**.52+int(w[-1] in '?.!,')*1.6 for w in words])]
  starts=starts*end/starts[-1]
  if not test:

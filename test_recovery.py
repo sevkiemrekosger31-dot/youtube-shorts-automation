@@ -33,7 +33,7 @@ def fixture():
     d['shot_plan']=[
         [mode,d['scenes'][j+3][1].split()[0]] for j,mode in enumerate(
         ('establish','follow','section','detail','follow','section','detail','overhead','detail','follow'))]
-    d['support']=['steam pushes a piston','energy stored in the flywheel']
+    d['support']=['steam pushes a piston','energy stored in the flywheel','a piston inside a cylinder']
     return d
 
 
@@ -46,7 +46,7 @@ class Recovery(unittest.TestCase):
         for category in research.catalog:
             d=fixture()
             with patch.object(research,'queue',return_value=(category,['Example'])), \
-                 patch.object(research,'page',return_value=('url','steam pushes a piston and energy stored in the flywheel',{})), \
+                 patch.object(research,'page',return_value=('url','steam pushes a piston and energy stored in the flywheel and a piston inside a cylinder',{})), \
                  patch.object(research,'ask',side_effect=[d,d]) as model, \
                  patch.object(research,'media',side_effect=AssertionError('photo fallback')), \
                  patch.object(research,'standby',side_effect=AssertionError('unexpected standby')):
@@ -62,8 +62,8 @@ class Recovery(unittest.TestCase):
             d=research.standby(history)
             self.assertEqual(d['theme'],name)
             self.assertEqual(d['format'],'Build')
-            self.assertEqual(len(d['scenes']),15)
-            self.assertEqual(d['scenes'][13][0],'CONGRATULATIONS!')
+            self.assertTrue(15<=len(d['scenes'])<=21)
+            self.assertEqual(d['scenes'][-2][0],'CONGRATULATIONS!')
             history.append(dict(theme=name,status='reserved'))
         with self.assertRaises(RuntimeError):
             research.standby(history)
@@ -144,7 +144,7 @@ class Recovery(unittest.TestCase):
     def test_both_candidates_fail(self):
         for errors in ([ValueError(),ValueError()], [AssertionError(),ValueError()]):
             with patch.object(research,'queue',return_value=('USA',['Example','Another','third'])), \
-                 patch.object(research,'page',return_value=('url','steam pushes a piston and energy stored in the flywheel',{})), \
+                 patch.object(research,'page',return_value=('url','steam pushes a piston and energy stored in the flywheel and a piston inside a cylinder',{})), \
                  patch.object(research,'generate',side_effect=errors) as build:
                 d=research.episode([])
                 self.assertEqual(build.call_count, 2)

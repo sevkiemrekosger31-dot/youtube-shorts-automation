@@ -1,5 +1,5 @@
 """An original short about one chamber of the original Panama locks."""
-from sequence import validate, check_detail
+from sequence import validate, check_release
 
 
 def panama():
@@ -7,8 +7,8 @@ def panama():
         ["PANAMA CANAL", "How do you get this whole ship up a flight of stairs?"],
         ["THE STEP", "On the Panama Canal, the water ahead is higher than your bow."],
         ["THE PROBLEM", "Open those gates now, and that water comes straight at you."],
-        ["THE CHAMBER", "First, build a concrete chamber. Bring your ship inside."],
-        ["MITER GATES", "Swing two steel doors shut behind it. See that V?"],
+        ["THE CHAMBER", "First, build a concrete chamber with high walls and room for your ship. The lock gates will be fitted against these walls. Bring your ship inside."],
+        ["MITER GATES", "Fit and hinge two steel doors at the sides of the chamber. Swing them shut behind your ship. Their V-shaped joint helps hold back the water."],
         ["THE INLET", "Now, leave both ends shut. Where's the water gonna come from?"],
         ["THE WALL", "Right through the wall."],
         ["18 FT ACROSS", "Hide an eighteen-foot-wide tunnel inside it."],
@@ -26,7 +26,7 @@ def panama():
         tags=['Panama Canal','canal locks','engineering','how it works'],
         sources=['https://pancanal.com/en/design-of-the-locks/'],scenes=scene)
     d.update(validate(dict(d,verified=True),custom=True))
-    d['explanation']=dict(risk='jet could toss the ship',links=[
+    d['explanation']=dict(risk='jet could toss the ship',setup=['concrete chamber','fit and hinge two steel doors','helps hold back the water'],links=[
         ['open a valve','gravity pulls water'],
         ['split the flow','whole ship floats up']],payoff='the next step')
-    return check_detail(d)
+    return check_release(d)
