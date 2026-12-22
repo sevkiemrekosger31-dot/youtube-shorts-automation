@@ -1,0 +1,21 @@
+name: Single requested KarmaVibe V9 review
+on:
+  push:
+    branches: ['manual/v9-review-20261222-2351']
+    paths: ['.github/workflows/request-v9-review-20261222-2351.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  request:
+    if: github.run_attempt == 1 && github.event.before == 'c00666c4ab117a91a64d1e56f73e8677245990cb' && github.event.head_commit.message == 'Request one public KarmaVibe V9 review video'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request one public manual release through the existing production workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')" = 'c00666c4ab117a91a64d1e56f73e8677245990cb'
+          gh workflow run generate-short.yml --repo "$GITHUB_REPOSITORY" --ref main -F test_only=false
