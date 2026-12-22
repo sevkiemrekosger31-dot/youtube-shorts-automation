@@ -230,5 +230,16 @@
     "video_id": "tOhEDgNYrEc",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "manual-51167116252",
+    "run": "51167116252",
+    "theme": "Pont du Gard",
+    "title": "Where Is the Water on the Pont du Gard?",
+    "plot": "Climb a Roman aqueduct in southern France. The water that supplied Nîmes ran high above a different river. Animated reconstruction. Scale and timing simplified.",
+    "last": "One river runs below. The city’s water crosses overhead.",
+    "opening": "Which way does water cross this Roman bridge in France?",
+    "status": "reserved"
   }
 ]
