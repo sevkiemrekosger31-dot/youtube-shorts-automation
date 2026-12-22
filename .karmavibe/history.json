@@ -202,5 +202,16 @@
     "video_id": "boab36FzlFo",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-22-08",
+    "run": "51124205399",
+    "theme": "Petronas Towers",
+    "title": "Why the Petronas Skybridge Needs Moving Joints",
+    "plot": "Look down from the two-level bridge in Kuala Lumpur. The detail that lets its supports move is twelve floors below. Animated reconstruction. Scale and timing simplified.",
+    "last": "That tiny turn lets two moving towers share one bridge.",
+    "opening": "Would you bolt these two skyscrapers together in a windstorm?",
+    "status": "reserved"
   }
 ]
