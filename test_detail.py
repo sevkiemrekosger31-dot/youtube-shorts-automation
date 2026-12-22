@@ -90,6 +90,28 @@ class Narration(unittest.TestCase):
                 sequence.generate('Mechanism','Demo','No actual support','https://example.org',ask)
             self.assertEqual(ask.call_count,2)
 
+    def test_shot_plan_is_mandatory_and_audible(self):
+        d=fixture()
+        good=sequence.validate(d)
+        self.assertEqual(len(good['shot_plan']),10)
+        for bad in ([], [['follow','invented phrase']]*10,
+                    [['follow',d['scenes'][j+3][1].split()[0]] for j in range(10)]):
+            broken=copy.deepcopy(d)
+            broken['shot_plan']=bad
+            with self.assertRaises(sequence.SequenceError):
+                sequence.validate(broken)
+
+    def test_progress_and_action_clock(self):
+        from director import speech_phase,stage_progress
+        clock=dict(times=[0,4],idx=[0,4],words=['First','then','push','down'],
+                   starts=[0,.8,2.0,2.7,4])
+        self.assertEqual(speech_phase(clock,0,.8,'push down'),0)
+        self.assertGreater(speech_phase(clock,0,2.6,'push down'),0)
+        self.assertEqual(speech_phase(clock,0,3.95,'push down'),1)
+        values=[stage_progress(j,.5)[1] for j in range(15)]
+        self.assertEqual(values,sorted(values))
+        self.assertEqual(values[-1],1)
+
     def test_pending_theme_never_used(self):
         history=[dict(theme=k, status='reserved') for k in featured.FILMS]
         history.extend(dict(theme=k,status='uploaded') for k in reviewed.BUILDERS)
@@ -99,3 +121,4 @@ class Narration(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+

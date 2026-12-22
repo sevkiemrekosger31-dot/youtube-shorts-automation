@@ -30,6 +30,9 @@ def fixture():
         ['lift',['gear','steel',409,574,118,118]],
         ['spin',7],
         ['trace',6]])
+    d['shot_plan']=[
+        [mode,d['scenes'][j+3][1].split()[0]] for j,mode in enumerate(
+        ('establish','follow','section','detail','follow','section','detail','overhead','detail','follow'))]
     d['support']=['steam pushes a piston','energy stored in the flywheel']
     return d
 
@@ -194,3 +197,4 @@ class Recovery(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+

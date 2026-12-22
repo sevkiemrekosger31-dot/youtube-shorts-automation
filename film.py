@@ -29,22 +29,19 @@ def plan():
   elif not any(v.get('theme')=='Panama Canal' for v in history):d=panama()
   else:d=episode(history)
   check_detail(d)
+ from director import REVISION
+ d['revision']=REVISION
  d['beats']=d['scenes']
  write(d,'episode.json')
  print(d['title'])
 def voice(d):
  if d.get('section')!='east_river':check_detail(d)
- style="""Natural conversational American English. Tell one curious friend a true story in one flowing take. Warm, grounded mid-low register with natural breaths and contractions. No host introduction. Vary the tempo around 155 words a minute. Short, connected physical verbs. Take a small beat to think when a problem comes up. Ask each question genuinely, then answer with a little lift of discovery. No sales pitch, no exaggerated suspense. Read only the supplied text once."""
- if d.get('format')=='Build':
-  style+=" Take the listener through the build in connected thoughts, as though explaining it to a friend in the room. As the last piece goes into place, let the pitch rise with genuine surprise. Say Congratulations and the achievement in one breath with a smile. On the final line lean in quietly and land on the detail that answers the opening question. Avoid a formal newsreader cadence."
- if d.get('section')=='gateway':
-  style+=" Start with genuine surprise at the fire hoses. Lower your voice on Nothing’s burning. Give the viewer a moment to see the gap. Bring us closer on Watch the cranes. A little tension on the sun. Leave space around Slowly. Land the final word air softly."
- if d.get('section')=='east_river':
-  style="""Act this as a lively, intimate, conversational American storyteller in the room with a friend. Speak in connected thoughts. Aim for a brisk, fluid 165 words per minute. Start with a genuinely puzzled rising question, then rush us under the river. Laugh a little in disbelief at 'no floor'. Lower your voice when the men get sick. Leave a beat after 'Would you keep digging?' Stop is a definite, quiet decision. Build excitement through the next two sentences. On 'Congratulations, you just built the Brooklyn Bridge!' let the pitch really soar with a big smile of delighted surprise, all in one breath. Then turn quietly conspiratorial, leaning in, and land on 'sand'. Never sound like you're reading lines or presenting the news. Only speak the exact supplied words."""
- if d.get('section') in ('locks','sequence','study','empire','obelisk','steam','taj'):
-  style='''Tell this in one flowing take, like an excited engineer showing a working model to a friend up close. Contemporary American English, warm resonant voice, quick, clear, playful. About 175 words per minute. Hook us on the first syllable. Carry the ends of sentences into the next thought. Let little words fly by, lean on a few surprising physical details. Drop low and quick when something could go wrong. Hold a tiny breath at the puzzle. Brighten with a grin when it clicks. A spontaneous, delighted Congratulations, then lean in gently for the very last discovery. Avoid announcing, shouting, dramatic pauses and a repeated cadence. Speak only the exact text.'''
-  if d['section']=='locks':
-   style+=' Sound almost amused by the stairs. Real urgency on straight at you. Be curious about the V. A playful, quick reveal on Right through the wall. Stress a HUNDRED, then soften on Watch the red stripe. Say eighteen foot wide naturally.'
+ if d.get('section')=='sequence':
+  from sequence import validate
+  validate(dict(d,verified=True))
+ style="""Speak only the supplied English script as one continuous, natural American documentary take. You're explaining a real working model to a curious friend, not reading bullet points. Aim for about 165 words per minute, with connected clauses, effortless contractions and clean consonants. Make the first question genuinely curious. Stress the precise action verbs and material names so each spoken action lands when shown. Give the crucial physical cause a slight slowdown and an audible lift of discovery on the effect. Use small natural breaths, no long dramatic gaps, no artificial shouting or radio-host voice. Let the completed result sound earned, then make the final explanation quietly satisfying. Keep the same warm, grounded voice throughout; no extra words or ad libs."""
+ if d.get('section')=='locks':
+  style+=" Give the listener a moment to notice the water levels and the hidden culvert; keep the rest flowing."
  text=' '.join(b[1] for b in d['scenes'])
  k=env.get('OPENAI_API_KEY','').strip()
  fish=env.get('FISH_API_KEY','').strip()
@@ -54,7 +51,7 @@ def voice(d):
    if name=='OpenAI' and k:
     r=requests.post('https://api.openai.com/v1/audio/speech',headers={'Authorization':'Bearer '+k},json=dict(model='gpt-4o-mini-tts',voice='cedar',input=text,response_format='wav',instructions=style),timeout=145)
    elif name=='Fish' and fish and vid:
-    r=requests.post('https://api.fish.audio/v1/tts',headers={'Authorization':'Bearer '+fish,'model':env.get('FISH_MODEL') or 's3-pro-free'},json=dict(reference_id=vid,text=text,format='mp3',mp3_bitrate=192,normalize=True,prosody=dict(speed=.94,volume=0)),timeout=160)
+    r=requests.post('https://api.fish.audio/v1/tts',headers={'Authorization':'Bearer '+fish,'model':env.get('FISH_MODEL') or 's3-pro-free'},json=dict(reference_id=vid,text=text,format='mp3',mp3_bitrate=192,normalize=True,prosody=dict(speed=1.0,volume=0)),timeout=160)
    else:continue
    print('Narration',name,r.status_code,flush=True)
    if not r.ok or len(r.content)<30000:continue
@@ -170,3 +167,4 @@ if __name__=='__main__':
   data=json.load(open('episode.json'))
   if sys.argv[1]=='voice':voice(data)
   else:sound(data)
+

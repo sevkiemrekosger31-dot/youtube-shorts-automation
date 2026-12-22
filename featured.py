@@ -128,28 +128,29 @@ LOOK UP|One river runs below. The city’s water crosses overhead.
 
 register('Golden Gate Bridge','USA','suspension',
     'How Do You Lift a 12,000-Ton Cable?',
-    'Follow one wire over the Golden Gate and then trace the weight of a car back up to it.',
+    'Follow the wire-spinning wheel over the Golden Gate, then see how a finished cable carries the roadway.',
     ['https://www.goldengate.org/exhibits/spinning-the-main-cables/',
-     'https://www.goldengate.org/exhibits/hanging-the-roadway-deck/'],
-    'raise fit slide trace spin fit lower lift fit trace',
+     'https://www.goldengate.org/exhibits/hanging-the-roadway-deck/',
+     'https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/'],
+    'raise fit slide spin trace fit lower lift stack trace',
     'too heavy to hoist',
-    [['hang vertical ropes','they carry its weight'],['triangular trusses','stiffen the deck']],
+    [['gather them into strands','presses squeeze them together'],['hang suspender ropes','ropes carry its weight']],
     """
-GOLDEN GATE|How do you lift a twelve-thousand-ton cable over San Francisco Bay?
-THE WEIGHT|A finished Golden Gate cable was too heavy to hoist.
-ONE WIRE|So start with something about as thick as a pencil.
-1935|By nineteen thirty-five, both steel towers are ready.
-THE ANCHORAGE|Secure one steel wire in concrete on shore.
-THE CROSSING|Pull it over both towers to the opposite anchorage.
-THE RETURN|Fasten it there. Bring another length back.
-CABLE SPINNING|Repeat until you have over twenty-seven thousand wires per cable.
-COMPACTION|Bundle the wires into strands. Squeeze those strands together.
-SUSPENDERS|But what holds the road? Hang vertical ropes from each cable.
-THE ROADWAY|Lift the roadway in sections. They carry its weight up to the cables.
-STEEL TRIANGLES|Add triangular trusses. They stiffen the deck against the wind.
-THE LOAD|Now trace one car’s weight back up those ropes.
+THE CABLE|How do you hoist a twelve-thousand-ton cable up there?
+TOO HEAVY|A finished cable is too heavy to hoist above this strait.
+A THINNER START|Build it in the air with steel wire about as thick as a pencil.
+STEEL TOWERS|Raise two steel towers above San Francisco Bay.
+ANCHORAGES|On each shore, concrete anchorages resist the pull of the wires.
+THE FIRST WIRE|Draw one wire over both towers to the far shore.
+SPINNING WHEEL|Fasten it there, then send the spinning wheel back with another wire.
+27,572 WIRES|What happens after thousands of trips? Each cable contains twenty-seven thousand five hundred seventy-two wires.
+COMPACTION|Gather them into strands. Hydraulic presses squeeze them together into one huge cable.
+SUSPENDERS|Clamp bands onto the cable, and hang suspender ropes from them.
+DECK LIFT|Lift a section of roadway. Those ropes carry its weight up into the cables.
+BALANCED LOAD|Install more sections gradually, keeping the load balanced.
+FOLLOW THE LOAD|Watch how the road hangs from the cable instead of standing on columns.
 CONGRATULATIONS!|Congratulations, you just built the Golden Gate Bridge!
-ONE WIRE|You lifted that giant cable one wire at a time.
+WIRE BY WIRE|You never lifted that finished cable. You built it up there, wire by wire.
 """)
 
 register('Printing press','Origins','press',
@@ -230,3 +231,4 @@ ELECTRICITY|It converts that rotation into electrical power.
 CONGRATULATIONS!|Congratulations, you just built a geared wind turbine!
 LOOK INSIDE|One lazy turn outside means a hundred turns inside.
 """)
+

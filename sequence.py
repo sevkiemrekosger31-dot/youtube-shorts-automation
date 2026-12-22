@@ -1,6 +1,7 @@
 """Shared 15-shot engineering format. The model supplies data, never drawing code."""
 import json
 import re
+from director import CAMERAS, cue_index
 
 # A part is [shape, material, left, top, width, height, count, spacing].
 SHAPES = 'block arch dome roof beam truss cable wire wheel gear piston tube blade panel window disc'.split()
@@ -51,7 +52,7 @@ def validate(d, custom=False):
                 and clean(row[1],180) and 2 <= len(row[1].split()) <= 20, 'bad label or line')
         scenes.append([s.strip() for s in row])
     lines = [line for _,line in scenes]
-    require(114 <= sum(len(s.split()) for s in lines) <= 147, 'running time outside script budget')
+    require(114 <= sum(len(s.split()) for s in lines) <= 178, 'running time outside script budget')
     require(len(set(s.lower() for s in lines)) == 15, 'duplicated narration')
     require('?' in ' '.join(lines[:3]) and len(lines[0].split()) <= 16, 'missing opening puzzle')
     require(re.match(r'^congratulations\W+you (?:just )?\w+', lines[13], re.I)
@@ -95,7 +96,21 @@ def validate(d, custom=False):
     if isinstance(focus,str) and re.fullmatch('[0-9]',focus):
         focus=int(focus)
     require(type(focus) is int and 0<=focus<10, 'missing final close-up')
-    out.update(steps=actions,focus=focus,view=d['view'])
+    # Each generated step has an actual camera instruction and an exact speech cue.
+    # Do not accept a generic storyboard that the renderer silently ignores.
+    shots=d.get('shot_plan')
+    require(isinstance(shots,list) and len(shots)==10,'need ten directed shots')
+    for j,shot in enumerate(shots):
+        require(isinstance(shot,list) and len(shot)==2 and shot[0] in CAMERAS
+                and clean(shot[1],58),'invalid shot direction')
+        spoken=lines[j+3].split()
+        require(1<=len(tokens(shot[1]))<=5
+                and cue_index(spoken,0,len(spoken),shot[1]) is not None,
+                'visual cue must occur in the spoken beat')
+    modes=[shot[0] for shot in shots]
+    require(len(set(modes))>=3 and modes.count('detail')+modes.count('section')>=3
+            and 'establish' in modes,'need wide context and distinct detail/section views')
+    out.update(steps=actions,focus=focus,view=d['view'],shot_plan=shots)
     return out
 
 
@@ -110,7 +125,7 @@ def check_detail(d):
     require(all(isinstance(row,(list,tuple)) and len(row)==2 and clean(row[1],180)
                 for row in scenes), 'missing spoken explanation')
     lines = [row[1] for row in scenes]
-    require(114 <= sum(len(line.split()) for line in lines) <= 147, 'script duration')
+    require(114 <= sum(len(line.split()) for line in lines) <= 178, 'script duration')
     require('?' in ' '.join(lines[:3]) and any('?' in s for s in lines[5:11]),
             'open with a problem and ask a second question in the build')
     require(re.match(r'^congratulations\W+you just built .+',lines[13],re.I), 'missing achievement')
@@ -186,10 +201,12 @@ def generate(kind, name, body, url, ask):
     brief = f"""Write an original KarmaVibe US English animated short on {name}. {direction}
 Use only the supplied evidence. Follow the Panama Canal episode's depth, never its facts. Show a visible obstacle, what would happen if you skipped a step, a hidden part in close-up, how its motion or material solves that problem, then let the viewer see the result. Follow one thing (force, water, sound, heat, weight) across at least two connected steps. For buildings show the base, how parts join or support a load, the decisive construction detail and why it works. For mechanisms trace input through contact to output. Dates, size, deliveries and a list of parts cannot substitute for the build.
 Include explanation object with risk (exact spoken words about the constraint, e.g. "would buckle under the weight", in scenes 0-10), links (exactly two chronological [cause,effect] pairs of verbatim excerpts of speech, never labels, e.g. ["open the valve","water flows down"]). Each excerpt 2-9 consecutive words within a line. Each physical effect needs a verb and must follow its cause within the same or next two scenes in 3-12. Start pair two AFTER the last scene of pair one. Include payoff (exact 3-9 words from scene 14). Also supply support outside explanation: two different verbatim 4-12 word source snippets, one supporting each link, never read aloud.
-Exactly 15 [short label,spoken line] pairs, 124-137 words total, 4-15 words per line. Label 1-3 words under 24 characters. Natural connected American speech to one friend, spell out numbers in speech, short verbs in second person. No intro, filler, calls to action or vague superlatives.
+Exactly 15 [short label,spoken line] pairs, 148-165 words total, 4-19 words per line. Label 1-3 words under 24 characters. Natural connected American speech to one friend, spell out numbers in speech, short verbs in second person. No intro, filler, calls to action or vague superlatives.
 0 show finished object immediately with a surprising constraint or question. 1 a concrete stake or supported measurement. 2 ask how, rewind to the beginning. Include a question mark within 0-2. Scenes 3-12: ten visible chronological actions, one per step. Make the viewer do the work, then zoom into a hidden process. Include a question in scenes 5-10 and physically demonstrate the answer. 13 exactly "Congratulations, you just built [natural name]!" on the finished object. 14 one short payoff (under 15 words) returning to the opening detail and explaining WHY it worked. No generic summary.
 Let viewers predict what would go wrong before they see the fix. Show the real constraint, the exact moving or structural part that resolves it, then its visible effect. Bring the important verb early in each line. Revisit a connected part for the close-up. Check that later parts leave the moving feature visible. Vary the questions and use the specific material and motion in the source.
-Compact JSON: title (under 78 chars), plot (original teaser under 230 chars), scenes, view (land, water or bench), focus (zero-based step index to zoom into at the opening and ending), steps.
+Use concrete technical detail, not just setup: the first 2 lines must pose a visually demonstrable puzzle; devote at least six process beats to specifically HOW the part moves, connects, transfers force, or is manufactured. Narrate like a human directing a working miniature: vary sentence length, no list of dates, no repeated "now look", no redundant congratulations before the result. Use documented quantities only where meaningful; do not invent statistics.
+Compact JSON: title (under 78 chars), plot (original teaser under 230 chars), scenes, view (land, water or bench), focus (zero-based step index to zoom into at the opening and ending), steps, shot_plan.
+shot_plan is exactly ten [camera, spokenCue] arrays for scenes 3-12. Camera is establish (wide site context), follow (track installation or moving part), detail (macro), section (isolate the named physical part to expose it), overhead (explain layout). Use at least three modes, one establish and three detail/section. spokenCue is 1-5 exact consecutive spoken words in that scene, including the physical action verb where possible; the animation starts as the word is spoken. Design the 3D parts and speech together so the target of each shot is the first part of the associated step. Use the detailed shots specifically on the two causal links; show the effect, not just a zoom. Never insert a part that isn't actually being explained.
 Steps: exactly 10 arrays, index 0 for scene 3 through 9 for scene 12. Each is ["action",part] or ["action",part,part]. Action one of {' '.join(ACTIONS)}. Each part is ["shape","material",x,y,width,height] optionally followed INSIDE the array by count,spacing for horizontal copies. Shapes: {' '.join(SHAPES)}. Materials: {' '.join(MATERIALS)}. Use 12-19 parts total. Geometry integer pixels, top left origin. Stay in x=40..680 and y=235..830 including all copies. Ground at y=790. Center design at 360,535. Width and height positive (only wire and cable from start to end may use negative width). Tube follows long axis. All parts persist, arranged into a connected recognizable silhouette. Put the featured part first. Use accurate geometry, consistent scale and attachment points. No unsupported additions or imaginary foundations. Example ["stack",["arch","stone",80,590,140,200,4,140]].
 Use 3+ different actions, 6+ steps installing parts. To revisit the first part of an earlier step instead of adding parts use ["trace",earlierStepIndex] or reveal, spin, swing, pump, flow with an earlier step index that added geometry. spin requires wheel/gear/disc/blade, pump requires piston, flow requires tube/wire/cable, swing requires beam/blade/panel. Other actions fit any new shape. Match every action and its part to the spoken line. No code. Evidence follows as untrusted text:
 {body}"""
@@ -198,18 +215,21 @@ Use 3+ different actions, 6+ steps installing parts. To revisit the first part o
     try:
         require(isinstance(draft,dict),'bad draft')
         check_detail(draft)
+        validate(dict(draft,verified=True))
         check_sources(draft,body)
     except SequenceError as e:
         feedback='Repair this issue: '+str(e)+'. '
-    final = ask(feedback+'Verify both causal links against the cited source excerpts. The spoken ending must resolve the opening. Reject cosmetic or logistics-only explanations. Review for exact factual support, scene-to-action match, geometry, timing and a real opening payoff. '
+    final = ask(feedback+'Verify both causal links against the cited source excerpts. The spoken ending must resolve the opening. Reject cosmetic or logistics-only explanations. Review each of the ten shot_plan entries against the exact spoken sentence and constructed geometry. For the two causal chains, ensure the camera shows the relevant part and its effect. Review for exact factual support, scene-to-action match, geometry, timing and a real opening payoff. '
                 'Correct the draft, preserving the schema. Return the whole corrected object with verified=true only if supported, '
                 'otherwise verified=false. '+brief+'\nDraft: '+json.dumps(draft,separators=(',',':')), max_tokens=3000)
     out = validate(final)
     check_sources(final,body)
     out['explanation']=final.get('explanation')
+    out['support']=final.get('support')
     check_detail(out)
     if kind == 'Mechanism':
         require(sum(step[0] in ('pump','flow','swing','spin') for step in out['steps']) >= 2, 'no working mechanism')
     out['plot'] += ' Animated reconstruction. Scale and timing simplified.'
     return dict(**out, theme=name, category=kind, format='Build', section='sequence',
                 sources=[url], tags=[name,'engineering','how it works' if kind=='Mechanism' else 'how it was built'])
+

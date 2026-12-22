@@ -29,6 +29,10 @@ def check(d,save=False):
         diff=np.abs(data-np.array(b)[:,:,:3])
         assert data.std()>8,(d['section'],j,'blank',data.std())
         assert (diff>3).mean()>.001,(d['section'],j,'static')
+    # Actual on-frame treatment, at the production portrait aspect ratio.
+    overlay=movie.frame(19.4,True)
+    plain=movie.frame(19.4,False)
+    assert (np.abs(np.array(overlay).astype(float)-np.array(plain))>10).mean()>.01
     print('Passed 15 shots',d['section'],flush=True)
 
 
@@ -39,3 +43,4 @@ if __name__=='__main__':
         check(d,'--samples' in sys.argv)
     for k in featured.FILMS:
         check(featured.build(k))
+

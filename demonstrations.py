@@ -170,50 +170,116 @@ def aqueduct(s,t,j,p):
 
 
 def suspension(s,t,j,p):
+    """Original 3D scale model: whole crossing, cable tool, cross-section, deck hoist."""
+    from studio import lerp
+    full=j<3 or j>=13
+    def height(x):return 5+.126*x*x if abs(x)<=4.2 else 7.22-1.15*(abs(x)-4.2)
+    if j in (1,7,8,14):
+        # Separate inspection stage makes actual wire geometry and press action readable.
+        environment(s,'bench')
+        z0=.0
+        comp=ease(p) if j==8 else 1 if j in (1,14) else 0
+        for k in range(61):
+            r=.115*sqrt(k)*(1+.48*(1-comp))
+            x=r*cos(k*2.39996);y=3.05+r*sin(k*2.39996)
+            if j==7 and k>=max(3,int(61*ease(p))):continue
+            s.rod((x,y,-1.25),(x,y,2.3),.057,steel if k%4 else 'c4d2d5',3,12)
+        if j==8:
+            for k in range(8):
+                a=k*tau/8
+                r=1.95-.63*comp
+                x=r*cos(a);y=3.05+r*sin(a)
+                s.box((x,y,1.45),(.63,.63,1.22),iron,3,rz(a))
+                s.box(((r-.41)*cos(a),3.05+(r-.41)*sin(a),1.45),(.39,.74,1.11),gold,3,rz(a))
+                s.rod((x,y,1.45),(2.45*cos(a),3.05+2.45*sin(a),1.45),.12,steel)
+        camera(s,p,(0,3.05,.93),7.2 if j==8 else 4.9,.46,.22)
+        return
     environment(s,'water')
-    def height(x):return 5+.1375*x*x if abs(x)<4 else 7.2-1.25*(abs(x)-4)
+    # Shores align with the ends of the crossing; the central water stays open.
+    for side in (-1,1):
+        s.shape('rock',(side*11.6,-.6,0),(7.2,4.2,7.8),'8b9770',6)
+        s.box((side*8.3,.63,0),(1.8,1.22,2.55),stone,1)
     h=progress(j,p,3)
     for side in (-1,1):
-        s.box((4*side,.44,0),(1.1,.94,2.27),stone,1)
-        if j!=3:s.box((8*side,1.11,0),(1.06,2.22,2.22),stone,1)
-        for z in (-.81,.81):s.box((4*side,.77+3.26*h,z),(.39,6.52*h,.38),red,3)
+        sx=4.2*side
+        s.box((sx,.28,0),(1.42,.56,2.8),stone,1)
+        s.box((sx,.58,0),(1.17,.24,2.36),white,1)
+        for z in (-.85,.85):
+            s.box((sx,.71+3.30*h,z),(.40,6.60*h,.39),red,3)
+            for n in range(int(12*h)):
+                s.box((sx,.85+.53*n,z),(.45,.065,.44),red,3)
         for k in range(5):
-            if h*6.53>1.65+k:s.box((4*side,2.41+k,0),(.33,.23,1.62),red,3)
-    thick=.082 if j<3 or j>=8 else .019
-    for z in (-.81,.81):
-        for k in range(int(64*progress(j,p,5))):
-            x=-8+k*.25
-            s.rod((x,height(x),z),(x+.25,height(x+.25),z),thick,red,3)
-            if k%2==0 and abs(x)<7.5 and k<64*progress(j,p,9):
-                s.rod((x,2.73,z),(x,height(x),z),.023,red)
-        if j in (5,6,7):
-            x=16*(p if j==5 else 1-p if j==6 else .5+.48*sin(t*3))-8
-            dot(s,(x,height(x),z),.24,gold)
-        if j in (11,12,13,14,0,1,2):
-            for k in range(32):
-                x=-8+k*.5
-                s.rod((x,2.34+.34*(k%2),z),(x+.5,2.34+.34*((k+1)%2),z),.046,red)
-            s.rod((-8,2.34,z),(8,2.34,z),.045,red)
-    for k in range(16):
-        x=k-7.5
-        if abs(abs(x)-4)>progress(j,p,10)*4:continue
-        s.box((x,2.7,0),(.992,.13,1.62),iron,3)
-        s.box((x,2.77,0),(.63,.03,.042),white,1)
-    if j==12:
-        s.box((0,2.9,.38),(.52,.25,.23),gold,3)
-        path(s,(0,2.82,.87),(0,5,.87),t,8,.1,gold)
-    if j in (1,7,8,14):
-        # Cut to the end of a compressed cable. Each rod represents a strand.
-        for k in range(37):
-            r=.097*sqrt(k)*(1+(.65*(1-p) if j==8 else 0))
-            x=r*cos(k*2.4);y=4.57+r*sin(k*2.4)
-            s.rod((x,y,1.94),(x,y,4.21),.047,gold if k==0 else steel)
-        camera(s,p,(0,4.57,3.95),3.63,.5,.37)
-    elif j in (4,5,6):
-        target=-8 if j==4 else 16*(p if j==5 else 1-p)-8
-        camera(s,p,(target,height(target),0),9.2,.26,.28)
-    elif j in (9,10,11,12):camera(s,p,(0,3.58,.39),10.2,.43,.19)
-    else:camera(s,p,(0,3.63,0),25.61,1,.26)
+            y=1.72+k*1.28
+            if y<h*6.61+.71:
+                s.box((sx,y,0),(.32,.23,1.72),red,3)
+                if k==0:
+                    for sign in (-1,1):
+                        s.rod((sx,y-.76,sign*.82),(sx,y+.74,-sign*.82),.075,red)
+        if full or j>=5:
+            for z in (-.85,.85):
+                s.box((sx,7.24,z),(.62,.16,.54),iron,3)
+    wire_frac=progress(j,p,5)
+    thick=.093 if full or j>=8 else .025
+    for z in (-.85,.85):
+        for k in range(int(72*wire_frac)):
+            x=-9+k*.25
+            s.rod((x,height(x),z),(x+.25,height(x+.25),z),thick,red if thick>.05 else steel,3,12)
+            if k%2==0 and abs(x)<8 and (full or j>=9):
+                u=1 if full or j>9 else ease((p-k/72*.26)/.74)
+                y=lerp(height(x),2.72,u)
+                s.rod((x,y,z),(x,height(x),z),.027,red)
+                s.box((x,height(x),z),(.116,.18,.18),gold,3)
+        if j in (5,6):
+            x=18*(p if j==5 else 1-p)-9
+            y=height(x)
+            # A steel wheel carries the running wire, rather than a free-floating dot.
+            s.cyl((x,y+.27,z),.27,.13,iron,3,rx(pi/2),32)
+            for k in range(6):
+                a=t*8+k*tau/6
+                s.rod((x,y+.27,z+.075),(x+.245*cos(a),y+.27+.245*sin(a),z+.075),.027,gold)
+            s.rod((x-.42,y+.67,z),(x+.42,y+.67,z),.05,steel)
+            s.rod((x,y+.27,z),(x,y+.67,z),.07,gold)
+    # Deck portions are placed symmetrically from the tower areas.
+    for k in range(18):
+        x=k-8.5
+        if not(full or j>=10):continue
+        distance=abs(abs(x)-4.2)
+        if j==10 and distance>.85:continue
+        if j==11 and distance>1+4*ease(p):continue
+        u=ease(p) if j==10 else ease((p-(distance-1)/5)*4) if j==11 else 1
+        if j==11 and distance<=1:u=1
+        yy=2.64-2.1*(1-u)
+        s.box((x,yy,0),(.98,.17,1.7),iron,3)
+        s.box((x,yy+.095,0),(.71,.025,.036),white,1)
+        for z in (-.85,.85):
+            s.rod((x-.49,yy-.34,z),(x+.49,yy-.34,z),.04,red)
+            s.rod((x-.49,yy-.34,z),(x,yy-.06,z),.042,red)
+            s.rod((x,yy-.06,z),(x+.49,yy-.34,z),.042,red)
+            s.rod((x-.49,yy+.16,z),(x+.49,yy+.16,z),.025,white)
+            if u<.98:s.rod((x,yy+.10,z),(x,2.72,z),.013,gold)
+    if full or j==12:
+        x=(t*.7%14)-7 if full else .25
+        s.box((x,2.87,.41),(.43,.19,.25),gold,3)
+        s.box((x-.03,3.02,.41),(.24,.12,.22),'344f62',4)
+        if j==12:
+            for z in (-.85,.85):
+                path(s,(x,2.76,z),(x,height(x),z),t*.75,7,.075,'ffc65d')
+                for k in range(12):
+                    xx=lerp(x,4.2,(t*.6+k/12)%1)
+                    dot(s,(xx,height(xx),z),.073,'ffc65d')
+    if j==3:
+        camera(s,p,(4.2,3.65,0),13.8,.40,.21)
+    elif j==4:
+        camera(s,p,(-8.1,1.35,0),7.9,.37,.65)
+    elif j in (5,6):
+        x=18*(p if j==5 else 1-p)-9
+        camera(s,p,(x,height(x),.68),9.1 if j==5 else 4.8,.52,.23)
+    elif j in (9,10):
+        camera(s,p,(4.2 if j==10 else 1.8,3.71,.48),8.9,-.38,.27)
+    elif j==12:
+        camera(s,p,(.25,3.72,.46),8.8,.25,.28)
+    else:
+        camera(s,p,(0,3.35,0),27.2,1.04,.43)
 
 
 def press(s,t,j,p):
@@ -328,3 +394,4 @@ def direct(s,d,t,j,p):
     MODELS[d['model']](s,t,j,p)
     if j in (0,1,4,7,9,10,11) and .06<p<.91:
         s.label=d['scenes'][j][0]
+

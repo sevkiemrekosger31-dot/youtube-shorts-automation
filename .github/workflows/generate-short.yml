@@ -116,7 +116,7 @@ jobs:
           RELEASE_SLOT: ${{ needs.window.outputs.slot }}
         run: |
           set -euo pipefail
-          python -m py_compile featured.py demonstrations.py test_detail.py film.py plan.py research.py art.py brooklyn.py pulse.py youtube.py sequence.py studio.py theatre.py workshop.py landmarks.py locks.py canal.py pacing.py soundtrack.py test_studio.py
+          python -m py_compile director.py featured.py demonstrations.py test_detail.py film.py plan.py research.py art.py brooklyn.py pulse.py youtube.py sequence.py studio.py theatre.py workshop.py landmarks.py locks.py canal.py pacing.py soundtrack.py test_studio.py
           python -c 'import os, plan; plan.begin(os.environ.get("RELEASE_SLOT") or None)'
       - name: Verify KarmaVibe OAuth without uploading
         if: steps.record.outputs.skip != 'true'
@@ -188,4 +188,5 @@ jobs:
         run: |
           set -euo pipefail
           python youtube.py publish
+
 

@@ -26,7 +26,7 @@ def environment(s,view):
             s.box((i*9.5,4,-3.76),(.105,8,.07),'d08c32',5)
     else:
         water=view=='water'
-        s.box((0,-.85,0),(170,1.67,167),'0a839a' if water else '749547',2 if water else 6)
+        s.box((0,-.85,0),(170,1.67,167),'135e94' if water else '749547',2 if water else 6)
         if not water:
             s.box((0,-.12,0),(19,.24,11),'beac8e',1)
             for i in range(34):
@@ -35,6 +35,17 @@ def environment(s,view):
                 h=rng.uniform(1.6,3.4)
                 s.cyl((x,h/3,z),.17,h*.88,'754c30',1,N=8)
                 s.shape('rock',(x,h*.77,z),(1.72,h*.79,1.82),rng.choice(['446e31','3d7144','7d923c']),6)
+        if water:
+            # Background land and shore make the river/bay legible instead of a blue void.
+            for i in range(15):
+                x=-64+i*9
+                z=-28-4*sin(i*.85)
+                s.shape('rock',(x,-1.1,z),(13,4.8+rng.random()*5,11),'a99b70',1)
+                s.shape('rock',(x,1.4,z-1),(13,3.8+rng.random()*4,10),'72945a',6)
+                for k in range(5):
+                    xx=x+rng.uniform(-4,4);zz=z+rng.uniform(-1.4,1.4)
+                    yy=2.35+rng.uniform(-.2,.35);hh=rng.uniform(.32,.77)
+                    s.shape('cone',(xx,yy+hh*.5,zz),(.48,hh,.48),'38735d',6)
         for i in range(22):
             s.shape('rock',(rng.uniform(-55,55),-2,rng.uniform(-65,-35)),
                     (rng.uniform(17,42),rng.uniform(8,24),rng.uniform(12,20)),'4c7866',6)
@@ -67,7 +78,8 @@ def element(s,part,op,u,t,index,hot,view):
     if shape in ('gear','wheel','blade','disc'):depth=min(.58,.22*r)
     if u<=.00001:return
     if u<1:
-        if op in ('lower','stack','lift'):y+=(1-u)*min(4.2,2.3+h*.45)
+        if op in ('lower','stack'):y+=(1-u)*min(4.2,2.3+h*.45)
+        elif op=='lift':y-=(1-u)*min(3.1,1.9+h*.32)
         elif op=='raise':y-=h*(1-u)/2;h*=u
         elif op=='slide':x-=4*(1-u)
         else:z+=2.4*(1-u)
@@ -148,11 +160,15 @@ def element(s,part,op,u,t,index,hot,view):
         s.cyl((x,y0,z),.46*w,.24*h,c,m)
         for k in (-1,1):s.cyl((x,y0+k*.071*h,z),.47*w,.017*h,iron)
         s.cyl((x,y0-.421*h,z),.106*w,.68*h,steel)
-    if hot and op in ('trace','reveal') and t%1<.92:
-        s.shape('sphere',(x+w*(t%1-.5),y+h*.39,z+depth*.56),(.13,)*3,'ffbd35',5)
+    if hot and op in ('trace','reveal'):
+        # An actual moving tracer that follows the axis of the featured geometry.
+        for k in range(5):
+            q=(t*.55+k*.2)%1
+            pos=(x+w*(q-.5),y,z+depth*.56+.05) if w>=h else (x,y+h*(q-.5),z+depth*.56+.05)
+            s.shape('sphere',pos,(.115,)*3,'ffbd35',5)
 
 
-def construct(s,d,t,j,p):
+def construct(s,d,t,j,p,action_phase=None):
     if d['section']=='study':
         from demonstrations import direct
         return direct(s,d,t,j,p)
@@ -164,6 +180,8 @@ def construct(s,d,t,j,p):
     finished=j<3 or j>=13
     here=focus if finished else j-3
     item=steps[here]
+    mode=d['shot_plan'][j-3][0] if not finished else 'establish'
+    u0=p if action_phase is None else action_phase
     current=item[1] if type(item[1]) is int else here
     fx,fy,W,H,n,dx=steps[current][1][2:]
     x=(fx+.5*W+(n-1)*dx*.5-360)/45;y=(790-fy-.5*H)/45
@@ -171,13 +189,20 @@ def construct(s,d,t,j,p):
     for i,row in enumerate(steps):
         if not finished and i>here:break
         if type(row[1]) is int:continue
+        # Section inserts expose a real model part, not an unrelated illustration.
+        if not finished and mode=='section' and i!=current and not any(
+                max(min(q[2],q[2]+q[4]),min(fx,fx+W)-35)
+                <= min(max(q[2],q[2]+q[4])+(q[6]-1)*q[7],max(fx,fx+W)+35)
+                for q in row[1:]):
+            # Keep nearby support/context, suppress remote geometry that can obscure the cutaway.
+            continue
         act=item[0] if i==current else row[0]
         if i!=current:
             for change in steps[i+1:(10 if finished else here+1)]:
                 if change[1]==i and change[0] in ('spin','pump','swing','flow'):act=change[0]
         for k,part in enumerate(row[1:]):
             for l in range(part[6]):
-                u=ease((p-.033*k-.27*l/part[6])/.56) if i==here and not finished else 1
+                u=ease((u0-.035*k-.12*l/part[6])/.82) if i==here and not finished else 1
                 element(s,part,act if not k else 'fit',u,t,l,i==current,view)
     allparts=[a for row in steps if type(row[1]) is list for a in row[1:]]
     left=min(min(a[2],a[2]+a[4]) for a in allparts)
@@ -186,11 +211,21 @@ def construct(s,d,t,j,p):
     world=((left+right-720)/90,(1580-top-base)/90-.44,0)
     broad=max((right-left)/45*2.53,(base-top)/45*1.56,12.4)
     tight=max(6.4,min(broad,3.15*size+3))
-    amount={0:.44+.42*p,1:.91,2:.31*(1-p),13:.08,14:.46+.54*ease(p)}.get(j,.52+.39*ease(p))
+    amount={0:.16+.39*p,1:.94,2:.12,13:.03,14:.55+.42*ease(p)}.get(j,
+        {'establish':.12,'follow':.61,'detail':.96,'section':1.,'overhead':.33}[mode])
     center=blend(world,(x,y-.13,.85),amount)
-    dist=lerp(broad,tight,amount)+.75*(1-p)
-    a=([.31,-.22,.12,-.36,.2][j%5]+.19*(p-.5))
-    elev=.19+.079*sin(j*.92+p)
+    dist=lerp(broad,tight,amount)+.6*(1-p)
+    # Distinct camera grammar: wide geographic context, tracking, close technical insert,
+    # side-on inspection and a high view of the actual spatial arrangement.
+    a=([.38,-.25,.18,-.42,.2][j%5]+.30*(p-.5))
+    elev=.20+.08*sin(j*.92+p)
+    if not finished:
+        if mode=='overhead':elev=1.42; a=.22+.26*p
+        elif mode=='section':a=.09*(p-.5);elev=.12;dist*=.9
+        elif mode=='detail':a=.32+.22*p;elev=.24;dist*=.9
+        elif mode=='follow':a=-.35+.5*ease(p)
+        else:a=.57-.23*p;elev=.45
     s.camera((center[0]+sin(a)*dist,center[1]+dist*elev,cos(a)*dist+center[2]),center,48)
     label=d['scenes'][j][0]
     if (j in (1,7,10) or any(c.isdigit() for c in label)) and .08<p<.91:s.label=label
+
