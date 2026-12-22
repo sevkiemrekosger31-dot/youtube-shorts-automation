@@ -226,6 +226,9 @@
     "plot": "Open a geared turbine and follow one blade through the drivetrain. The rotation speeds are an illustrative example. Animated reconstruction. Scale and timing simplified.",
     "last": "One lazy turn outside means a hundred turns inside.",
     "opening": "These blades look slow. What’s spinning so fast inside?",
-    "status": "reserved"
+    "status": "uploaded",
+    "video_id": "tOhEDgNYrEc",
+    "privacy": "public",
+    "description_confirmed": true
   }
 ]
