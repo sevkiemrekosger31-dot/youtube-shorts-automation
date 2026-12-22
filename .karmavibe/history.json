@@ -188,5 +188,16 @@
     "video_id": "x1wz1gVHjEI",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-21-19",
+    "run": "50956039163",
+    "theme": "Phonograph",
+    "title": "How Do You Trap a Voice in Tin Foil?",
+    "plot": "Follow a vibration from a mouthpiece to a tiny dent and back inside the original 1877 phonograph. Animated reconstruction. Scale and timing simplified.",
+    "last": "Your hello survived as a trail of tiny dents.",
+    "opening": "How could a sheet of tin foil remember your voice?",
+    "status": "reserved"
   }
 ]
