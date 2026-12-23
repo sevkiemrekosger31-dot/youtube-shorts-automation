@@ -4,8 +4,8 @@ from sequence import validate, check_release
 
 def panama():
     scene = [
-        ["PANAMA CANAL", "How do you get this whole ship up a flight of stairs?"],
-        ["THE STEP", "On the Panama Canal, the water ahead is higher than your bow."],
+        ["PANAMA CANAL", "How can a cargo ship climb stairs?"],
+        ["THE STEP", "Ahead on the Panama Canal, the water towers over your bow."],
         ["THE PROBLEM", "Open those gates now, and that water comes straight at you."],
         ["THE CHAMBER", "First, build a concrete chamber with high walls and room for your ship. The lock gates will be fitted against these walls. Bring your ship inside."],
         ["MITER GATES", "Fit and hinge two steel doors at the sides of the chamber. Swing them shut behind your ship. Their V-shaped joint helps hold back the water."],
@@ -17,7 +17,7 @@ def panama():
         ["100 OPENINGS", "So split the flow underneath the floor, between a hundred openings."],
         ["THE LIFT", "Watch the red stripe. The whole ship floats up."],
         ["LEVEL", "Once the levels match, swing the gates open."],
-        ["CONGRATULATIONS!", "Congratulations, you just built a Panama Canal lock!"],
+        ["THE EXIT", "Your ship sails out at the higher water level."],
         ["NEXT STEP", "See that gate up ahead? That’s the next step."],
     ]
     d=dict(theme='Panama Canal', category='World', section='locks', format='Build',

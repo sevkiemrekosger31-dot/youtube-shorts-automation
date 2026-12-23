@@ -49,7 +49,13 @@ class Narration(unittest.TestCase):
                 self.assertEqual(d['category'],research.queue(history)[0])
                 titles.add(d['theme'])
                 history.append(dict(theme=d['theme'],series='kv-doc',slot=slot,status='uploaded'))
-            self.assertEqual(titles,set(featured.FILMS))
+            self.assertEqual(len(titles),8)
+            self.assertLess(titles,set(featured.FILMS))
+            Path('slot').write_text('2026-12-25-19')
+            film.plan()
+            alternate=json.loads(Path('episode.json').read_text())
+            self.assertEqual(alternate['category'],'World')
+            self.assertEqual(titles|{alternate['theme']},set(featured.FILMS))
             self.assertEqual(research.standby(history)['theme'],'Washington Monument')
 
     def test_shallow_script_cannot_reach_paid_voice(self):
@@ -138,7 +144,7 @@ class Narration(unittest.TestCase):
         d.update(sequence.validate(d),section='sequence',theme='Extended test')
         sequence.check_release(d)
         self.assertEqual(len(d['steps']),12)
-        self.assertEqual(d['scenes'][-2][0],'CONGRATULATIONS!')
+        self.assertNotIn('congratulations',d['scenes'][-2][1].lower())
         check(d)
         from director import stage_progress
         self.assertEqual(stage_progress(len(d['scenes'])-2,.5,len(d['scenes']))[1:],(1.,12))

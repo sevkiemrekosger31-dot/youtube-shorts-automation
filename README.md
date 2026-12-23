@@ -15,7 +15,7 @@ Günde iki yayın penceresi var. New York yaz saatine geçtiğinde Türkiye kar�
 | 08:00 yaz | 12:00 | 15:00 |
 | 19:00 yaz | 23:00 | 02:00 +1 |
 
-GitHub, New York saatiyle 05:11, 08:11, 10:11, 16:11, 19:11, 21:11 zamanlarında kontrol başlatır. Erken kontrol, zamanlayıcı gecikmesini karşılar. Her kontrol yeni video üretme veya yayımlama izni vermez.
+GitHub, New York saatiyle 02:31, 05:11, 08:11, 13:11, 16:11, 19:11 zamanlarında kontrol başlatır. Erken başlayan iş, videoyu gizli yükler ve hedef saati YouTube’a iletir. Yalnızca YouTube aynı saati doğrularsa kayıt `scheduled` olur. Açık pencereye geç yetişen video hemen yayımlanır. Her kontrol yeni video üretme veya yayımlama izni vermez.
 
 ## Kurulum
 
@@ -32,7 +32,7 @@ Ayrı bir Python ortamında proje kökünden çalıştırın. Testler yayın yap
 
 ```sh
 python -m pip install -r requirements.txt
-python -m unittest -v test_recovery test_detail test_workflow
+python -m unittest -v test_recovery test_detail test_workflow test_clock test_screen
 python test_sections.py
 python test_studio.py
 ```
@@ -45,4 +45,6 @@ Sürüm geri alınacaksa ilgili kod değişikliğini ayrı bir PR ile geri alın
 
 ## Anlatım derinliği
 
-V9, video süresini konuya göre belirler. Sabit 54–60 saniye hedefi yoktur. Senaryo ve görsel plan 15–21 sahneye genişleyebilir. Kurulumda taban veya taşıyıcı parça, gerçek bağlantı şekli ve fiziksel işlevi; ardından mekanizmanın çalışma biçimi anlatımda bulunmalıdır. Teknik üst sınırlar 360 kelime ve 175 saniye işlenmiş seslendirmedir. Ses bu sınırı aşarsa video kesilmez, hızlandırılmaz veya eksik olarak yayımlanmaz. Mevcut iki model çağrısı ve TTS akışı korunur.
+V10, video süresini konuya göre belirler. Sabit 54–60 saniye hedefi yoktur. Senaryo ve görsel plan 15–21 sahneye genişleyebilir. Kurulumda taban veya taşıyıcı parça, gerçek bağlantı şekli ve fiziksel işlevi; ardından mekanizmanın çalışma biçimi anlatımda bulunmalıdır. Teknik üst sınırlar 360 kelime ve 175 saniye işlenmiş seslendirmedir. Ses bu sınırı aşarsa video kesilmez, hızlandırılmaz veya eksik olarak yayımlanmaz. Mevcut iki model çağrısı ve TTS akışı korunur.
+
+Girişte tek soru ve kısa bir fiziksel gösterim kullanılır. Sonuç, mekanizmayı çalışırken gösterir. Kelime zamanlarından üretilen küçük cümle grupları sahneyi açık bırakır. Yeni bölümlerde Notre-Dame’ın su tahliyesi ile Manş Tüneli’nin servis yolu ve sızdırmazlık sistemi kesitlerle anlatılır.

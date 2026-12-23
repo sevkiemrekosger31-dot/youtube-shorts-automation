@@ -9,7 +9,6 @@ SETUPS = {
 'Pont du Gard':['stone piers','stack the large stone blocks','carry the arches into the riverbed'],
 'Golden Gate Bridge':['concrete piers','fasten the steel towers to the piers','carry the steelwork down into the foundations'],
 'Printing press':['wooden frame','fit the screw through the crossbeam','hold the screw in alignment'],
-'Notre-Dame de Paris':['tall piers','stack courses of cut stone','carry the vault down into the ground'],
 'Wind turbine':['anchor bolts','cast concrete around the anchor cage','hold the tower against overturning'],
 }
 
@@ -56,7 +55,7 @@ THE RECORDING|The point follows along, denting the foil as it turns.
 BACK TO THE START|Now go back. Switch to the playback point.
 RETRACE|Turn the crank. That point retraces every dent.
 LISTEN|Its motion shakes a second diaphragm, pushing air toward your ear.
-CONGRATULATIONS!|Congratulations, you just built a phonograph!
+PLAYBACK|The disc shakes the air, and you hear your voice again.
 HELLO AGAIN|Your hello survived as a trail of tiny dents.
 """)
 
@@ -72,7 +71,7 @@ register('Petronas Towers','Build','twins',
     """
 PETRONAS TOWERS|Would you bolt these two skyscrapers together in a windstorm?
 KUALA LUMPUR|In Kuala Lumpur, each tower can move differently in the wind.
-THE CROSSING|So how do you connect them halfway up?
+THE CROSSING|That puts their shared bridge under strain.
 BELOW GROUND|Start underground with deep foundations. Cast a concrete raft above the piles to spread the weight of each tower. From here the load passes into the supporting ground.
 TWIN TOWERS|Raise two towers around their concrete structural cores. Bring each floor up with the surrounding support system, leaving open space between the two structures.
 88 FLOORS|Take each one up eighty-eight floors.
@@ -83,7 +82,7 @@ STEEL LEGS|Angle two steel tubes up from the towers.
 THE SUPPORT|Together they hold up the middle. Follow one leg down.
 FLOOR 29|On floor twenty-nine, it meets a rotating bearing.
 WIND|As the buildings sway, the legs can pivot with them.
-CONGRATULATIONS!|Congratulations, you just built the Petronas Twin Towers!
+THE CROSSING|The bridge stays supported as the buildings shift beneath it.
 THE JOINT|That tiny turn lets two moving towers share one bridge.
 """)
 
@@ -98,20 +97,20 @@ register('Water turbine','Mechanism','pelton',
     'very little water',
     [['narrow nozzle','water shoots out'],['turning the water backward','pushes the bucket forward']],
     """
-PELTON WHEEL|Why would a turbine throw water right back where it came from?
-THE DROP|High in the mountains, you have a long drop but very little water.
-THE CHALLENGE|How do you get that trickle to turn a generator?
-THE PIPE|Run a pipe downhill from the water above. This enclosed passage directs water to the turbine. A fixed support at the outlet keeps the heavy pipe from shifting.
-PRESSURE|Down at the bottom, the water is under pressure because of the elevation difference. Leave a controlled opening at its end; we will use the pressure to accelerate the water.
-THE NOZZLE|Fit a narrow nozzle and bolt the nozzle to its mounting to hold it in alignment. Water shoots out in a fast jet aimed precisely at the runner.
-THE RUNNER|Mount the runner on a shaft held by bearings, so it can rotate freely without drifting sideways. Arrange curved buckets around its rim with their openings facing the jet.
-FIRST CONTACT|Aim the jet at the rim, not at the center of the wheel. The wheel starts turning because the force acts at a distance from the shaft.
+PELTON WHEEL|Why does this wheel throw water backward?
+THE DROP|Up here, you have very little water.
+THE CHALLENGE|But it has a long way to fall.
+THE PIPE|Run a pipe downhill. Fix the outlet in a support so the pipe stays put.
+PRESSURE|The column of water above the outlet puts the water here under pressure.
+THE NOZZLE|Bolt the nozzle to its support to hold it in alignment. Through that narrow nozzle, water shoots out in a fast jet.
+THE RUNNER|Mount a wheel on a shaft. Bearings let it spin. Fit curved buckets around the rim.
+FIRST CONTACT|Aim at the rim. Just like pushing a door far from its hinges, that gives the jet leverage.
 THE RIDGE|Zoom in. Why does each bucket have a ridge?
-SPLIT STREAM|It splits the jet into two streams, one entering each side of the bucket. Both sections of the incoming stream must be redirected.
-TWIN CURVES|Each curved pocket bends its stream almost all the way back. The water changes its momentum as it follows the bucket surface.
+SPLIT STREAM|The ridge splits the jet. Half the water enters each pocket.
+TWIN CURVES|Both pockets curve back toward the nozzle. Follow those two streams as they turn.
 THE PUSH|Turning the water backward pushes the bucket forward.
-THE SHAFT|The wheel and shaft turn together inside the support bearings. That turning shaft drives your generator, while the spent water falls out of the housing.
-CONGRATULATIONS!|Congratulations, you just built a Pelton turbine!
+THE SHAFT|Follow the spinning shaft behind the wheel. It drives the generator.
+THE RETURN|Each bucket leaves the jet to make room for the next.
 OPPOSITE DIRECTIONS|Watch again. Water goes back. The wheel goes forward.
 """)
 
@@ -126,8 +125,8 @@ register('Pont du Gard','World','aqueduct',
     [['stack a second row','raise the crossing'],['a gentle slope','gravity pulls the water']],
     """
 TWO WATERWAYS|Which way does water cross this Roman bridge in France?
-THE RIVER|You’re looking at the wrong water. Look up.
-THE VALLEY|Drop an open channel into this valley and the water would have to climb back out.
+THE RIVER|Follow the channel at the top.
+THE VALLEY|Down here the water would have to climb uphill.
 THE PIERS|Instead, build stone piers across the river. Stack the large stone blocks into thick supports that carry the arches into the riverbed.
 SIX ARCHES|Span the gaps with six huge arches. Fit wedge-shaped blocks in curves, side by side across the depth of each arch. The stones push against their neighbors.
 THE FIRST TIER|Each completed curve passes the load into the thick piers through compression. That gets you across. But are you high enough?
@@ -138,7 +137,7 @@ THE CHANNEL|Lay stone slabs to form the water channel along the top, with masonr
 THE SLOPE|Give the route to Nîmes a gentle slope. Across the aqueduct route the average drop was only about twenty-five centimeters over a kilometer.
 GRAVITY|Gravity pulls the water downhill, even here above the river.
 NÎMES|Follow it into town, to the fountains and baths.
-CONGRATULATIONS!|Congratulations, you just built the Pont du Gard!
+THE CROSSING|The channel keeps its slope all the way across the valley.
 LOOK UP|One river runs below. The city’s water crosses overhead.
 """)
 
@@ -154,8 +153,8 @@ register('Golden Gate Bridge','USA','suspension',
     [['gather them into strands','presses squeeze them together'],['hang suspender ropes','ropes carry its weight']],
     """
 THE CABLE|How do you hoist a twelve-thousand-ton cable up there?
-TOO HEAVY|A finished cable is too heavy to hoist above this strait.
-A THINNER START|Build it in the air with steel wire about as thick as a pencil.
+TOO HEAVY|It’s too heavy to hoist in one piece.
+A THINNER START|So start with one wire as thick as a pencil.
 STEEL TOWERS|Begin with concrete piers carrying the towers down into their foundations. Fasten the steel towers to the piers; they carry the steelwork down into the foundations. Assemble the rising sections above them.
 ANCHORAGES|On each shore, concrete anchorages resist the pull of the wires. Secure the ends at these fixed points, rather than relying on the towers alone to resist that pull.
 THE FIRST WIRE|Draw one wire from the anchorage, over saddles at the tops of both towers, down to the far shore. The curved route becomes the outline of the main cable.
@@ -166,7 +165,7 @@ SUSPENDERS|Clamp bands onto the cable, and hang suspender ropes from them. The b
 DECK LIFT|Lift a section of roadway from below and connect it to the vertical hangers. Those ropes carry its weight up into the cables. The triangular steelwork beneath stiffens the deck.
 BALANCED LOAD|Install more sections gradually, keeping the load balanced.
 FOLLOW THE LOAD|Watch how the road hangs from the cable instead of standing on columns.
-CONGRATULATIONS!|Congratulations, you just built the Golden Gate Bridge!
+THE LOAD|Now the cables carry the weight of the whole roadway.
 WIRE BY WIRE|You never lifted that finished cable. You built it up there, wire by wire.
 """)
 
@@ -180,47 +179,21 @@ register('Printing press','Origins','press',
     'letter is backward',
     [['pull the handle','screw drives a flat plate down'],['presses paper against type','ink transfers']],
     """
-BACKWARD TYPE|Why would a printer make this letter the wrong way around?
-THE LETTER F|Look closely. Our metal letter is backward.
-THE PUZZLE|How does it come out right on the page?
-THE FRAME|First, build a sturdy wooden frame. Fit the screw through the crossbeam to hold the screw in alignment. The frame resists the pressure when the printing plate comes down.
-MOVABLE TYPE|Take a piece of metal type. Feel that raised letter? The mirror-reversed letter stands above the metal body, so that only its face will take ink.
-THE LINE|Set it alongside the others, all facing up, so every raised letter stands at the same height. Arrange them into lines before the entire block is moved to the press.
-THE FORME|Lock the whole arrangement in a frame so nothing shifts. Slide the bed carrying those locked letters beneath the flat plate, which will spread pressure over the paper.
-THE INK|Dab ink across the type with an ink ball. The strokes coat the height of the raised letters while leaving the lower surfaces untouched. Which parts pick it up?
+BACKWARD TYPE|This F reads perfectly. So why carve it backward?
+THE LETTER F|On the metal, the letter is backward.
+THE PUZZLE|Press it against paper and the ink changes sides.
+THE FRAME|Build a wooden frame. Fit the screw through the crossbeam to hold the screw in alignment.
+MOVABLE TYPE|Here’s the metal type. The face of the F stands just above its base.
+THE LINE|Set the pieces side by side, all at the same height. A low letter could miss the paper.
+THE FORME|Lock them into a frame so they can’t slip sideways.
+THE INK|Dab an ink ball across the metal. Which parts pick up ink?
 RAISED EDGES|Only the raised faces. Lower a sheet of paper over them.
-THE HANDLE|Pull the handle to rotate the screw in its threaded support. The screw drives a flat plate down, changing the turning movement into a straight vertical press.
+THE HANDLE|Pull the handle. As it turns, the screw drives a flat plate down.
 CONTACT|It presses paper against type. Wet ink transfers onto the sheet.
 THE REVEAL|Release the pressure. Lift the paper and turn it toward you.
 MIRROR IMAGE|There’s your F, now facing the right way.
-CONGRATULATIONS!|Congratulations, you just built a printing press!
-ONE REVERSAL|The letter started backward because the impression reverses it.
-""")
-
-register('Notre-Dame de Paris','Build','buttress',
-    'Why Notre-Dame Needs Arches Outside Its Walls',
-    'Trace two paths over a side aisle in Paris. One carries the thrust of a stone vault. The other carries rain.',
-    ['https://www.notredamedeparis.fr/en/understand/architecture/exterior-architecture/',
-     'https://www.notredamedeparis.fr/en/understand/architecture/plans/'],
-    'raise stack raise fit stack trace lift trace flow flow',
-    'pushes the walls outward',
-    [['curve stone overhead','pushes the walls outward'],['bridge the gap','carries the sideways push']],
-    """
-NOTRE-DAME|Why are these arches outside Notre-Dame, high above the street?
-PARIS|Inside, the weight of a stone ceiling creates a sideways problem.
-THE GAP|And there’s an entire aisle between the wall and its support.
-THE NAVE|Raise two rows of tall piers in Paris. Stack courses of cut stone, with their joints staggered, to carry the vault down into the ground. Leave open space between the piers.
-THE VAULT|Curve stone overhead to form a vault. Stone ribs bridge the spaces between the piers and meet above the nave, carrying the weight of the panels between them.
-THE THRUST|Its weight pushes the walls outward as well as down. Follow the pressure at the foot of a curved rib. Left unsupported, the high wall would be pushed sideways.
-THE AISLE|Now put a lower roof over the side aisle. The roof occupies the area where a solid support could otherwise stand, so the outward force must travel above it.
-THE BUTTRESS|Build a massive stone support beyond that roof. Its wide lower section transfers the force from the high wall through its masonry into the ground.
-THE PUZZLE|How do you brace the upper wall from way out here?
-THE FLYER|Bridge the gap with a single arch of fitted masonry. Seat its upper end against the high wall and its lower end against the outer buttress.
-FOLLOW THE FORCE|It carries the sideways push across to that outer support. The wall can remain thinner and have much larger windows because this force is carried away through stone.
-RAIN IN PARIS|But watch the same arch when it rains.
-DRAINAGE|Water also travels along it, away from the wall.
-CONGRATULATIONS!|Congratulations, you just built a flying buttress at Notre-Dame!
-TWO PATHS|One arch carries both the push of stone and the flow of rain.
+THE PRINT|The ink on the right of the type appears on the left.
+ONE REVERSAL|Each print reverses the type, so a backward F reads correctly.
 """)
 
 register('Wind turbine','Mechanism','wind',
@@ -234,9 +207,9 @@ register('Wind turbine','Mechanism','wind',
     'wind pushes against it',
     [['air flows over each blade','lift helps turn the rotor'],['mesh it with a smaller gear','smaller one spins faster']],
     """
-WIND TURBINE|How does a wind turbine stay upright when the wind pushes against it?
-THE LOAD|Wind at the blades creates a huge turning force on the foundation.
-FROM THE GROUND|Let's build one from the ground up, then open the machinery.
+WIND TURBINE|What keeps this tower upright when the wind pushes against it?
+THE LOAD|The blades act on a very long lever.
+FROM THE GROUND|The foundation has to resist that load.
 THE EXCAVATION|Excavate a broad pit for a spread foundation on suitable ground. Level the surrounding crane pad.
 THE ANCHOR CAGE|Arrange reinforcing steel and a ring of anchor bolts. Their threads must line up with holes in the tower flange.
 CONCRETE|Cast concrete around the anchor cage, leaving the threads exposed. The broad reinforced base helps hold the tower against overturning.
@@ -252,6 +225,13 @@ HIGH SPEED|The smaller one spins faster. With a tenth as many teeth, it turns te
 MORE STAGES|Connect a second large gear to that output shaft and mesh another small gear. Two ten-to-one stages multiply speed by a hundred.
 THE GENERATOR|Couple the output shaft to the generator: eighteen hundred revolutions per minute in our simplified example.
 ELECTRICITY|The generator converts rotation into electrical power. Cables carry it down the hollow tower to the electrical equipment below.
-CONGRATULATIONS!|Congratulations, you just built a geared wind turbine!
+THE TWO SHAFTS|Watch the slow blades and the fast generator turn together.
 FROM THE GROUND|The base resists the force while the gears multiply the speed.
 """)
+
+
+from cathedral import register_cathedral
+from channel_crossing import register_film
+
+register_cathedral(register, SETUPS)
+register_film(register, SETUPS)

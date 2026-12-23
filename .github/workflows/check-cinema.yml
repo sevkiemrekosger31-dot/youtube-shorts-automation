@@ -1,0 +1,60 @@
+name: Check films offline
+"on":
+  push:
+    branches: [main, kv-screen-test]
+    paths:
+      - '*.py'
+      - '.github/workflows/check-cinema.yml'
+      - '.github/workflows/generate-short.yml'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      LP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install the local screen and audio tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libegl1 libgl1-mesa-dri libsndfile1
+          python -m pip install -q -c requirements.txt requests beautifulsoup4 numpy scipy pillow moderngl cairocffi
+      - name: Render sample shots with a simulated narration clock
+        run: |
+          python - <<'PY'
+          from test_studio import Movie, timeline
+          from featured import build
+          from PIL import Image
+          from pathlib import Path
+          Path('proof').mkdir()
+          for name, shots in [('Notre-Dame de Paris',[0,1,4,9,12,13]),('Channel Tunnel',[0,3,5,8,12,17]),
+                              ('Water turbine',[0,2,7,9,11,12]),('Printing press',[0,1,7,10,11,13])]:
+              film=build(name)
+              movie=Movie(film,timeline(film),288)
+              sheet=Image.new('RGB',(864,1024))
+              for i,j in enumerate(shots):
+                  frame=movie.frame(3*j+2.01)
+                  sheet.paste(frame,(288*(i%3),512*(i//3)))
+              sheet.save('proof/'+film['model']+'.jpg',quality=91)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: screen-check
+          path: proof/*.jpg
+          retention-days: 1
+          if-no-files-found: error
+      - name: Test schedule, ledger, editing, motion and rendering
+        run: |
+          python -m unittest test_recovery test_detail test_workflow test_clock test_screen
+          python test_sections.py
+          python test_studio.py

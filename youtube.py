@@ -39,6 +39,11 @@ def main():
  if Path('description.txt').read_text(encoding='utf-8')!=expected:raise RuntimeError('Description changed after preview')
  y=build('youtube','v3',credentials=creds,cache_discovery=False)
  import plan
+ from release_clock import delivery,verified
+ if os.environ.get('PLANNED_RELEASE') and Path('slot').read_text().strip()!=os.environ['PLANNED_RELEASE']:
+  raise RuntimeError('Incorrect upload slot')
+ intent=delivery(meta['status']['privacyStatus'])
+ meta['status'].update(intent)
  plan.remember('reserved')
  try:
   req=y.videos().insert(part='snippet,status',body=meta,media_body=MediaFileUpload('short.mp4',mimetype='video/mp4',resumable=True,chunksize=5*1024*1024))
@@ -52,11 +57,14 @@ def main():
  actual=response.get('status',{}).get('privacyStatus','unknown')
  saved=(response.get('snippet') or {}).get('description','')
  confirmed=' '.join((saved or '').split())==' '.join(expected.split())
- plan.write(dict(video_id=vid,privacy=actual,description_confirmed=confirmed),'receipt.json')
+ status=response.get('status',{})
+ ok=verified(intent,status)
+ when=status.get('publishAt')
+ plan.write(dict(video_id=vid,privacy=actual,publish_at=when,confirmed=ok,description_confirmed=confirmed),'receipt.json')
  print('YouTube:',vid,'visibility:',actual)
- plan.remember('uploaded')
+ plan.remember(('scheduled' if when and actual=='private' else 'uploaded') if ok else 'unconfirmed')
  if not confirmed:print('::warning::YouTube did not confirm the expected description. Check Studio. Do not re-upload.')
  else:print('YouTube description confirmed.')
- with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:print('Uploaded https://youtu.be/'+vid+' ('+actual+')',file=f)
- if meta['status']['privacyStatus']!=actual:raise RuntimeError('Video exists, visibility differs. Review YouTube Studio, do not re-upload.')
+ with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:print('Uploaded https://youtu.be/'+vid+' ('+actual+' '+(when or '')+')',file=f)
+ if not ok:raise RuntimeError('Video exists, visibility differs. Review YouTube Studio, do not re-upload.')
 if __name__=='__main__':main()

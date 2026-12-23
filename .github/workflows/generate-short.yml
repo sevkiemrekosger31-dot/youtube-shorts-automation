@@ -1,11 +1,20 @@
 name: KarmaVibe - How It Was Built
 on:
   schedule:
-    # Offset probes absorb scheduler lag. Only the matching local window may publish.
-    - cron: '11 5,8,10 * * *'
+    # Independent lead checks stage the video, the on-time check covers late starts.
+    - cron: '31 2 * * *'
       timezone: America/New_York
-    - cron: '11 16,19,21 * * *'
+    - cron: '11 5 * * *'
       timezone: America/New_York
+    - cron: '11 8 * * *'
+      timezone: America/New_York
+    - cron: '11 13 * * *'
+      timezone: America/New_York
+    - cron: '11 16 * * *'
+      timezone: America/New_York
+    - cron: '11 19 * * *'
+      timezone: America/New_York
+
   workflow_dispatch:
     inputs:
       recover_slot:
@@ -29,59 +38,27 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       proceed: ${{ steps.when.outputs.proceed }}
       slot: ${{ steps.when.outputs.slot }}
     steps:
-      - name: Check the original release window before any production calls
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: release_clock.py
+          sparse-checkout-cone-mode: false
+      - name: Select the release before any production calls
         id: when
         env:
           GH_TOKEN: ${{ github.token }}
           SCHEDULE: ${{ github.event.schedule }}
           RECOVER: ${{ inputs.recover_slot }}
           CONFIRMED: ${{ inputs.test_only == false }}
-        run: |
-          python3 - <<'PY'
-          import os, subprocess
-          from datetime import datetime, timedelta
-          from zoneinfo import ZoneInfo
-          env = os.environ
-          tz = ZoneInfo('America/New_York')
-          triggers = {'11 5,8,10 * * *': 8, '11 16,19,21 * * *': 19, '0 8 * * *': 8, '0 19 * * *': 19}
-          def current(t):
-              local = t.astimezone(tz)
-              hours = sorted(set(triggers.values()))
-              if local.hour < hours[0]:
-                  local -= timedelta(days=1)
-                  hour = hours[-1]
-              else:
-                  hour = max(h for h in hours if h <= local.hour)
-              return f"{local:%Y-%m-%d}-{hour:02d}"
+        run: python3 release_clock.py
 
-          def report(run, key='', reason=''):
-              with open(env['GITHUB_OUTPUT'], 'a') as f:
-                  print('proceed=' + str(run).lower(), 'slot=' + key, sep='\n', file=f)
-              msg = ('Continue' if run else 'Skip') + ' ' + key + ' ' + reason
-              print(msg)
-              with open(env['GITHUB_STEP_SUMMARY'], 'a') as f:
-                  print(msg, file=f)
-              raise SystemExit(0)
-
-          event, requested = env['GITHUB_EVENT_NAME'], env.get('RECOVER', '')
-          if event != 'schedule' and not requested:
-              report(True, reason='Existing non-scheduled mode')
-          raw = subprocess.check_output(['gh', 'api', 'repos/' + env['GITHUB_REPOSITORY']
-                  + '/actions/runs/' + env['GITHUB_RUN_ID'], '--jq', '.created_at'], text=True)
-          key = current(datetime.fromisoformat(raw.strip().replace('Z', '+00:00')))
-          if key != current(datetime.now(tz)):
-              report(False, key, 'Expired run')
-          if event == 'schedule':
-              if triggers.get(env['SCHEDULE']) != int(key[-2:]):
-                  report(False, key, 'Outside the intended window')
-          elif event != 'workflow_dispatch' or requested != key or env['CONFIRMED'] != 'true':
-              report(False, key, 'Recovery needs the current date, hour and publication confirmation')
-          report(True, key)
-          PY
   video:
     needs: window
     if: needs.window.outputs.proceed == 'true' && github.ref == 'refs/heads/main'
@@ -89,6 +66,7 @@ jobs:
     timeout-minutes: 45
     env:
       PUBLISH: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.test_only == false)) && 'true' || 'false' }}
+      PLANNED_RELEASE: ${{ needs.window.outputs.slot }}
       YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY || 'public' }}
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '1'
@@ -135,7 +113,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libsndfile1 libegl1 libgl1-mesa-dri
           python -m pip install -r requirements.txt
           python test_sections.py
-          python -m unittest test_recovery test_detail test_workflow
+          python -m unittest test_recovery test_detail test_workflow test_clock test_screen
           python test_studio.py
       - name: Select and verify educational episode
         if: steps.record.outputs.skip != 'true'

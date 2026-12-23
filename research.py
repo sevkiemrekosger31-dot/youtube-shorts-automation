@@ -18,7 +18,7 @@ catalog={
  'Build':'Florence Cathedral|Arc de Triomphe|London Bridge|Basilica of Saint-Denis|Taj Mahal|St. Paul\'s Cathedral|Petronas Towers|Notre-Dame de Paris|Himeji Castle|Christ the Redeemer (statue)|Westminster Abbey|Viaduc de Garabit|St. Peter’s Basilica|Leaning Tower of Pisa|Forbidden City|Parthenon|St. Louis Union Station|Palace of Versailles|Blue Mosque, Istanbul|Neuschwanstein Castle'}
 def queue(h):
  old=[x for x in h if x.get('series')=='kv-doc' or x.get('theme')=='Tower Bridge']
- kind=['World','USA','Origins','Build','Mechanism'][sum(x.get('status')=='uploaded' for x in old)%5]
+ kind=['World','USA','Origins','Build','Mechanism'][sum(x.get('status') in ('uploaded','scheduled') for x in old)%5]
  used={x.get('theme') for x in old[-70:]} | {x.get('theme') for x in h if x.get('status')=='reserved'}
  names=[x for x in catalog[kind].split('|') if x not in used and x!='Cadillac Runabout and Tonneau']
  # Advance two places on each scheduled slot, even when uploads stalled.
@@ -217,10 +217,11 @@ def episode(h):
         if name not in used and name in FILMS and FILMS[name][0]==kind:
             print('Directed episode:',name,flush=True)
             return build(name)
-    attempts=0
-    for name in names[:5]:
+    for name in names:
         if name in BUILDERS and name not in used:
             return story(name)
+    attempts=0
+    for name in names[:5]:
         try:
             url,body,_=page(name)
             attempts+=1

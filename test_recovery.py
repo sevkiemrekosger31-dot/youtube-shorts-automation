@@ -63,7 +63,7 @@ class Recovery(unittest.TestCase):
             self.assertEqual(d['theme'],name)
             self.assertEqual(d['format'],'Build')
             self.assertTrue(15<=len(d['scenes'])<=21)
-            self.assertEqual(d['scenes'][-2][0],'CONGRATULATIONS!')
+            self.assertNotIn('congratulations',d['scenes'][-2][1].lower())
             history.append(dict(theme=name,status='reserved'))
         with self.assertRaises(RuntimeError):
             research.standby(history)

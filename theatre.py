@@ -4,59 +4,89 @@ import sys,bisect,json,re
 from PIL import Image,ImageDraw,ImageFont
 from pathlib import Path
 from functools import lru_cache
-from director import speech_phase, stage_progress
+from director import speech_phase
 @lru_cache(None)
 def face(px):
     return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',px)
 
+@lru_cache(256)
+def phrases(words):
+    """Partition a shot into short clauses. Prefer punctuation over arbitrary cuts."""
+    n=len(words)
+    costs=[0.]*(n+1)
+    ends=[0]*n
+    for start in range(n-1,-1,-1):
+        best=float('inf')
+        for end in range(start+1,min(n,start+6)+1):
+            chars=len(' '.join(words[start:end]))
+            if chars>34 and end>start+1:break
+            pause=words[end-1].rstrip('”"’')[-1:]
+            hard=pause in '.?!'
+            score=(end-start-4)**2+costs[end]
+            if end==start+1:score+=12
+            if end!=n and not hard and pause not in ',:;—':
+                score+=3
+                if words[end-1].lower() in {'a','an','of','the','to','and','for','in','with','your','this'}:score+=7
+            if score<best:
+                best=score
+                ends[start]=end
+            if hard:break
+        costs[start]=best
+    groups=[]
+    i=0
+    while i<n:
+        groups.append((i,ends[i]))
+        i=ends[i]
+    return tuple(groups)
+
+
+@lru_cache(512)
+def lines_for(words,width):
+    """Choose one or two lines, retaining the same geometry during each cue."""
+    px=round(width*.063)
+    limit=width*.778
+    while px>1:
+        font=face(px)
+        lens=[font.getlength(x) for x in words]
+        gap=font.getlength(' ')
+        def size(a,b):
+            return sum(lens[a:b])+gap*(b-a-1)
+        if size(0,len(words))<=limit:
+            return px,((0,len(words),size(0,len(words))),)
+        options=[]
+        for k in range(1,len(words)):
+            a,b=size(0,k),size(k,len(words))
+            if max(a,b)<=limit:
+                options.append((abs(a-b),k,a,b))
+        if options:
+            _,k,a,b=min(options)
+            return px,((0,k,a),(k,len(words),b))
+        px-=1
+    raise ValueError('Caption too wide')
+
+
 def overlay_process(frame,d,clock,j,p,t):
-    """Original editorial treatment: compact chapter strip and word-locked captions."""
-    w,h=frame.size; scale=w/720
-    draw=ImageDraw.Draw(frame)
-    def rect(x0,y0,x1,y1,r,fill):
-        draw.rounded_rectangle(tuple(round(v*scale) for v in (x0,y0,x1,y1)),radius=round(r*scale),fill=fill)
-    def stamp(x,y,text,size,color,anchor='lm'):
-        f=face(max(8,round(size*scale)))
-        draw.text((x*scale,y*scale),text,font=f,fill=color,anchor=anchor)
-    final=len(d['scenes'])-2
-    phase,completion,step=stage_progress(j,p,len(d['scenes']))
-    label=d['scenes'][j][0].upper()
-    if j==final: label=d['theme'].upper()
-    # Avoid the top and right Shorts controls. This is step progress, not a claimed engineering statistic.
-    rect(35,106,643,210,16,'#142831')
-    stamp(54,127,phase,15,'#9ad6c9')
-    stamp(625,127,('COMPLETE' if j>=final else '%02d / %02d'%(step,final-3) if step else 'SETUP'),15,'#ffce86','rm')
-    fs=min(31,int(31*28/max(28,len(label))))
-    stamp(54,163,label,fs,'#fff5df')
-    rect(54,188,624,194,3,'#40535a')
-    if completion>0:
-        rect(54,188,54+570*completion,194,3,'#63d3ba' if j>=final else '#f4a866')
-    words=clock['words'];starts=clock['starts']
+    w,h=frame.size
     lo,hi=clock['idx'][j:j+2]
-    k=max(lo,min(hi-1,bisect.bisect_right(starts,t+.025)-1))
-    if t>starts[-1]+.22: return
-    # One or two spoken words per caption; keep punctuation and actual timing.
-    first=lo
-    while first<hi:
-        end=first+1
-        if end<hi and len(words[first])+len(words[end])<=16 and words[first][-1] not in '?!.,;:':end+=1
-        if k<end:break
-        first=end
-    row=words[first:end]
-    size=52
-    f=face(round(size*scale))
-    lengths=[f.getlength(x) for x in row]
-    gap=12*scale
-    total=sum(lengths)+gap*(len(row)-1)
-    if total>w*.78:
-        f=face(max(8,round(size*scale*w*.78/total)))
-        lengths=[f.getlength(x) for x in row];total=sum(lengths)+gap*(len(row)-1)
-    x=w*.46-total/2;y=h*.755
-    # Accent colour is reserved for the actual word being spoken.
-    rect(x/scale-15,y/scale-39,(x+total)/scale+15,y/scale+39,12,'#172c36')
-    for i,(word,width) in enumerate(zip(row,lengths)):
-        draw.text((x,y),word,font=f,anchor='lm',fill='#ffc78c' if first+i==k else '#fff9eb')
-        x+=width+gap
+    if hi<=lo or t>clock['starts'][-1]+.22:return
+    k=max(lo,min(hi-1,bisect.bisect_right(clock['starts'],t+.025)-1))-lo
+    words=tuple(clock['words'][lo:hi])
+    a,b=next((a,b) for a,b in phrases(words) if a<=k<b)
+    row=words[a:b]
+    px,lines=lines_for(row,w)
+    f=face(px)
+    draw=ImageDraw.Draw(frame)
+    gap=f.getlength(' ')
+    edge=max(1,round(px*.083))
+    for l,(first,end,length) in enumerate(lines):
+        x=w*.46-length/2
+        y=h*.704+(l-(len(lines)-1)/2)*px*1.21
+        for i in range(first,end):
+            draw.text((round(x),round(y)),row[i],font=f,anchor='lm',
+                      stroke_width=edge,stroke_fill='#12171D',
+                      fill='#FFDA8B' if i+a==k else '#FFFFF9')
+            x+=gap+f.getlength(row[i])
+
 
 class Movie:
     def __init__(self,d,clock,width=720):

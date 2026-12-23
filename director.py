@@ -3,7 +3,7 @@ import re
 
 CAMERAS = ('establish', 'follow', 'detail', 'section', 'overhead')
 # The bar measures narrated process steps, NOT a historical percentage.
-REVISION = 'process-film-v9-depth'
+REVISION = 'process-film-v10-demonstration'
 MIN_SCENES, MAX_SCENES = 15, 21
 MAX_WORDS = 360
 MAX_VOICE_SECONDS = 175  # operational/Shorts safety bound, not a duration target
