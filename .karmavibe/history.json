@@ -258,5 +258,16 @@
     "video_id": "7OrnRFjii2M",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-23-08",
+    "run": "51391767029",
+    "theme": "Printing press",
+    "title": "Why Every Letter in This Press Starts Backward",
+    "plot": "Put one reversed letter into a hand press. Track where the ink goes as the paper meets the type. Animated reconstruction. Scale and timing simplified.",
+    "last": "The letter started backward because the impression reverses it.",
+    "opening": "Why would a printer make this letter the wrong way around?",
+    "status": "reserved"
   }
 ]
