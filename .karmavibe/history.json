@@ -268,6 +268,9 @@
     "plot": "Put one reversed letter into a hand press. Track where the ink goes as the paper meets the type. Animated reconstruction. Scale and timing simplified.",
     "last": "The letter started backward because the impression reverses it.",
     "opening": "Why would a printer make this letter the wrong way around?",
-    "status": "reserved"
+    "status": "uploaded",
+    "video_id": "elRRcYk0SBM",
+    "privacy": "public",
+    "description_confirmed": true
   }
 ]
