@@ -27,7 +27,7 @@ THE FIRST BORE|Crews dug the smaller middle tunnel first to test the ground.
 FRANCE · 1988|In nineteen eighty-eight, a rotating cutterhead bit into chalk on the French side.
 BELOW THE SEABED|At a low point beneath the seabed, water could rush in through cracks.
 THE BULKHEAD|Fit a steel bulkhead behind the cutterhead to keep water out of the workspace.
-WET CHALK|But how do you get the wet chalk through that wall?
+WET CHALK|How can wet chalk pass through solid steel?
 THE SCREW|A screw carried broken chalk backward under pressure.
 TWIN PISTONS|Two pistons took turns passing it out without opening a direct path for water.
 THE LINING|The machine paused. A mechanical arm lifted curved concrete pieces into place.

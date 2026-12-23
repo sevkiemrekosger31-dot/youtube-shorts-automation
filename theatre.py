@@ -26,7 +26,8 @@ def phrases(words):
             if end==start+1:score+=12
             if end!=n and not hard and pause not in ',:;—':
                 score+=3
-                if words[end-1].lower() in {'a','an','of','the','to','and','for','in','with','your','this'}:score+=7
+                if words[end-1].lower() in {'a','an','of','the','to','and','for','in','with','your','this','do','does','can','it','he','she','they','you','but','through','from'}:score+=7
+            if end-start<3 and not hard and end!=n:score+=4
             if score<best:
                 best=score
                 ends[start]=end
