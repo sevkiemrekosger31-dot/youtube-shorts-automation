@@ -244,5 +244,16 @@
     "video_id": "8OXpXrLO7z0",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-22-19",
+    "run": "51217500546",
+    "theme": "Golden Gate Bridge",
+    "title": "How Do You Lift a 12,000-Ton Cable?",
+    "plot": "Follow the wire-spinning wheel over the Golden Gate, then see how a finished cable carries the roadway. Animated reconstruction. Scale and timing simplified.",
+    "last": "You never lifted that finished cable. You built it up there, wire by wire.",
+    "opening": "How do you hoist a twelve-thousand-ton cable up there?",
+    "status": "reserved"
   }
 ]
