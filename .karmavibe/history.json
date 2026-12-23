@@ -254,6 +254,9 @@
     "plot": "Follow the wire-spinning wheel over the Golden Gate, then see how a finished cable carries the roadway. Animated reconstruction. Scale and timing simplified.",
     "last": "You never lifted that finished cable. You built it up there, wire by wire.",
     "opening": "How do you hoist a twelve-thousand-ton cable up there?",
-    "status": "reserved"
+    "status": "uploaded",
+    "video_id": "7OrnRFjii2M",
+    "privacy": "public",
+    "description_confirmed": true
   }
 ]
