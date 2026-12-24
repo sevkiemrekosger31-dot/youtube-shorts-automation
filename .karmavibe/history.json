@@ -288,5 +288,16 @@
     "publish_at": null,
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-24-08",
+    "run": "51610003266",
+    "theme": "Water turbine",
+    "title": "Why a Pelton Wheel Throws Water Backward",
+    "plot": "Follow a high-speed jet into one split bucket. Its changing direction explains the spin of a Pelton wheel. Animated reconstruction. Scale and timing simplified.",
+    "last": "Watch again. Water goes back. The wheel goes forward.",
+    "opening": "Why does this wheel throw water backward?",
+    "status": "reserved"
   }
 ]
