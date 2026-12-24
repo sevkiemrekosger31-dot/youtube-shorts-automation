@@ -272,5 +272,16 @@
     "video_id": "elRRcYk0SBM",
     "privacy": "public",
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-23-19",
+    "run": "51481829369",
+    "theme": "Notre-Dame de Paris",
+    "title": "Why Notre-Dame Spits Rain From Stone Mouths",
+    "plot": "Follow a stream back from a gargoyle to the flying buttress of Notre-Dame in Paris. A cutaway shows why the same stones can protect a wall in two ways. Animated reconstruction. Scale and timing simplified.",
+    "last": "One arch braces the wall and carries the rain away.",
+    "opening": "Why does this stone monster spit rain off Notre-Dame?",
+    "status": "reserved"
   }
 ]
