@@ -304,5 +304,16 @@
     "publish_at": null,
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-24-19",
+    "run": "51680978439",
+    "theme": "Channel Tunnel",
+    "title": "Why the Channel Tunnel Has a Road Between Its Trains",
+    "plot": "Two rail tunnels and one narrow road. Follow the French service tunnel machine through wet chalk, then see where a door beside the tracks leads. Animated reconstruction. Scale and timing simplified.",
+    "last": "The first tunnel through became a way out.",
+    "opening": "Why is there a road between two railway tunnels under the English Channel?",
+    "status": "reserved"
   }
 ]
