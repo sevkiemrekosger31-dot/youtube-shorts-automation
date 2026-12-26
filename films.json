@@ -1,9 +1,12 @@
 [
  {
   "film": "burj_khalifa",
-  "status": "reserved",
+  "status": "uploaded",
   "day": "2026-12-26",
   "run": "52006400872",
-  "title": "How the Burj Khalifa Was Built: We Cut It Open From Top to Bottom"
+  "title": "How the Burj Khalifa Was Built: We Cut It Open From Top to Bottom",
+  "video_id": "G0_U4iW9P-I",
+  "publish_at": null,
+  "uploaded": "2026-12-26T21:03:53Z"
  }
 ]
