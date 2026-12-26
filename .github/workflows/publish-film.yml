@@ -1,0 +1,107 @@
+name: KarmaVibe films - one long video every 3 days
+# Three quiet checks a day, because GitHub often starts schedules hours late. The film is uploaded
+# early as private and YouTube itself opens it at 2 pm New York (9 pm Türkiye). No paid step here
+# unless a recording is missing.
+on:
+  schedule:
+    - cron: '23 3 * * *'
+      timezone: America/New_York
+    - cron: '23 7 * * *'
+      timezone: America/New_York
+    - cron: '23 11 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+    inputs:
+      film:
+        description: 'Film folder name. Empty means the next one in films/queue.json'
+        type: string
+        required: false
+        default: ''
+      publish:
+        description: 'Publish on YouTube now. Off means preview only.'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: karmavibe-films
+  cancel-in-progress: false
+jobs:
+  decide:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      film: ${{ steps.next.outputs.film }}
+      day: ${{ steps.next.outputs.day }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: films
+      - id: next
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ inputs.film }}
+        run: python3 films/common/release.py
+  film:
+    needs: decide
+    if: needs.decide.outputs.film != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      FILM: ${{ needs.decide.outputs.film }}
+      DAY: ${{ needs.decide.outputs.day }}
+      PUBLISH: ${{ (github.event_name == 'schedule' || inputs.publish == true) && 'true' || 'false' }}
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install drawing tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 libsndfile1 fontconfig gcc libc6-dev
+          python -m pip install -q --disable-pip-version-check -r films/requirements.txt
+      - name: Offline tests
+        run: python films/common/test_films.py
+      - name: Check the YouTube connection before the long work
+        if: env.PUBLISH == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python -c "from youtube import oauth; oauth(); print('YouTube connection works')"
+      - name: Fetch the saved recording, record only what is missing
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_VOICE_ID: ${{ secrets.FISH_VOICE_ID }}
+        run: |
+          python films/common/assets.py pull "$FILM"
+          python films/common/film.py "$FILM" voice
+      - name: Draw, mix and check the film
+        run: python films/common/film.py "$FILM" all
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: film-${{ env.FILM }}-${{ github.run_id }}
+          path: |
+            build/${{ env.FILM }}/film.mp4
+            build/${{ env.FILM }}/film.srt
+            build/${{ env.FILM }}/cover.jpg
+            build/${{ env.FILM }}/description.txt
+          retention-days: 5
+          compression-level: 0
+          if-no-files-found: error
+      - name: Upload once and confirm
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python films/common/publish.py

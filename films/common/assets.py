@@ -43,8 +43,13 @@ def push(slug, keep):
 
 
 def upcoming():
-    order = json.loads((ROOT / 'films/queue.json').read_text()); log = ROOT / '.karmavibe/films.json'
-    done = {r['film'] for r in json.loads(log.read_text())} if log.exists() else set()
+    order = json.loads((ROOT / 'films/queue.json').read_text())
+    try:
+        git('fetch', '--depth=1', 'origin', '+refs/heads/film-log:refs/remotes/origin/film-log')
+        rows = json.loads(git('show', 'origin/film-log:films.json'))
+    except subprocess.CalledProcessError:
+        rows = []
+    done = {r['film'] for r in rows}
     return [f for f in order if f not in done]
 
 
