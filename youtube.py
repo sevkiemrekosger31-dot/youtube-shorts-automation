@@ -14,8 +14,11 @@ def oauth():
  except Exception:raise RuntimeError('YouTube OAuth refresh failed. Check the KarmaVibe OAuth credentials.') from None
  return cred
 def description(d):
- parts=[d['plot'],'Sources:']+d['sources']+d.get('credits',[])+['Original educational short by KarmaVibe. AI-generated narration. Includes illustrative reconstructions.','#KarmaVibe #Engineering #Shorts']
- return '\n'.join(parts)[:4900]
+ from sequence import episode_intro
+ parts=[episode_intro(d),'','Sources:']+d['sources']+d.get('credits',[])+['Original educational short by KarmaVibe. AI-generated narration. Includes illustrative reconstructions.','#KarmaVibe #Engineering #Shorts']
+ text='\n'.join(parts)
+ if len(text.encode('utf-8'))>5000:raise ValueError('Description exceeds upload limit')
+ return text
 def prepare(d,privacy):
  assert privacy in ['public','private','unlisted']
  return dict(snippet=dict(title=d['title'].strip()+' #Shorts',description=description(d),categoryId='27',defaultLanguage='en',defaultAudioLanguage='en-US',tags=d['tags']+['KarmaVibe']),status=dict(privacyStatus=privacy,selfDeclaredMadeForKids=False,containsSyntheticMedia=True))

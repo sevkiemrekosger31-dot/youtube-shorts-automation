@@ -38,6 +38,13 @@ def fixture():
 
 
 class Recovery(unittest.TestCase):
+    def test_description_uses_only_this_build(self):
+        d = reserves.gateway()
+        self.assertEqual(sequence.episode_intro(d), d['plot'])
+        for bad in (None, '  ', '#Shorts', 'Follow the creation of a book at a medieval monastery.'):
+            d['plot'] = bad
+            self.assertEqual(sequence.episode_intro(d), ' '.join(line for _,line in d['scenes'][:3]))
+
     def test_recycled_puzzle_falls_through_inside_existing_budget(self):
         cut=fixture()
         prior=dict(title="Old title",opening=cut['scenes'][0][1].upper(),

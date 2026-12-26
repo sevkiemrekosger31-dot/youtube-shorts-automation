@@ -51,9 +51,28 @@ def check_arc(lines):
     require(len(lines[-1].split())<=16,'return to the opening detail concisely')
 
 
+def episode_intro(d):
+    """Use a relevant synopsis or the actual opening problem and consequence."""
+    lines = [line for _, line in d['scenes']]
+    def terms(text):
+        return set(re.findall(r"[a-z0-9]{4,}", text.casefold())) - {
+            'this','that','your','what','with','from','will','have','when',
+            'there','they','short','video','watch','about','only','just','then'}
+    plot = d.get('plot')
+    if (clean(plot, 420) and len(plot.split()) >= 8 and '#' not in plot
+            and len(terms(plot) & terms(' '.join(lines))) >= 2):
+        return plot.strip()
+    opening = ' '.join(line.strip() for line in lines[:3]).strip()
+    if not terms(opening):
+        raise SequenceError('No spoken opening for the description')
+    return opening
+
+
 def validate(d, custom=False):
     require(isinstance(d, dict) and d.get('verified') is True, 'unverified episode')
-    require(clean(d.get('title'), 85) and clean(d.get('plot'), 420 if custom else 320), 'invalid metadata')
+    require(clean(d.get('title'), 85), 'invalid title')
+    if d.get('plot') and isinstance(d['plot'], str) and d['plot'].strip():
+        require(clean(d['plot'], 420 if custom else 320), 'invalid metadata')
     rows = d.get('scenes')
     require(isinstance(rows, list) and MIN_SCENES <= len(rows) <= MAX_SCENES, 'need 15–21 directed scenes')
     scenes = []
@@ -73,7 +92,10 @@ def validate(d, custom=False):
         check_arc(lines)
     require(len(lines[-1].split())<=16 and not re.search(r'\b(subscribe|follow us|like and share)\b',
             ' '.join(lines),re.I), 'invalid callback')
-    out = dict(title=d['title'].strip(), plot=d['plot'].strip(), scenes=scenes)
+    plot = d.get('plot')
+    if not isinstance(plot, str) or not plot.strip():
+        plot = episode_intro(dict(scenes=scenes))
+    out = dict(title=d['title'].strip(), plot=plot.strip(), scenes=scenes)
     if custom:
         return out
     require(d.get('view') in VIEWS, 'unknown setting')
