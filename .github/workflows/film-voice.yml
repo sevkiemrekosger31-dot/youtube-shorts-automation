@@ -1,0 +1,39 @@
+name: KarmaVibe films - record narration once
+# Paid step. A chapter is sent only if its words changed; every take is saved and reused.
+on:
+  push:
+    branches: [main, claude/long-films]
+    paths: ['films/*/script.py', 'films/queue.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: karmavibe-film-voice
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q --disable-pip-version-check -c requirements.txt requests
+      - name: Record new chapters and save them
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_VOICE_ID: ${{ secrets.FISH_VOICE_ID }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # At most two films in one run, a second limit next to the one per film.
+          for film in $(python films/common/assets.py upcoming | cut -d' ' -f1-2); do
+            python films/common/assets.py pull "$film"
+            before=$(cat build/$film/voice/*.json 2>/dev/null | sha256sum || true)
+            python films/common/film.py "$film" voice
+            after=$(cat build/$film/voice/*.json | sha256sum)
+            if [ "$before" != "$after" ]; then python films/common/assets.py push "$film"; fi
+          done
