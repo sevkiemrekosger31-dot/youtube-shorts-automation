@@ -1,6 +1,6 @@
 import json, sys, research
 from sequence import SequenceError
-research.CALLS = 8
+research.CALLS = 9
 rows = {t['id']: dict(t, theme=t['structure']+' · '+t['angle']) for t in json.load(open('short_topics.json'))}
 for id in sys.argv[1:]:
     t = rows[id]; print('\n=====', t['theme'], flush=True)

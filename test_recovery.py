@@ -65,6 +65,8 @@ class Recovery(unittest.TestCase):
     def setUp(self):
         # Keep simulated model failures and upload markers out of production logs.
         self.messages=self.enterContext(redirect_stdout(StringIO()))
+        # These tests are about the paid writer. It only runs when no prepared Short is left.
+        self.enterContext(patch.object(research,'prepared',return_value=[]))
 
     def test_valid_plan_does_not_use_reserve(self):
         for category in research.catalog:
@@ -83,11 +85,14 @@ class Recovery(unittest.TestCase):
 
     def test_all_automatic_reserves_match_format_and_skip_duplicates(self):
         history=[dict(theme='Hoover Dam',status='uploaded')]
-        for name in (*vault.SHORTS,'Washington Monument','Taj Mahal','Steam engine',*featured.FILMS):
+        for name in (*(None for _ in vault.SHORTS),'Washington Monument','Taj Mahal','Steam engine',*featured.FILMS):
             d=research.standby(history)
-            self.assertEqual(d['theme'],name)
+            self.assertNotIn(d['theme'],[h['theme'] for h in history])
+            if name:self.assertEqual(d['theme'],name)
+            else:self.assertIn(d['theme'],vault.SHORTS)
+            low,high=(15,21) if name else (9,12)
+            name=d['theme']
             self.assertEqual(d['format'],'Build')
-            low,high=(9,12) if name in vault.SHORTS else (15,21)
             self.assertTrue(low<=len(d['scenes'])<=high)
             self.assertNotIn('congratulations',d['scenes'][-2][1].lower())
             history.append(dict(theme=name,status='reserved'))
@@ -216,19 +221,37 @@ class Recovery(unittest.TestCase):
         self.addCleanup(research.spent.clear)
         research.spent.clear()
         with patch.dict(os.environ,ANTHROPIC_API_KEY='test',CLAUDE_MODEL='claude-sonnet-4-6'), patch.object(research.time,'sleep'), \
-                patch('research.requests.post',side_effect=[busy,reply,reply]) as post, redirect_stdout(io.StringIO()) as log:
+                patch('research.requests.post',side_effect=[busy,reply,reply,reply]) as post, redirect_stdout(io.StringIO()) as log:
             self.assertEqual(research.ask('draft',shared='evidence'),dict(a=1))
             research.ask('check',shared='evidence')
+            research.ask('check',shared='evidence')
             with self.assertRaises(research.PlanError):
-                research.ask('third')
-        self.assertEqual(post.call_count,3)
+                research.ask('fourth')
+        self.assertEqual(post.call_count,4)
         blocks=post.call_args.kwargs['json']['messages'][0]['content']
         self.assertEqual([b['text'] for b in blocks],['evidence','check'])
         self.assertEqual(blocks[0]['cache_control'],{'type':'ephemeral'})
         self.assertEqual(post.call_args.kwargs['json']['tool_choice'],{'type':'tool','name':'save_short'})
         self.assertAlmostEqual(research.spent[0],(400*3+2000*3.75+1000*15)/1e6)
-        self.assertIn('Claude call 2/2',log.getvalue())
+        self.assertIn('Claude call 3/3',log.getvalue())
         self.assertIn('USD',log.getvalue())
+
+    def test_prepared_shorts_come_first_and_cost_nothing(self):
+        history=[dict(theme='Hoover Dam · something',opening='a',last='b')]
+        with patch.object(research,'prepared',side_effect=vault.ready), \
+             patch.object(research,'page',side_effect=AssertionError('fetch')), \
+             patch.object(research,'ask',side_effect=AssertionError('paid')):
+            for _ in range(min(6,len(vault.SHORTS))):
+                left=vault.ready(history)
+                d=research.episode(history)
+                self.assertEqual(d['theme'],left[0])
+                recent=[h['theme'].split(' · ')[0] for h in history[-5:]]
+                if any(t.split(' · ')[0] not in recent for t in left):
+                    self.assertNotIn(d['theme'].split(' · ')[0],recent)
+                history.append(dict(theme=d['theme'],title=d['title'],opening=d['scenes'][0][1],last=d['scenes'][-1][1]))
+        for file in Path(vault.ROOT/'shorts').glob('*.py'):
+            t=vault.BANK[file.stem]
+            self.assertIn(t['structure']+' · '+t['angle'],vault.SHORTS)
 
     def test_topic_bank(self):
         rows=json.loads(research.BANK.read_text(encoding='utf-8'))
