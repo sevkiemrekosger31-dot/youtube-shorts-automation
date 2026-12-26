@@ -413,7 +413,7 @@ KIND = {'Origins': 'It is a vehicle or an invention: show the one part that made
 def generate(kind, name, body, url, ask, topic=None):
     """One draft, one short check. Both see the same evidence, which the API can cache."""
     shared = rulebook(kind, name, body, topic)
-    draft = ask('Write the JSON for this Short. ' + KIND.get(kind, ''), max_tokens=2600, shared=shared)
+    draft = ask('Write the JSON for this Short. ' + KIND.get(kind, ''), max_tokens=3600, shared=shared)
     require(isinstance(draft,dict) and not draft.get('unsupported'), 'insufficient evidence')
     feedback=''
     try:
@@ -425,7 +425,7 @@ def generate(kind, name, body, url, ask, topic=None):
         feedback='Repair this issue: '+str(e)+'. '
     review = ask(feedback + """Check the draft against EVIDENCE and the rules: every number and claim, both cause and effect pairs, the opening, the loop at the end, and whether each row draws what its line says. Return only {"verified":false} if a claim has no support and cannot be fixed. Otherwise return {"verified":true,"changes":{}} and put into changes only the complete top-level keys that need a correction. No other text.
 DRAFT:
-""" + json.dumps(draft,ensure_ascii=False,separators=(',',':')), max_tokens=2600, shared=shared)
+""" + json.dumps(draft,ensure_ascii=False,separators=(',',':')), max_tokens=3600, shared=shared)
     final = tidy(reviewed_plan(draft, review))
     out = validate(final)
     check_sources(final,body)

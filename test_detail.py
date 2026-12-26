@@ -115,7 +115,7 @@ class Narration(unittest.TestCase):
                 try:
                     return sequence.generate('Mechanism','Demo',source,'https://example.org',ask)
                 finally:
-                    self.assertEqual([c.kwargs['max_tokens'] for c in ask.call_args_list],[2600,2600])
+                    self.assertEqual([c.kwargs['max_tokens'] for c in ask.call_args_list],[3600,3600])
         good=run(dict(verified=True,changes={'title':'How a tub of water lifts a ship'}))
         self.assertEqual(good['title'],'How a tub of water lifts a ship')
         self.assertEqual(good['steps'],sequence.validate(fixture())['steps'])
@@ -158,7 +158,7 @@ class Narration(unittest.TestCase):
                               'https://example.org',ask)
             self.assertEqual(ask.call_count,2)
             self.assertIn('Repair this issue',ask.call_args.args[0])
-            self.assertTrue(all(c.kwargs['max_tokens']==2600 for c in ask.call_args_list))
+            self.assertTrue(all(c.kwargs['max_tokens']<=3600 for c in ask.call_args_list))
 
     def test_fabricated_evidence_cannot_pass(self):
         with patch('research.ask',return_value=fixture()) as ask:

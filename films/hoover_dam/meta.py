@@ -1,0 +1,18 @@
+META = dict(
+    theme='Hoover Dam', engine='eng2', scenes=('sc1', 'sc2'),
+    title='How the Hoover Dam Was Built: We Cut It Open From Crest to Bedrock',
+    blurb="If the Hoover Dam had been poured in one piece, engineers calculated that its concrete would need 125 years to cool. And before the first bucket, somebody had to move the Colorado River out of the way. We slice the dam open, from the road on top to the bedrock, and follow how it was built, step by step, in animated cross-sections.",
+    questions=('How a wild river was sent through four tunnels in solid rock', 'Why the dam is an arch and a gravity wall at the same time', 'How ice water and 582 miles of pipe cooled the concrete', 'What the official death count leaves out'),
+    chapters=dict(opening='The concrete that would still be hot', river='A river nobody could trust', tunnels='First, move the river', jumbo='Thirty drills on one truck', switch='The day the river moved', scalers='The men on the ropes', shape='Two dams in one',
+                  heat='The 125-year problem', buckets='A bucket every 78 seconds', people='The people who built it', water='Follow the water', spillway='The emergency exit', timeline='Five years, start to finish', lake='The lake today', closing='What should we cut open next?'),
+    sources=('Hoover Dam facts, U.S. Bureau of Reclamation: https://www.usbr.gov/lc/hooverdam/faqs/damfaqs.html',
+             'Tunnels, towers, penstocks and spillways, Reclamation: https://www.usbr.gov/lc/hooverdam/faqs/tunlfaqs.html',
+             'Boulder Canyon Project history, Reclamation: https://www.usbr.gov/projects/pdf.php?id=77',
+             'The concrete, Reclamation: https://www.usbr.gov/lc/hooverdam/History/essays/concrete.html',
+             'Fatalities, Reclamation: https://www.usbr.gov/lc/hooverdam/history/essays/fatal.html',
+             'Building Hoover Dam, National Park Service: https://www.nps.gov/articles/-the-greatest-dam-in-the-world-building-hoover-dam-teaching-with-historic-places.htm',
+             'Hoover Dam, PBS American Experience, transcript (jumbo, tunnel air, strike, Black workers, 78 seconds): https://www.pbs.org/wgbh/americanexperience/media/pdf/transcript/Hoover_dam_transcript.pdf',
+             'Lake Mead daily elevation, Reclamation, provisional data: https://www.usbr.gov/lc/region/g4000/riverops/HOVR_FB_LastSevenDays_Daily.html'),
+    note='Drawings are simplified cross-sections made for this film, not engineering plans. The year 2060, the size of the rock cube and of the ice cube, and the distance from the lake to the spillway lip are our own math from published figures. Some figures differ between sources and are rounded. Narration is AI-generated.',
+    hashtags=('#HooverDam', '#Engineering', '#HowItWasBuilt'),
+    tags=['Hoover Dam', 'how the Hoover Dam was built', 'Hoover Dam construction', 'Colorado River', 'Lake Mead', 'arch gravity dam', 'how dams work', 'Black Canyon', 'high scalers', 'megastructures', 'engineering documentary', 'cross section', 'Nevada', 'civil engineering', 'American history', 'KarmaVibe'])
