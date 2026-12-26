@@ -336,5 +336,16 @@
     "publish_at": null,
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-26-08",
+    "run": "51972856174",
+    "theme": "Safety bicycle",
+    "title": "How a Chain Made the Giant Front Wheel Disappear",
+    "plot": "Track one link from the pedals to the rear hub. The gearing in this working model illustrates a two-to-one ratio, not the exact tooth counts of an original Rover. Animated reconstruction. Scale and timing simplified.",
+    "last": "The chain gave you distance without putting you way up in the air.",
+    "opening": "Why did bicycles once need a front wheel this big?",
+    "status": "reserved"
   }
 ]
