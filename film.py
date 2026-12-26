@@ -283,7 +283,11 @@ def sound(d,test=False):
  mix[-10000:]*=np.linspace(1,0,10000)
  wavfile.write('mix.wav',R,np.int16(31000*np.tanh(mix*1.2)))
 if __name__=='__main__':
- if sys.argv[1] in ('plan','brooklyn-preview'):plan()
+ if sys.argv[1] in ('plan','brooklyn-preview'):
+  plan()
+  from vault import ready
+  left=len(ready(read()+[json.load(open('episode.json'))]))
+  print(f'{"::warning::" if left<7 else ""}{left} prepared Shorts left after this one',flush=True)
  elif sys.argv[1]=='test':sound(pilot,True)
  else:
   data=json.load(open('episode.json'))

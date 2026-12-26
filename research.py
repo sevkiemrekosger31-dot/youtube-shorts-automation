@@ -351,7 +351,6 @@ def episode(h):
     # Shorts prepared in advance come first: they were drawn and looked at, and they need no Claude request.
     from vault import short
     waiting=prepared(h)
-    if len(waiting)<7:print(f'::warning::Only {len(waiting)} prepared Shorts left. See shorts/GUIDE.md',flush=True)
     for theme in waiting:
         try:
             cut=original_cut(short(theme),h)
