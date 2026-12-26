@@ -1,9 +1,22 @@
-"""Four hand-written Shorts in the current format: a bridge, a dam, a tower and a machine.
+"""Ready Shorts in the current format: written, drawn and looked at before release, so they cost no API request.
 
-They cost nothing. The planner uses one when no generated script passes its checks, and the tests draw them.
+The first four live here. All others are files in shorts/, one per angle of short_topics.json (see shorts/GUIDE.md).
+The planner takes the next unused one, and pays for a generated script only when none is left.
+
+python vault.py check                 test every ready Short
+python vault.py sheet ID OUT.jpg [N]  free contact sheet of one Short, N moments per scene
+python vault.py left                  how many are still unused
 """
-from director import JOIN
+import json
+import runpy
+import sys
+from pathlib import Path
+
+from director import JOIN, structure as base
 from sequence import check_release, validate
+
+ROOT = Path(__file__).resolve().parent
+BANK = {t['id']: t for t in json.loads((ROOT/'short_topics.json').read_text(encoding='utf-8'))}
 
 SHORTS = {}
 
@@ -23,6 +36,21 @@ def add(structure, angle, category, title, plot, view, sources, tags, script, ta
         d['shot_plan'].append([mode, cue])
         d['steps'].append([action, *(int(p) if p.isdigit() else p.split() for p in parts)])
     SHORTS[d['theme']] = d
+
+
+def topic(id, title, plot, view, sources, tags, script, takes, risk, links, focus, size=None, film=None):
+    """One Short from shorts/. The structure, the angle and the category come from its row in the topic bank."""
+    t = BANK[id]
+    add(t['structure'], t['angle'], t['kind'], title, plot, view, sources, tags, script, takes, risk, links, focus,
+        size, film or t.get('film'))
+
+
+def ready(history):
+    """Unused Shorts, best first. The same structure waits until five others have been published."""
+    used = {r.get('theme') for r in history}
+    recent = {base(r.get('theme')) for r in [r for r in history if r.get('theme')][-5:]}
+    fresh = [t for t in SHORTS if t not in used]
+    return sorted(fresh, key=lambda t: base(t) in recent)
 
 
 def short(theme):
@@ -131,3 +159,35 @@ follow|hang|lower|block brass 42 560 50 120 2 586|cable steel 65 330 2 232 2 588
 follow|wheels turn|spin|wheel copper 80 280 94 94 2 466
 detail|gears climb|spin|gear brass 151 640 36 36 2 382
 """, 'only have to nudge it', [['the ship floats in', 'pushes exactly its own weight'], ['the two sides balance', 'the wheels turn']], 1)
+
+
+# In the order of the topic bank, so that the strongest hooks come first.
+for _id in BANK:
+    if (ROOT/'shorts'/f'{_id}.py').exists():
+        runpy.run_path(str(ROOT/'shorts'/f'{_id}.py'), dict(topic=topic))
+
+
+def draw(theme, out, moments=3):
+    import os
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        d = short(theme)
+        (Path(tmp)/'episode.json').write_text(json.dumps(dict(d, beats=d['scenes'])))
+        out = Path(out).resolve()
+        for command in (['film.py', 'draft'], ['cutaway.py', 'sheet', str(out), str(moments)]):
+            subprocess.run([sys.executable, str(ROOT/command[0]), *command[1:]], cwd=tmp, check=True,
+                           env=dict(os.environ, PYTHONPATH=str(ROOT)), stdout=subprocess.DEVNULL)
+
+
+if __name__ == '__main__':
+    names = {next((i for i, t in BANK.items() if t['structure']+JOIN+t['angle'] == theme), theme): theme for theme in SHORTS}
+    if sys.argv[1] == 'sheet':
+        draw(names[sys.argv[2]], sys.argv[3], int((sys.argv[4:] or [3])[0]))
+    elif sys.argv[1] == 'left':
+        log = ROOT/'.karmavibe/history.json'
+        print(len(ready(json.loads(log.read_text()) if log.exists() else [])))
+    else:
+        for name, theme in names.items():
+            d = short(theme)
+            print('ok', name, sum(len(line.split()) for _, line in d['scenes']), 'words')

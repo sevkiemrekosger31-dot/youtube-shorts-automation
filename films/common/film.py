@@ -128,6 +128,10 @@ def main():
         simulate(); st = Studio(); step = float(args[0]) if args else 4.; shots = [(i, t) for i, S in st.T.items() for t in st.np.arange(step * .6, S['n'] / 30 - .2, step)]
         for k in range(0, len(shots), 48): st.sheet(shots[k:k + 48], B / 'frames' / f'sheet{k // 48}.jpg', 6, .25)
         print(len(shots), 'frames in', B / 'frames')
+    elif cmd == 'lines':     # one still per spoken line, just before it ends: do words and picture agree?
+        simulate(); st = Studio(); shots = [(i, min(b - .05, S['n'] / 30 - .1)) for i, S in st.T.items() for a, b in S['q']]
+        for k in range(0, len(shots), 42): st.sheet(shots[k:k + 42], B / 'frames' / f'lines{k // 42}.jpg', 6, .25)
+        print(len(shots), 'lines in', B / 'frames')
     elif cmd == 'one': Studio().render(args[0])
     elif cmd == 'render': render(args)
     elif cmd == 'mix': subprocess.run([sys.executable, str(FILM / 'music.py')], cwd=B, check=True)

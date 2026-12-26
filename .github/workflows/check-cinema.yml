@@ -5,6 +5,7 @@ name: Check films offline
     paths:
       - '*.py'
       - 'specials/**'
+      - 'shorts/**'
       - 'short_topics.json'
       - '.github/workflows/check-cinema.yml'
       - '.github/workflows/generate-short.yml'

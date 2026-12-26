@@ -1,4 +1,5 @@
 """Offline contract tests for normal planning, reserve selection and speech."""
+import os
 import contextlib
 import copy
 from io import StringIO
@@ -36,7 +37,7 @@ class Narration(unittest.TestCase):
           'Steam engine','Panama Canal','Empire State Building')]
         with tempfile.TemporaryDirectory() as temp, contextlib.chdir(temp), \
                 patch('film.read',return_value=history), patch('sys.argv',['film.py','plan']), \
-                patch.object(research,'topics',return_value=[]), \
+                patch.object(research,'topics',return_value=[]), patch.object(research,'prepared',return_value=[]), patch.dict(os.environ,SHORTS_WRITER='api'), \
                 patch.object(research,'page',side_effect=AssertionError('unexpected fetch')), \
                 patch.object(research,'ask',side_effect=AssertionError('unexpected paid generation')):
             titles=set()
@@ -72,7 +73,7 @@ class Narration(unittest.TestCase):
         history=[dict(series='kv-doc',status='uploaded',theme=name) for name in catalog]
         with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp), \
                 patch('film.read',return_value=history), patch('sys.argv',['film.py','plan']), \
-                patch.object(research, 'topics', return_value=[]), \
+                patch.object(research, 'topics', return_value=[]), patch.object(research,'prepared',return_value=[]), patch.dict(os.environ,SHORTS_WRITER='api'), \
                 patch.object(research, 'page', side_effect=AssertionError), \
                 patch.object(research, 'ask', side_effect=AssertionError):
             for hour, expected in [('08','Safety bicycle'),('19','Stone arch')]:
@@ -87,8 +88,10 @@ class Narration(unittest.TestCase):
                 self.assertGreaterEqual(len(d['sources']),2)
                 self.assertNotIn('shots',d)
                 history.append(dict(series='kv-doc',theme=expected,slot=key,status='uploaded'))
-            for name in vault.SHORTS:
-                self.assertEqual(research.standby(history)['theme'],name)
+            for _ in vault.SHORTS:
+                name=research.standby(history)['theme']
+                self.assertIn(name,vault.SHORTS)
+                self.assertNotIn(name,[h['theme'] for h in history])
                 history.append(dict(theme=name,status='uploaded'))
             with self.assertRaises(RuntimeError):
                 research.standby(history)
@@ -111,11 +114,14 @@ class Narration(unittest.TestCase):
                     for shot,(action,*parts) in zip(d.pop('shot_plan'),d.pop('steps'))]
         source='Steam pushes a piston. Energy stored in the flywheel. A piston inside a cylinder.'
         def run(review):
-            with patch('research.ask',side_effect=[d,review]) as ask:
+            with patch('research.ask',side_effect=[d,review,review]) as ask:
                 try:
                     return sequence.generate('Mechanism','Demo',source,'https://example.org',ask)
                 finally:
-                    self.assertEqual([c.kwargs['max_tokens'] for c in ask.call_args_list],[3600,3600])
+                    # A third request only repairs a format rule after the facts were approved.
+                    calls=3 if review.get('verified') is True and review.get('changes') and 'title' not in review['changes'] else 2
+                    self.assertLessEqual(ask.call_count,calls)
+                    self.assertEqual({c.kwargs['max_tokens'] for c in ask.call_args_list},{3600})
         good=run(dict(verified=True,changes={'title':'How a tub of water lifts a ship'}))
         self.assertEqual(good['title'],'How a tub of water lifts a ship')
         self.assertEqual(good['steps'],sequence.validate(fixture())['steps'])

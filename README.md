@@ -58,13 +58,14 @@ Sürüm geri alınacaksa ilgili kod değişikliğini ayrı bir PR ile geri alın
 
 Bir Short en fazla bir dakikadır ve küçük bir keyif sunar: imkânsız gibi görünen bir giriş cümlesi, ardından bir veya iki şaşırtıcı bilgi ve bunların fiziksel nedeni. Kurallar `director.py` içindedir: 9–12 sahne, 95–145 kelime, en çok 60 saniye ses, tek soru, ilk üç cümlede bir sayı ve ilk görüntüye dönen bir son cümle.
 
-- **Konu bankası:** `short_topics.json`. Her satır bir yapının tek bir küçük açısıdır: giriş iddiası, anlatılacak bilgi, nedeni, kaynak adresi ve kaynakta geçmesi gereken ifadeler (`proof`). Kaynakta bu ifadeler yoksa konu ücretsiz olarak atlanır. Kullanılan açı `Yapı · açı` adıyla kayda geçer, aynı yapı başka bir açıyla dönebilir. İsteğe bağlı `film` alanı uzun filmin adresini açıklamaya ekler. Banka bitince `research.py` içindeki makale listesi kullanılır.
+- **Hazır bölümler:** `shorts/` klasöründeki her dosya bitmiş bir Short'tur: metni, çizimi ve kaynakları önceden hazırlanıp gözle kontrol edilmiştir. Sistem her yayında sıradaki kullanılmamış bölümü alır. Kalan sayı: `python vault.py left`. Yeni bölüm yazma kuralları `shorts/GUIDE.md` içindedir ve stoku Claude'daki zamanlanmış görev doldurur.
+- **Konu bankası:** `short_topics.json`. Her satır bir yapının tek bir küçük açısıdır. Kullanılan açı `Yapı · açı` adıyla kayda geçer, aynı yapı ancak başka beş yayından sonra başka bir açıyla döner. İsteğe bağlı `film` alanı uzun filmin adresini açıklamaya ekler.
 - **Görüntü:** `cutaway.py`, uzun filmlerin çizim motoruyla (`films/common/eng.py`) dikey kesit animasyonu çizer. 1080x1920, 30 kare. Eski 3D bölümler `theatre.py` ile çizilmeye devam eder.
-- **Hazır bölümler:** `vault.py` içindeki dört bölüm ücretsizdir ve üretim denetimden geçmezse devreye girer. `specials/burj_piles` elle hazırlanmış Burj Khalifa bölümüdür.
+- **Elle hazırlanmış özel bölüm:** `specials/burj_piles` (Burj Khalifa).
 - **Elle başlatma:** Actions → *KarmaVibe - How It Was Built* → Run workflow, `episode` alanına `burj-khalifa`. `test_only` açıkken yalnızca önizleme üretilir. Alan boşsa ve zamanlanmış çalışmalarda sıradaki konu işlenir.
 
 ## Maliyet sınırları
 
-Her çalışma en çok iki Claude isteği (taslak ve kısa kontrol) ve en çok iki seslendirme isteği yapar. Kayıtta her isteğin token veya bayt sayısı ile yaklaşık dolar tutarı görünür. Seslendirmede ilk seçenek kelime zamanlarını da veren Fish Audio S3 Pro’dur. OpenAI sesi yalnızca yedektir ve 6 Ocak 2027’den itibaren hiç denenmez, o tarihten sonra yedek ikinci bir Fish isteğidir. Kelime zamanları gelmezse yerel `faster-whisper` kullanılır.
+Shorts metni için API ücreti ödenmez, bölümler önceden hazırdır. Tek ücret seslendirmedir: Short başına yaklaşık 1 sent, çalışma başına en çok iki istek. Ücretli Claude yazarı kapalıdır, çünkü 27 Aralık 2026'daki 7 denemenin hiçbiri kontrolden geçmedi. Açmak için `SHORTS_WRITER=api` gerekir. Seslendirmede ilk seçenek kelime zamanlarını da veren Fish Audio S3 Pro’dur. OpenAI sesi yalnızca yedektir ve 6 Ocak 2027’den itibaren hiç denenmez, o tarihten sonra yedek ikinci bir Fish isteğidir. Kelime zamanları gelmezse yerel `faster-whisper` kullanılır.
 
 Ücretsiz taslak için boş bir klasörde: `film.py plan` (`EPISODE=burj-khalifa`), `film.py draft`, `render`, `finish`. Yalnızca kareleri görmek için `cutaway.py sheet kareler.jpg`.
