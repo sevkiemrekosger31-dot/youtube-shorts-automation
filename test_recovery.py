@@ -174,6 +174,14 @@ class Recovery(unittest.TestCase):
             with self.assertRaises(research.PlanError):
                 research.parse_reply(reply)
 
+    def test_answer_arrives_as_a_form(self):
+        reply=dict(stop_reason='tool_use',content=[dict(type='tool_use',input=dict(notes='none',verified=True,
+            changes=dict(takes='[["detail","the","reveal",0]]',title='New')))])
+        self.assertEqual(research.parse_reply(reply),dict(verified=True,changes=dict(takes=[['detail','the','reveal',0]],title='New')))
+        plain=lambda **form:research.parse_reply(dict(stop_reason='tool_use',content=[dict(type='tool_use',input=form)]))
+        self.assertEqual(plain(notes='none',verified=True),dict(verified=True,changes={}))
+        self.assertEqual(plain(verified=False),dict(verified=False))
+
     def test_failed_topic_never_costs_a_second_script(self):
         def paid(*args,**kwargs):
             research.spent.append(.02)
@@ -217,6 +225,7 @@ class Recovery(unittest.TestCase):
         blocks=post.call_args.kwargs['json']['messages'][0]['content']
         self.assertEqual([b['text'] for b in blocks],['evidence','check'])
         self.assertEqual(blocks[0]['cache_control'],{'type':'ephemeral'})
+        self.assertEqual(post.call_args.kwargs['json']['tool_choice'],{'type':'tool','name':'save_short'})
         self.assertAlmostEqual(research.spent[0],(400*3+2000*3.75+1000*15)/1e6)
         self.assertIn('Claude call 2/2',log.getvalue())
         self.assertIn('USD',log.getvalue())

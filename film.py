@@ -43,6 +43,8 @@ def plan():
  d['beats']=d['scenes']
  write(d,'episode.json')
  print(d['title'])
+ for n,(label,line) in enumerate(d['scenes'],1):print(f'  {n}. [{label}] {line}')
+ print('EPISODE '+json.dumps(d,ensure_ascii=False,separators=(',',':')),flush=True)
 OPENAI_ENDS=date(2027,1,6)     # OpenAI switches gpt-4o-mini-tts off on this day
 VOICE_REQUESTS=2               # hard limit of paid narration requests per run
 FISH_USD=15/1e6                # S3 Pro, per UTF-8 byte of text
