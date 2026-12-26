@@ -352,5 +352,16 @@
     "publish_at": null,
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-26-19",
+    "run": "52012914803",
+    "theme": "Golden Gate Bridge · it sinks on purpose",
+    "title": "Why the Golden Gate Bridge Is Allowed to Sink 11 Feet",
+    "plot": "The road on the Golden Gate Bridge can drop almost eleven feet, and that is exactly how it was designed. Simplified cross-section, not to scale.",
+    "last": "So when the road sinks, nothing's broken. It's just hanging there.",
+    "opening": "This road can sink almost eleven feet, and nobody panics.",
+    "status": "reserved"
   }
 ]
