@@ -29,11 +29,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # At most two films in one run, a second limit next to the one per film.
-          for film in $(python films/common/assets.py upcoming | cut -d' ' -f1-2); do
+          # At most two new recordings in one run, a second limit next to the one per film.
+          paid=0
+          for film in $(python films/common/assets.py upcoming); do
+            if [ "$paid" -ge 2 ]; then break; fi
             python films/common/assets.py pull "$film"
             before=$(cat build/$film/voice/*.json 2>/dev/null | sha256sum || true)
             python films/common/film.py "$film" voice
             after=$(cat build/$film/voice/*.json | sha256sum)
-            if [ "$before" != "$after" ]; then python films/common/assets.py push "$film"; fi
+            if [ "$before" != "$after" ]; then python films/common/assets.py push "$film"; paid=$((paid+1)); fi
           done

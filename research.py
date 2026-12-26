@@ -156,6 +156,8 @@ def parse_reply(reply):
     form = next((p['input'] for p in reply['content'] if p['type'] == 'tool_use'), None)
     if form is not None:
         check(isinstance(form, dict), 'expected JSON object')
+        if form.get('notes'):
+            print('Note:', ' '.join(str(form['notes']).split())[:600], flush=True)
         form = loosen({k: v for k, v in form.items() if k != 'notes'})
         # A complete form with an explicit approval and an untouched changes field means: nothing to change.
         return dict(form, changes={}) if form == {'verified': True} else form
@@ -234,7 +236,7 @@ def validate_plan(d):
     return scenes, parts, focus
 
 
-CALLS=2                                                    # hard limit of paid Claude requests per run
+CALLS=3                                                    # hard limit of paid Claude requests per run
 PRICE={'haiku':(1.,5.),'sonnet':(3.,15.),'opus':(5.,25.)}     # USD per million tokens, input and output
 spent=[]
 
@@ -340,8 +342,28 @@ def attempt(kind,name,h,topic=None):
         print('Skipped',(topic or {}).get('theme') or name,reason,flush=True)
 
 
+def prepared(h):
+    from vault import ready
+    return ready(h)
+
+
 def episode(h):
-    # A run may pay for one draft and one check. Subjects without evidence are skipped before that.
+    # Shorts prepared in advance come first: they were drawn and looked at, and they need no Claude request.
+    from vault import short
+    waiting=prepared(h)
+    if len(waiting)<7:print(f'::warning::Only {len(waiting)} prepared Shorts left. See shorts/GUIDE.md',flush=True)
+    for theme in waiting:
+        try:
+            cut=original_cut(short(theme),h)
+        except (PlanError,SequenceError) as e:
+            print('Skipped',theme,e,flush=True)
+            continue
+        print('Prepared short:',theme,flush=True)
+        return cut
+    if os.environ.get('SHORTS_WRITER')!='api':
+        # The paid writer passed none of its 7 trials on December 27, 2026, so it is off. Older reviewed reserves follow.
+        return original_cut(standby(h),h)
+    # A run may pay for one script. Subjects without evidence are skipped before that.
     bank=topics(h)
     for topic in bank[:8]:
         print('Topic:',topic['theme'],flush=True)

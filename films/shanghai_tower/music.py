@@ -1,0 +1,91 @@
+"""Score and effects of the Shanghai Tower film."""
+from score import *
+MOOD=dict(acilis='a',fikir='b',ruzgar='a',burulma='b',cift='z',cukur='s',temel='z',iskelet='b',gevsek='b',cephe='a',insan='s',sarkac='a',icerisi='z',bos='s',takvim='a',kapanis='z')
+PULSE=dict(acilis=.5,fikir=.5,ruzgar=.8,burulma=.7,cift=.6,cukur=.3,temel=1.,iskelet=.8,gevsek=.4,cephe=.8,insan=.2,sarkac=.7,icerisi=.9,bos=.2,takvim=1.,kapanis=.5)
+music(MOOD,PULSE); cuts()
+L=lambda i,k:e(i,k)-q(i,k)
+# opening: down into the mud, up into the wind, then the cut
+put(F,boom(2.6),.15,.7); put(F,rumble(2.6),q('acilis',0)+L('acilis',0)*.62,.6); put(F,sea(4),q('acilis',1),.25); put(F,wind(L('acilis',2)+2),q('acilis',2)-.4,.5); put(F,whoosh(2.4,200,3500),q('acilis',3)+1.4,.6)
+for k in range(3): put(F,pop(72+k*4),q('acilis',4)+L('acilis',4)*(.02+.33*k),.5)
+put(F,whoosh(3.,200,5000),q('acilis',5)+.5,.9); put(F,boom(3.),e('acilis',5)+.3,1.)
+# idea
+put(F,boom(1.2),q('fikir',0)+.5,.35); put(F,boom(1.2),q('fikir',0)+.9,.35); put(F,whoosh(2.2,200,3000),q('fikir',0)+L('fikir',0)*.62,.6)
+for k,d in((1,.7),(2,.6)): put(F,clank(k),q('fikir',k)+d,.5)
+put(F,whoosh(1.8,150,2500),q('fikir',3)+.4,.5); put(F,rumble(2.2,60,300),q('fikir',4)+1.,.35); put(F,whoosh(2.2,200,4000),q('fikir',5)+L('fikir',5)*.24,.6); put(F,boom(2.),q('fikir',6),.7)
+# wind
+put(F,wind(q('ruzgar',3)-SC['ruzgar']['off']),SC['ruzgar']['off'],.55); put(F,wind(e('ruzgar',4)-q('ruzgar',4)+1),q('ruzgar',4)-.2,.45)
+for k in range(5): put(F,boom(.9),q('ruzgar',3)+1.1+k*1.16,.35)
+for k in range(9): put(F,boom(.5),q('ruzgar',4)+.8+k*.62+.21*(k%3),.14,(k%3-1)*.6)
+put(F,rumble(2.6,50,220),q('ruzgar',5)+L('ruzgar',5)*.2,.4)
+# how far to turn
+put(F,wind(q('burulma',1)-SC['burulma']['off']),SC['burulma']['off'],.5)
+for k,v in enumerate((0,.38,.52,.66,.82)): put(F,clank(k%4),q('burulma',1)+L('burulma',1)*v+.1,.5,(k-2)*.3)
+put(F,boom(1.6),q('burulma',2)+L('burulma',2)*.74,.6); put(F,pop(84),q('burulma',3)+1.1,.7); put(F,whoosh(1.8,300,3000),q('burulma',4)+.8,.4); put(F,boom(1.8),q('burulma',5)+L('burulma',5)*.42,.7)
+for k in range(12): put(F,clank(k%4)*.5,q('burulma',6)+.8+k*.15,.35,(k%3-1)*.4)
+put(F,boom(1.6),q('burulma',6)+L('burulma',6)*.4,.6)
+# two buildings
+put(F,whoosh(2.2,300,6000),q('cift',0)+.2,.9)
+for k,d in((1,.8),(2,.5),(3,.5)): put(F,pop(74+k*3),q('cift',k)+d,.5)
+for k in range(9): put(F,pop(79+k%5*2),q('cift',4)+1.7+k*.12,.3,(k%3-1)*.4)
+for k in range(21): put(F,pop(70+k%7*2),q('cift',5)+.2+k*.076,.22,(k%5-2)*.3)
+put(F,wind(5),q('cift',6)+L('cift',6)*.5,.3)
+# the hole
+put(F,rumble(2.2),q('cukur',0)+.4,.5); put(F,rumble(2.,60,400),q('cukur',1)+L('cukur',1)*.42,.5); put(F,sea(3.4),q('cukur',1)+L('cukur',1)*.42+1.6,.45)
+for k in range(12): put(F,boom(.6),q('cukur',2)+1.1+k*L('cukur',2)*.052,.22,(k%3-1)*.5)
+put(F,boom(2.),q('cukur',2)+L('cukur',2)*.72,.6); put(F,rumble(2.4,35,150),q('cukur',3)+L('cukur',3)*.22,.6); put(F,boom(1.6),q('cukur',3)+L('cukur',3)*.5,.6); put(F,rumble(2.8,50,360),q('cukur',4)+.2,.5); put(F,rumble(2.2,30,140),q('cukur',5)+.6,.8); put(F,clank(3),q('cukur',5)+1.2,.3); put(F,sea(4),q('cukur',6)+.6,.35)
+for k in range(9): put(F,bubble(),q('cukur',6)+.7+k*.35,.45,(k%3-1)*.4)
+# foundation
+for k in range(24): put(F,boom(.4),q('temel',0)+1.1+k*.055,.10); put(F,pop(70+k%5*2),q('temel',0)+1.6+k*.09,.22,(k%5-2)*.3)
+put(F,boom(1.2),q('temel',1)+1.5,.5); put(F,rumble(3.,45,190),q('temel',2)+L('temel',2)*.34,.55); put(F,boom(1.6),q('temel',3)+.6,.6); put(F,boom(1.4),q('temel',3)+L('temel',3)*.62,.4); put(F,rumble(3.,40,170),q('temel',4)+.3,.6); put(F,boom(1.4),q('temel',5)+L('temel',5)*.6,.5); put(F,rumble(1.6,80,600),q('temel',5)+L('temel',5)*.76,.6)
+put(F,rumble(L('temel',6)+.4,35,170),q('temel',6),.7)
+for k in range(14): put(F,tick()*2,q('temel',6)+.6+k*L('temel',6)/15,.6)
+for k in range(24): put(F,bubble(),q('temel',7)+L('temel',7)*.5+k*.083,.35,(k%5-2)*.3)
+# frame
+put(F,rumble(2.6,60,300),q('iskelet',0),.4)
+for k in range(9): put(F,clank(k%4),q('iskelet',0)+L('iskelet',0)*.62+k*.09,.4,(k%3-1)*.4)
+put(F,clank(1),q('iskelet',1)+L('iskelet',1)*.45,.6); put(F,wind(3.6),q('iskelet',2)+L('iskelet',2)*.4,.45)
+for k in range(8): put(F,boom(.6),q('iskelet',3)+.5+k*.13,.25,(k%3-1)*.5)
+put(F,clank(),q('iskelet',4)+.3,.7); put(F,rumble(1.4,40,160),q('iskelet',4)+L('iskelet',4)*.55,.5)
+for k in range(8): put(F,clank(k%4),q('iskelet',5)+L('iskelet',5)*.3+k*L('iskelet',5)*.0875,.5,(k%2-.5))
+# loose joints
+put(F,rumble(L('gevsek',1),30,120),q('gevsek',1),.55); put(F,clank(3),q('gevsek',1)+L('gevsek',1)*.68,.8); put(F,clank(),q('gevsek',2)+.3,.7); put(F,clank(1),q('gevsek',3)+L('gevsek',3)*.32,.5); put(F,clank(2),q('gevsek',3)+L('gevsek',3)*.58,.5)
+for k in range(5): put(F,fire()*.4,q('gevsek',4)+L('gevsek',4)*.5+k*.3,.4)
+put(F,boom(2.),q('gevsek',4)+L('gevsek',4)*.62,.8)
+# curtain
+put(F,whoosh(1.6,150,2500),q('cephe',0)+L('cephe',0)*.62,.7); put(F,wind(3.6),q('cephe',1),.4); put(F,boom(1.),q('cephe',2)+.9,.4)
+for k in range(9): put(F,clank(3)*.4,q('cephe',2)+L('cephe',2)*.45+k*.06,.4)
+put(F,whoosh(2.2,300,2500),q('cephe',3)+.2,.5)
+for k in range(12): put(F,clank(k%4)*.6,q('cephe',4)+.2+k*L('cephe',4)*.035,.45,(k%3-1)*.4)
+for k in range(24): put(F,pop(80+k%4*3),q('cephe',4)+L('cephe',4)*.6+k*.09,.18,(k%5-2)*.3)
+put(F,clank(1),q('cephe',5)+.4,.6); put(F,wind(2.6),q('cephe',5)+L('cephe',5)*.45,.45); put(F,rumble(3.,50,200),q('cephe',6)+L('cephe',6)*.42,.4)
+for k in range(40): put(F,pop(78+k%6*2),q('cephe',7)+.3+k*.045,.18,(k%5-2)*.3)
+for k in range(15): put(F,pop(91),q('cephe',8)+L('cephe',8)*.42+k*.1,.22,(k%5-2)*.35)
+# climbers: wind only
+put(F,wind(q('insan',4)-SC['insan']['off']),SC['insan']['off'],.4)
+for k in range(12): put(F,tick()*1.5,q('insan',1)+.3+k*.42,.5,(k%2-.5)*.4)
+for k in range(9): put(F,clank(k%3)*.5,q('insan',2)+L('insan',2)*.36+k*.5,.35,(k%2-.5)*.5)
+put(F,rumble(2.4,60,260),q('insan',4)+L('insan',4)*.3,.35); put(F,clank(),q('insan',4)+L('insan',4)*.3+2.5,.5); put(F,wind(L('insan',5)+1),q('insan',5),.55); put(F,boom(2.2),q('insan',5)+L('insan',5)*.76,.7)
+# pendulum
+put(F,wind(q('sarkac',1)-SC['sarkac']['off']),SC['sarkac']['off'],.5)
+for k in range(4): put(F,clank(3)*.5,q('sarkac',1)+.8+k*1.05,.2)
+put(F,whoosh(1.8,150,2500),q('sarkac',2)+.1,.6); put(F,boom(2.4),q('sarkac',2)+L('sarkac',2)*.46,.8); put(F,boom(2.),q('sarkac',3),.6)
+for k in range(4): put(F,rumble(1.2,30,110),q('sarkac',4)+.2+k*1.35,.5,(k%2-.5)*.8)
+put(F,rumble(1.8,90,500),q('sarkac',5)+L('sarkac',5)*.3,.35); put(F,pop(88),q('sarkac',5)+L('sarkac',5)*.72,.6)
+for k in range(5): put(F,whoosh(1.5,120,900),q('sarkac',6)+.3+k*1.5,.4,(k%2-.5))
+for k in range(4): put(F,whoosh(.9-.12*k,150,1400+300*k),q('sarkac',7)+.1+k*(.85-.08*k),.4,(k%2-.5)*1.2)
+put(F,wind(L('sarkac',8)+1),q('sarkac',8)-.2,.7); put(F,boom(2.6),q('sarkac',8)+1.3,.8)
+# elevators
+put(F,whoosh(2.4,200,4000),q('icerisi',0),.7)
+for k,v in enumerate((.04,.42,.80)): put(F,pop(72+k*4),q('icerisi',1)+L('icerisi',1)*v,.5)
+put(F,boom(1.4),q('icerisi',2)+L('icerisi',2)*.66,.5); put(F,whoosh(2.4,150,3500),q('icerisi',3)+.2,.7); put(F,rumble(4.4,70,320),q('icerisi',4)+.45,.4); put(F,clank(),q('icerisi',4)+4.9,.6); put(F,boom(1.6),q('icerisi',5)+L('icerisi',5)*.6,.6); put(F,wind(L('icerisi',6)),q('icerisi',6),.4)
+for k in range(7): put(F,pop(82+k),q('icerisi',6)+L('icerisi',6)*.6+k*.05,.25)
+# empty floors
+put(F,boom(2.2),q('bos',0)+1.3,.6); put(F,tick()*3,q('bos',1)+.4,.6); put(F,boom(1.4),q('bos',1)+1.7,.6)
+for k in range(12): put(F,pop(70+k%5*2),q('bos',2)+L('bos',2)*.35+k*.15,.2,(k%5-2)*.3)
+put(F,boom(1.4),q('bos',4)+L('bos',4)*.58,.9); put(F,wind(3.),q('bos',5)+L('bos',5)*.5,.25)
+for k in range(16): put(F,pop(74+k%5*3),q('bos',6)+.3+k*.13,.25,(k%5-2)*.3)
+# timeline
+for k in range(1,6): put(F,boom(1.2),q('takvim',k),.45); put(F,clank(k%3),q('takvim',k)+.1,.35)
+put(F,rumble(2.6,50,300),q('takvim',1)+.1,.5); put(F,rumble(2.8,60,320),q('takvim',3)-.5,.4); put(F,whoosh(1.4,200,3000),q('takvim',6)+L('takvim',6)*.58,.6); put(F,boom(1.6),q('takvim',7),.6)
+put(F,whoosh(1.6,150,2500),q('kapanis',1),.5); put(F,wind(L('kapanis',2)+.6),q('kapanis',2),.4); put(F,boom(2.4),q('kapanis',4)+.1,.6)
+finish()

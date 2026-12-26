@@ -327,6 +327,36 @@ def opening_direction(name):
     return options[sum(name.encode("utf-8")) % len(options)]
 
 
+def align(steps, shots, lines):
+    """Give every process line one take. Extra rows go, and a line without a row looks at the latest part again."""
+    n, m = len(steps), len(lines)
+    if n == m or not n or not all(isinstance(s, list) and s for s in steps):
+        return steps, shots
+    def said(i, j):
+        cue, words = shots[i][1], lines[j].split()
+        return isinstance(cue, str) and 1 <= len(tokens(cue)) <= 5 and cue_index(words, 0, len(words), cue) is not None
+    best = [[(0, None)]*(m+1) for _ in range(n+1)]
+    for i in range(n-1, -1, -1):
+        for j in range(m-1, -1, -1):
+            best[i][j] = max((best[i+1][j][0], 'row'), (best[i][j+1][0], 'line'), (best[i+1][j+1][0]+said(i, j), 'both'))
+    i = j = 0
+    pick = [None]*m
+    while i < n and j < m:
+        way = best[i][j][1]
+        if way == 'both':
+            pick[j] = i
+        i, j = i+(way != 'line'), j+(way != 'row')
+    place = {row: j for j, row in enumerate(pick) if row is not None}
+    out, looks = [], []
+    for j, row in enumerate(pick):
+        step = steps[row] if row is not None else ['trace']
+        parts = [p for p in ([place.get(p, -1) if type(p) is int else p for p in step[1:]]) if type(p) is not int or 0 <= p < j]
+        drawn = [k for k, s in enumerate(out) if any(isinstance(p, list) for p in s[1:])]
+        out.append([step[0], *(parts or drawn[-1:] or [0])])
+        looks.append(list(shots[row]) if row is not None else ['detail', ''])
+    return out, looks
+
+
 def tidy(plan):
     """Repair harmless slips in the drawing data, so that a paid draft is not lost over a pixel.
     Words, claims, sources and explanations are never changed here."""
@@ -335,6 +365,11 @@ def tidy(plan):
     if not isinstance(steps, list) or not isinstance(shots, list) or len(steps) != len(shots):
         return plan
     lines = [row[1] if isinstance(row, list) and len(row) == 2 else '' for row in plan.get('scenes') or []]
+    process = lines[SHORT.lead:len(lines)-SHORT.tail]
+    before, count = plan.get('focus'), len(steps)
+    steps, shots = align(steps, shots, process)
+    if len(steps) != count and type(before) is int:
+        plan['focus'] = min(before, len(steps)-1)
     fixed, looks = [], []
     for j, (step, shot) in enumerate(zip(steps, shots)):
         step, shot = list(step), list(shot)
@@ -402,7 +437,7 @@ scenes: 9 to 12 pairs [label, spoken line]. 100 to 140 words in total, 3 to 22 a
 explanation: {{"risk":what could go wrong, "links":[[cause,effect],[cause,effect]], "payoff":from the last line}}. All are exact spoken excerpts of 2 to 8 words. Links stay in story order inside the lines between the second and the last, each effect after its cause and at most 2 lines later.
 support: three different verbatim excerpts of 4 to 12 words from EVIDENCE.
 view: {DRAWING}. size: [feet,"tall" or "wide"], the real size of the finished drawing, only if EVIDENCE gives it, else null. focus: zero-based row of takes to show with the question.
-takes: one row for every line except the first two and the last: [camera, cue, action, part, up to 3 more parts]. The cue is 1 to 4 consecutive words of that line. Cameras: {' '.join(CAMERAS)}. Use establish and at least 2 detail or section rows. Actions: {' '.join(ACTIONS)}. Spin wheel, gear, disc or blade; flow tube, wire or cable; pump piston; swing beam, blade or panel (a tall one hangs like a pendulum, with the rest of its row). At least 4 rows add new parts. A close-up of earlier parts uses their row number as the only part: ["section","look inside","reveal",0] with trace, reveal or a movement.
+takes: exactly as many rows as scenes minus 3, one for every line except the first two and the last, in that order: [camera, cue, action, part, up to 3 more parts]. The cue is 1 to 4 consecutive words of that line. Cameras: {' '.join(CAMERAS)}. Use establish and at least 2 detail or section rows. Actions: {' '.join(ACTIONS)}. Spin wheel, gear, disc or blade; flow tube, wire or cable; pump piston; swing beam, blade or panel (a tall one hangs like a pendulum, with the rest of its row). At least 4 rows add new parts. A close-up of earlier parts uses their row number as the only part: ["section","look inside","reveal",0] with trace, reveal or a movement.
 A part is one string "shape material x y width height", plus " count spacing" for copies. Integers, x 40 to 680, y 235 to 830 from the top, standing on y=790. Parts stay on screen, so together they must form a recognizable side view or cut of {name}. Shapes: {' '.join(SHAPES)}. taper is a tower that narrows, wedge a dam section with its upright face left, sag a main cable from tower top to tower top, hangers its ropes in the same box, hull a ship, ring a tunnel section, arrow a force (left with a negative width, down if taller than wide), block of glass or steel a building with floors, block of water a lake. Materials: {' '.join(MATERIALS)}."""
 
 
@@ -423,11 +458,33 @@ def generate(kind, name, body, url, ask, topic=None):
         check_sources(expanded,body)
     except SequenceError as e:
         feedback='Repair this issue: '+str(e)+'. '
-    review = ask(feedback + """Check the draft against EVIDENCE and the rules: every number and claim, both cause and effect pairs, the opening, the loop at the end, and whether each row draws what its line says. Return only {"verified":false} if a claim has no support and cannot be fixed. Otherwise return {"verified":true,"changes":{}} and put into changes only the complete top-level keys that need a correction. No other text.
+    review = ask(feedback + """Check the draft against EVIDENCE and the rules: every number and claim, both cause and effect pairs, the opening, the loop at the end, and whether each row draws what its line says. Set "verified":false only when a fact has no support in EVIDENCE and cannot be corrected, never for the format. Otherwise return {"verified":true,"changes":{}} and put into changes the complete top-level keys that need a correction, also for the format. No other text.
 DRAFT:
 """ + json.dumps(draft,ensure_ascii=False,separators=(',',':')), max_tokens=3600, shared=shared)
-    final = tidy(reviewed_plan(draft, review))
-    out = validate(final)
+    def finish(review):
+        final = tidy(reviewed_plan(draft, review))
+        out = validate(final)
+        check_sources(final, body)
+        check_release(dict(out, explanation=final.get('explanation')))
+        return final, out
+    try:
+        try:
+            final, out = finish(review)
+        except SequenceError as e:
+            if not (isinstance(review, dict) and review.get('verified') is True and 'changes' in review):
+                raise
+            # The facts were approved and one format rule is still broken: one more request, only for that rule.
+            merged = {**draft, **(review.get('changes') or {})}
+            repair = ask('One rule is still broken: '+str(e)+'. Return "verified":true and put only the keys that must change, '
+                         'complete, into "changes". Keep all facts.\nDRAFT:\n'
+                         + json.dumps(merged, ensure_ascii=False, separators=(',', ':')), max_tokens=3600, shared=shared)
+            if isinstance(repair, dict) and isinstance(repair.get('changes'), dict):
+                repair['changes'] = {**(review.get('changes') or {}), **repair['changes']}
+            final, out = finish(repair)
+    except SequenceError:
+        # Kept in the log, so that a refused draft can be understood without paying for it again.
+        print('Refused draft: '+json.dumps(draft, ensure_ascii=False, separators=(',', ':')), flush=True)
+        raise
     check_sources(final,body)
     out['explanation']=final.get('explanation')
     out['support']=final.get('support')

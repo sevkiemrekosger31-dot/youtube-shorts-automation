@@ -18,7 +18,7 @@ colors, fonts, chapter titles, captions, hatching, gauges, labels, pace. Do not 
 
 Commands (from the repository root, `export FILM_BUILD_ROOT=/home/claude/build`):
 `python3 films/common/film.py <slug> draft` (free silent timeline) · `still <scene> out.jpg 2 5 9` · `sheet 3.2`
-(whole film as contact sheets in `$FILM_BUILD_ROOT/<slug>/frames`) · `cover`. Never run `voice`: it costs money and runs in GitHub.
+(whole film as contact sheets in `$FILM_BUILD_ROOT/<slug>/frames`) · `lines` (one still per spoken line) · `cover`. Never run `voice`: it costs money and runs in GitHub.
 
 ## Script rules
 
@@ -60,3 +60,21 @@ Commands (from the repository root, `export FILM_BUILD_ROOT=/home/claude/build`)
    show what the caption says; anything cut off; low contrast text.
 3. `python3 films/common/film.py <slug> cover` and look at it at 320 pixels wide. Three or four huge words, the structure cut open, one number.
 4. The description must pass: `python3 -c "..."` is not needed, `film.py <slug> check` runs it in GitHub. Keep under 4,900 bytes, no `<` or `>`.
+
+## Putting it in the queue
+
+1. Add the folder name at the end of `films/queue.json`. The order of that file is the release order, one film every 3 days.
+2. `python3 films/common/test_films.py` must pass.
+3. Commit only `films/<slug>/` and `films/queue.json`, open a pull request and merge it when no Shorts run is active
+   (`gh api "repos/OWNER/REPO/actions/runs?status=in_progress"`), because a running Short writes its log to main.
+4. GitHub does the rest: it records the voice (about 15 cents, once), renders and publishes at 2 pm New York.
+
+## Next films
+
+In this order. Leave out what `films/` already holds. After the list ends, pick another famous giant structure:
+about half American, half from the rest of the world, never the same kind twice in a row.
+
+Hong Kong-Zhuhai-Macao Bridge and tunnel · Empire State Building · Huajiang Canyon Bridge · Panama Canal · Eiffel Tower ·
+Brooklyn Bridge · Channel Tunnel · Statue of Liberty · Taipei 101 · One World Trade Center · Millau Viaduct · Gateway Arch ·
+Akashi Kaikyo Bridge · Mackinac Bridge · Petronas Towers · Grand Coulee Dam · Sydney Opera House · Willis Tower ·
+Itaipu Dam · International Space Station
