@@ -38,6 +38,29 @@ def fixture():
 
 
 class Recovery(unittest.TestCase):
+    def test_recycled_puzzle_falls_through_inside_existing_budget(self):
+        cut=fixture()
+        prior=dict(title="Old title",opening=cut['scenes'][0][1].upper(),
+                   last=cut['scenes'][-1][1]+'!',status='scheduled')
+        other=dict(cut, title="Another subject", scenes=[["A","Can this part turn?"],["B","It turns."]])
+        with patch.object(research,'queue',return_value=('USA',['Example','Other','Third'])), \
+             patch.object(research,'page',return_value=('url','body',[])), \
+             patch.object(research,'generate',side_effect=[cut,other]) as build:
+            self.assertIs(research.episode([prior]),other)
+            self.assertEqual(build.call_count,2)
+        with self.assertRaises(research.PlanError):
+            research.original_cut(cut,[dict(title=cut['title'].upper()+'!')])
+        self.assertEqual(len({sequence.opening_direction(n) for n in research.catalog['USA'].split('|')}),5)
+
+    def test_older_subjects_wait_for_fresh_ones(self):
+        h=[dict(series='kv-doc',theme="Big Ben",status="uploaded")]
+        h.extend(dict(series='kv-doc',theme=str(i),status='uploaded') for i in range(74))
+        h.append(dict(theme='Colosseum',status='reserved'))
+        kind, names=research.queue(h)
+        self.assertEqual(kind,'World')
+        self.assertNotIn('Colosseum',names)
+        self.assertEqual(names[-1],"Big Ben")
+
     def setUp(self):
         # Keep simulated model failures and upload markers out of production logs.
         self.messages=self.enterContext(redirect_stdout(StringIO()))

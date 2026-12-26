@@ -32,6 +32,10 @@ def queue(h):
  from featured import FILMS
  names.extend(name for name, story_spec in FILMS.items()
               if story_spec[0]==kind and name not in used and name not in names)
+ # Only revisit an older subject after the unused choices in its series.
+ # Keep the slot ordering within each group and exclude reservations above.
+ seen={x.get('theme') for x in h}
+ names.sort(key=lambda name:name in seen)
  return kind,names
 def get(url,**kwargs):
  r=S.get(url,timeout=18,**kwargs);r.raise_for_status();return r
@@ -209,6 +213,20 @@ def script(kind,name,body,assets):
  credits=['Images cropped for vertical video. Original files and licenses:']+[assets[j][1] for j in used]
  assert sum(map(len,credits))<3900
  return dict(theme=name,title=b['title'],plot=b['plot'],scenes=scenes,tags=[name,'engineering','history'],mechanism=kind=='Mechanism',credits=credits)
+def original_cut(cut, history):
+    """Compare the promised puzzle and its actual resolution before voice."""
+    def words(text):
+        return re.findall(r"[^\W_]+", (text or "").casefold())
+    opening = words(cut['scenes'][0][1])
+    payoff = words(cut['scenes'][-1][1])
+    title = words(cut['title'])
+    for old in history:
+        check(not title or title != words(old.get('title')), "reused documentary title")
+        check(not (opening == words(old.get('opening')) and payoff == words(old.get('last'))),
+              "repeated engineering puzzle and payoff")
+    return cut
+
+
 def episode(h):
     kind,names = queue(h)
     print('Series:',kind,flush=True)
@@ -216,27 +234,28 @@ def episode(h):
     # Prefer an unused directed story of the requested category. Once used,
     # the normal source-backed generator continues with the same cost limits.
     from featured import FILMS, build
-    if names and names[0] in BUILDERS and names[0] not in used:
-        return story(names[0])
-    for name in names:
-        if name not in used and name in FILMS and FILMS[name][0]==kind:
-            print('Directed episode:',name,flush=True)
-            return build(name)
-    for name in names:
-        if name in BUILDERS and name not in used:
-            return story(name)
+    featured = [name for name in names if name in FILMS and FILMS[name][0]==kind]
+    edited = [name for name in names if name in BUILDERS]
+    priority = names[:1] if names and names[0] in BUILDERS else []
+    for name in dict.fromkeys(priority + featured + edited):
+        if name in used:
+            continue
+        try:
+            return original_cut(story(name) if name in BUILDERS else build(name),h)
+        except PlanError:
+            used.add(name)
     attempts=0
     for name in names[:5]:
         try:
             url,body,_=page(name)
             attempts+=1
-            return generate(kind,name,body,url,ask)
+            return original_cut(generate(kind,name,body,url,ask),h)
         except (requests.RequestException,ValueError,TypeError,AssertionError,KeyError,IndexError,AttributeError,OverflowError) as e:
             reason=str(e) if isinstance(e,(PlanError,SequenceError)) else type(e).__name__+' at line '+str(traceback.extract_tb(e.__traceback__)[-1].lineno)
             print('Skipped',name,reason,flush=True)
         if attempts>=2:
             break
-    return standby(h)
+    return original_cut(standby(h), h)
 
 
 def liberty():
