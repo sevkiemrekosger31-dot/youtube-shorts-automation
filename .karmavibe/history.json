@@ -368,5 +368,16 @@
     "publish_at": "2026-12-27T00:00:00Z",
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "manual-52015587239",
+    "run": "52015587239",
+    "theme": "Burj Khalifa · friction instead of bedrock",
+    "title": "What's Holding Up the Burj Khalifa? It Isn't Bedrock",
+    "plot": "There is no solid bedrock under the tallest building on Earth. Cut the ground open and see how 194 concrete piles hold on to it instead. Simplified cross-section, not to scale.",
+    "last": "So the tallest building on Earth isn't really standing. It's holding on.",
+    "opening": "The tallest building on Earth isn't standing on solid rock.",
+    "status": "reserved"
   }
 ]
