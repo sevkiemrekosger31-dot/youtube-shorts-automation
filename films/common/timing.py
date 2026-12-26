@@ -20,7 +20,7 @@ def split(text):
     done = []
     for p in out:
         while len(p) > 88:
-            cuts = [i.end() for i in re.finditer(r'(?<!\d),\s', p) if 24 < i.end() < len(p) - 20] or [i.end() for i in re.finditer(r'\s', p)]
+            cuts = [i.end() for i in re.finditer(r',\s', p) if 24 < i.end() < len(p) - 20] or [i.end() for i in re.finditer(r'\s', p)]
             k = min(cuts, key=lambda q: abs(q - len(p) / 2))
             done.append(p[:k].strip()); p = p[k:]
         done.append(p.strip())

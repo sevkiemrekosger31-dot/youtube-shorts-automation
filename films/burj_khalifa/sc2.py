@@ -99,7 +99,7 @@ def ruzgar(x,t,q,D):
             x.rect(0,0,W,H,'#1a1f22'); 
             for i in range(9): f0=1-i/9; x.poly([(960-900*f0,120+300*(1-f0)),(960+900*f0,120+300*(1-f0)),(960+900*f0,980-300*(1-f0)),(960-900*f0,980-300*(1-f0))],mixc(hx('#6f5a3f'),hx('#241f1a'),i/9),1,stroke='#1a1511',w=3)
             cam=Cam((0,0,414),(t-b[3])*26,6,2300,1700,960,500); x.c.save(); x.c.restore(); x.rect(700,806,520,H,'#2b241d'); x.rect(700,806,520,14,'#4a3f31'); tower(x,cam); streaks(x,t,1,y0=260,y1=820,n=40,sp=1500,seed=5)
-            x.text('Wind tunnel',120,260,56,'txt',1,'l','b',sh=1); x.text('Model scale 1:500',120,312,36,'#d8c7a8',1,'l','sb',sh=1); x.text('The design must change',1290,300,48,'steel',sg(t,b[3]+1.9),'l','b',sh=1)
+            x.text('Wind tunnel',120,260,56,'txt',1,'l','b',sh=1); x.text('Model scale 1:500',120,312,36,'#d8c7a8',1,'l','sb',sh=1); x.text('The design must change',1230,300,44,'steel',sg(t,b[3]+1.9),'l','b',sh=1)
         grp(x,a,f)
     a=sg(t,b[4]-.1,.4)*(t<b[5]+.35)
     if a>0:
@@ -250,7 +250,7 @@ def beton(x,t,q,D):
             for (s,v,n),Y in zip(ev,(470,385,300,205)):
                 k=sg(t,s,.4); p=cam.p1(18,0,v); big=v==606; col='cut' if big else 'txt'; z=112 if big else 60; X=900
                 if k>0: x.line(p[0]-60,p[1],p[0]+40,p[1],col,6 if big else 3,k); x.line(p[0]+40,p[1],X-20,Y-z*.36,col,3 if big else 2,k); vt={452:'1,483 ft',533:'1,749 ft',601:'1,972 ft',606:'1,988 ft'}[v]; w=x.text(vt,X,Y,z,col,k,'l','an',sh=1); x.text(n,X+x.tw(vt,z,'an')+22,Y-2,38,'mut' if not big else 'txt',k,'l','sb',sh=1)
-            x.text('World record',1192,150,46,'steel',sg(t,b[5]+3),'l','b',sh=1)
+            x.text('World record',1300,148,46,'steel',sg(t,b[5]+3),'l','b',sh=1)
         grp(x,a,f)
     a=sg(t,b[6]-.1,.4)
     if a>0:
@@ -327,7 +327,7 @@ def insan(x,t,q,D):
             r=i//24; j=i%24; X=130+j*66; Y=478+r*87; f=sg(t,b[0]+.2+i*.018,.3); act=(r==4 and 0) or (r==4 and j<24) or (r==3 and j==23)
             up=26*step if act else 0; al=f*a*(mix(1,.42,dim) if not(act and step>0) else mix(.42,1,step)); human(x,X,Y+up*.0,72+6*step*act,'cut' if act and step>.5 else 'txt',al)
         x.text('Each figure is 100 people',130,872,28,'mut',a*sg(t,b[1]+.5)*(1-sg(t,b[4],.3)),'l','m')
-        k=sg(t,b[1],.4)*(1-sg(t,b[2]-.2,.4)); x.text(f'{int(12000*eo((t-b[1])/2)):,} people',130,330,140,'txt',k,'l','an'); x.text('22 million hours',860,330,64,'steel',k*sg(t,b[1]+3.6,.4),'l','b')
+        k=sg(t,b[1],.4)*(1-sg(t,b[2]-.2,.4)); x.text(f'{int(12000*eo((t-b[1])/2)):,} people',130,330,140,'txt',k,'l','an'); x.text('22 million hours',960,330,64,'steel',k*sg(t,b[1]+3.6,.4),'l','b')
         k=win(t,b[2]+.2,b[3]-.1,.4); x.text('Most came from South Asia',130,320,76,'txt',k*sg(t,b[2]+2.),'l','b')
         k=win(t,b[3]+.1,b[4]-.1,.4); x.text('£2.84 a day',130,310,130,'cut',k*sg(t,b[3]+2.2),'l','an'); x.text('Unskilled laborer, 2006, as reported in the press',134,370,36,'mut',k*sg(t,b[3]+2.6),'l','sb')
         k=win(t,b[4],b[5]-.1,.35); x.text('≈ 2,500 workers protested',130,320,84,'cut',k*sg(t,b[4]+.5),'l','b'); x.text('March 2006',134,376,38,'mut',k*sg(t,b[4]+.7),'l','sb')
@@ -506,7 +506,7 @@ def icerisi(x,t,q,D):
         for i in range(len(st)-1):
             f=ss(g-i); x.line(X(0)+(-20 if i%2 else 20),Y(st[i]),X(0)+(-20 if i%2 else 20),Y(mix(st[i],st[i+1],f)),'water',9,a if f>0 else 0); l,r=prof(st[i+1]); w=(min(r,30)-max(l,-30))*ZX
             if f>=1: h=cl((g-i-1)*2); x.rect(X(max(l,-30)),Y(st[i+1]+9*h),w,9*h*s,'water',a)
-        x.text('250,000 gallons',1130,330,110,'#9fd0ff',a*sg(t,b[4]+.9),'l','an',sh=1); x.text('every day, on average',1134,390,42,'txt',a*sg(t,b[4]+1.2),'l','sb',sh=1); x.text('Pumped up in stages',1134,560,42,'txt',a*sg(t,b[4]+4.),'l','sb',sh=1)
+        x.text('250,000 gallons',1130,330,96,'#9fd0ff',a*sg(t,b[4]+.9),'l','an',sh=1); x.text('every day, on average',1134,390,42,'txt',a*sg(t,b[4]+1.2),'l','sb',sh=1); x.text('Pumped up in stages',1134,560,42,'txt',a*sg(t,b[4]+4.),'l','sb',sh=1)
     a=win(t,b[5],b[6]-.1,.4)
     if a>0:
         k=eo((t-b[5]-.3)/1.); S=23.6*8*k*1.0; Xi,Yi=1240,760; d=S*.36; x.poly([(Xi+S,Yi),(Xi+S+d,Yi-d*.7),(Xi+S+d,Yi-S-d*.7),(Xi+S,Yi-S)],'#7fb7d8',a); x.poly([(Xi,Yi-S),(Xi+d,Yi-S-d*.7),(Xi+S+d,Yi-S-d*.7),(Xi+S,Yi-S)],'#f0fbff',a); x.rect(Xi,Yi-S,S,S,'#c6e8f8',a); 
@@ -519,12 +519,12 @@ def icerisi(x,t,q,D):
             z=r.random()*560; l,rr=prof(z); p=(t*.35+r.random())%1; u=mix(rr,rr,1); x.circ(X(rr)+10+r.random()*24,Y(z*(1-p)),4.5,'#9fd0ff',a*.9)
         for i in range(9):
             xx=1130+i*62; g=eo((t-b[6]-2.6-i*.08)/.7); x.rect(xx-4,Yg-60*g,8,60*g,'#5c4630',a); x.circ(xx,Yg-76*g,30*g,'good',a)
-        x.text('≈ 15 million gallons',1130,330,92,'#9fd0ff',a*sg(t,b[6]+2.),'l','an',sh=1); x.text('From the air, every year',1134,388,42,'txt',a*sg(t,b[6]+2.3),'l','sb',sh=1)
+        x.text('≈ 15 million gallons',1130,330,78,'#9fd0ff',a*sg(t,b[6]+2.),'l','an',sh=1); x.text('From the air, every year',1134,388,42,'txt',a*sg(t,b[6]+2.3),'l','sb',sh=1)
     a=sg(t,b[7],.4)
     if a>0:
         for i,z in enumerate((158,281,414,516)): l,r=prof(z); kk=sg(t,b[7]+.6+i*.15,.4); x.rect(X(-12),Y(z+8),24*ZX,16*s,'good',a*kk)
         x.lab(X(12),Y(281),1130,Y(281)+14,'Refuge areas',sg(t,b[7]+1.),size=48,col='good'); x.text('Pressurized and cooled (positions schematic)',1132,Y(281)+56,30,'txt',sg(t,b[7]+1.4),'l','sb',sh=1)
-        kk=sg(t,b[7]+3.5,.5); z=330-(t-b[7])*12; l,_=prof(z); x.line(X(l)-30,Y(420),X(l)-30,Y(z),'txt',2,kk); x.rect(X(l)-62,Y(z),60,16,'steel',kk); human(x,X(l)-34,Y(z),34,a=kk); x.text('Window washing: 3–4 months',120,470,44,'txt',kk,'l','b',sh=1)
+        kk=sg(t,b[7]+3.5,.5); z=330-(t-b[7])*12; l,_=prof(z); x.line(X(l)-30,Y(420),X(l)-30,Y(z),'txt',2,kk); x.rect(X(l)-62,Y(z),60,16,'steel',kk); human(x,X(l)-34,Y(z),34,a=kk); x.text('Window washing: 3–4 months',72,470,42,'txt',kk,'l','b',sh=1)
     note(x,'Schematic section: width exaggerated')
     gauge(x,(0,828),txt='Whole')
 
@@ -574,6 +574,6 @@ def kapanis(x,t,q,D):
     k=sg(t,b[3]+.2,.6)
     if k>0:
         x.rect(0,0,W,H,'ink',.38*k); tower(x,cam,cut=0) if k>.98 else 0
-        x.text('WHAT SHOULD WE CUT NEXT?',740,250,112,'txt',k,'l','an',sh=.8); x.text('Tell me in the comments',744,316,50,'cut',sg(t,b[3]+1.6),'l','b',sh=1)
+        x.text('WHAT SHOULD WE CUT NEXT?',740,250,96,'txt',k,'l','an',sh=.8); x.text('Tell me in the comments',744,316,50,'cut',sg(t,b[3]+1.6),'l','b',sh=1)
         kk=sg(t,e+.4,.6)
         if kk>0: x.rect(740,400,620,349,'#0b1722',.7*kk,stroke='txt',lw=3,r=12,sa=.5*kk); x.circ(1550,574,120,'#0b1722',.7*kk,stroke='txt',w=3); x.text('Next video',1050,590,34,'mut',.8*kk,'c','sb'); x.text('Subscribe',1550,586,34,'mut',.8*kk,'c','sb')

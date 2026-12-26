@@ -14,11 +14,11 @@ def draw(path,ver):
         c.move_to(X+8,Y+10); x.font(z,'an'); c.text_path(t); x.col('#000000',.55); c.fill(); c.move_to(X,Y); c.text_path(t); x.col('ink',1); c.set_line_width(z*.07); c.stroke_preserve(); x.col(col); c.fill(); return z
     x.rect(0,0,0,0)
     big('BURJ KHALIFA',62,300,1080,'#ffffff')
-    z=big('NASIL',62,628,700,'steel',330)
+    z=big('HOW WAS IT',62,600,960,'steel',300)
     # vurgu kutusu
-    w=x.tw('YAPILDI?',300,'an'); x.rect(44,676,w+60,334,'cut',r=14); x.font(300,'an'); c.move_to(74,972); c.text_path('YAPILDI?'); x.col('#ffffff'); c.fill()
+    w=x.tw('BUILT?',300,'an'); x.rect(44,676,w+60,334,'cut',r=14); x.font(300,'an'); c.move_to(74,972); c.text_path('BUILT?'); x.col('#ffffff'); c.fill()
     x.rect(0,0,W,H,None,stroke='cut',lw=0.01)
     # yukseklik rozeti
-    b=cam.p1(0,0,828); x.line(b[0]+14,b[1]+6,b[0]+92,b[1]+6,'#ffffff',7); x.c.move_to(b[0]+108,b[1]+62); x.font(128,'an'); c.text_path('828 M'); x.col('ink'); c.set_line_width(16); c.stroke_preserve(); x.col('#ffffff'); c.fill()
+    b=cam.p1(0,0,828); x.line(b[0]+14,b[1]+6,b[0]+92,b[1]+6,'#ffffff',7); x.c.move_to(b[0]+108,b[1]+62); x.font(104,'an'); c.text_path('2,717 FT'); x.col('ink'); c.set_line_width(16); c.stroke_preserve(); x.col('#ffffff'); c.fill()
     s.flush(); im=np.frombuffer(s.get_data(),np.uint8).reshape(H,W,4)[:,:,:3]; cv2.imwrite(path,im,[cv2.IMWRITE_JPEG_QUALITY,93]); return im
-im=draw('out/kapak.jpg',1); cv2.imwrite('frames/k_small.png',cv2.resize(im,(320,180),interpolation=cv2.INTER_AREA))
+draw('cover.jpg',1)

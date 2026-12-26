@@ -1,6 +1,6 @@
 from eng import *
 import cv2, os
-B=os.environ['FILM_BUILD']
+BUILD=os.environ['FILM_BUILD']
 def grid(x,a=.10,gap=60):
     c=x.c; x.col('glass',a); c.set_line_width(1)
     for i in range(0,W,gap): c.move_to(i+.5,0); c.line_to(i+.5,H)
@@ -17,10 +17,10 @@ _sim={}
 def simframe(n,i,big):
     """girdap karesi -> cairo yuzeyi"""
     if n not in _sim:
-        NX,NY,cx,px,ang,nf=np.load(f'{B}/sim/{n}.npy'); NX,NY,nf=int(NX),int(NY),int(nf)
+        NX,NY,cx,px,ang,nf=np.load(f'{BUILD}/sim/{n}.npy'); NX,NY,nf=int(NX),int(NY),int(nf)
         lut=np.zeros((256,1,3),np.uint8); bg=np.array(hx('#122836'))[::-1]; A=np.array(hx('#8fe3ee'))[::-1]; B=np.array(hx('#ffcf5c'))[::-1]
         for q in range(256): d=(q-127.5)/127.5; k=min(1,abs(d)*1.5)**.8; lut[q,0]=np.uint8(255*(bg*(1-k)+(A if d>0 else B)*k))
-        _sim[n]=(np.memmap(f'{B}/sim/{n}.raw',np.uint8,'r',shape=(nf,NY,NX)),lut,nf,np.loadtxt(f'{B}/sim/{n}.l'))
+        _sim[n]=(np.memmap(f'{BUILD}/sim/{n}.raw',np.uint8,'r',shape=(nf,NY,NX)),lut,nf,np.loadtxt(f'{BUILD}/sim/{n}.l'))
     M,lut,nf,l=_sim[n]; i=int(i)%nf; g=np.array(M[i]); g[:3]=127; g[-3:]=127; g[:,:3]=127; g[:,-4:]=g[:,-5:-4]; g=cv2.GaussianBlur(g,(3,3),0); g=cv2.resize(g,big,interpolation=cv2.INTER_CUBIC); b=cv2.LUT(cv2.merge([g,g,g]),lut); b=cv2.cvtColor(b,cv2.COLOR_BGR2BGRA)
     return C.ImageSurface.create_for_data(bytearray(b.tobytes()),C.FORMAT_RGB24,big[0],big[1])
 def simpaint(x,n,i,X,Y,w,h,a=1.): paint(x,simframe(n,i,(w,h)),X,Y,a); x.rect(X,Y,w,h,None,stroke='mut',lw=2,sa=.5*a)
@@ -51,7 +51,7 @@ def acilis(x,t,q,D):
         if k>0: A,B=cam.p1(-9,-30,0),cam.p1(-9,-30,606*k); x.line(*A,*B,'cut',9,a); x.circ(*B,11,'cut',a)
     k=eo((t-e-.25)/.7)
     if k>0: 
-        x.rect(96,300,14,330*k,'cut'); x.c.save(); x.c.rectangle(110,230,1000*k,480); x.c.clip(); x.text('BURJ KHALIFA',140,455,176,'txt',1,'l','an',sh=.7); x.text('HOW WAS IT BUILT?',140,628,142,'cut',1,'l','an',sh=.7); x.c.restore()
+        x.rect(96,300,14,330*k,'cut'); x.c.save(); x.c.rectangle(110,230,1000*k,480); x.c.clip(); x.text('BURJ KHALIFA',140,455,176,'txt',1,'l','an',sh=.7); x.text('HOW WAS IT BUILT?',140,612,120,'cut',1,'l','an',sh=.7); x.c.restore()
 
 # 2 ---------------------------------------------------------------
 def eiffel(x,X,Y,h,col,a):
@@ -71,7 +71,7 @@ def fikir(x,t,q,D):
     k=sg(t,b[2]+1.2,.8); a=1-sg(t,b[5]+.3,.4)*.0
     if k>0: x.dim(1190,base,1190,y(518),'1,700 ft',k,size=54,off=24)
     if g>0:
-        x.line(980,y(518),1240,y(518),'mut',2,g,dash=[8,8]); eiffel(x,1430,mix(base,y(518),ss((t-b[4]-2.1)/1.3)),310*cam.sc((0,0,400)),'steel',sg(t,b[4]+1.6,.6)); x.text('Eiffel Tower',1430,y(518)+44,34,'steel',sg(t,b[4]+3.3,.5),'c','sb')
+        x.line(980,y(518),1240,y(518),'mut',2,g,dash=[8,8]); eiffel(x,1545,mix(base,y(518),ss((t-b[4]-2.1)/1.3)),310*cam.sc((0,0,400)),'steel',sg(t,b[4]+1.6,.6)); x.text('Eiffel Tower',1545,y(518)+44,34,'steel',sg(t,b[4]+3.3,.5),'c','sb')
         q0=sg(t,b[4]+.6,1.6)
         if t<b[5]+.4: x.dim(1190,y(518),1190,y(518+310*g),'+1,017 ft',q0,size=54,off=24,col='steel')
     k=sg(t,b[5]+.9,.6)
@@ -105,7 +105,7 @@ def zemin(x,t,q,D):
         panel(x,760,210,760,560,.86,a); x.text('Compressive strength',800,272,36,'txt',a,'l','sb')
         for X,v,n,col,d in ((900,25,'Ordinary concrete','cut',.5),(1230,2.5,'The rock here','#c9a07a',1.7)):
             g=eo((t-b[3]-d)/.9); h=v*13*g; x.rect(X-70,680-h,140,h,col,a); x.hatch([(X-70,680-h),(X+70,680-h),(X+70,680),(X-70,680)],'ink',a=.25*a) if h>4 else 0
-            x.text('3,600 psi' if v>9 else '145–360 psi',X,660-h,42,'txt',a*g,'c','b'); x.text(n,X,730,32,'txt',a,'c','sb')
+            x.text('3,600 psi' if v>9 else '145–360 psi',X,660-h,42,'txt',a*g,'c','b'); x.text(n,X,730,30,'txt',a,'c','sb')
         x.line(790,680,1490,680,'txt',3,a)
     a=sg(t,b[4],.3)*(1-sg(t,b[6]-.2,.4)); d=140*ss((t-b[4]-.4)/3.4); X=980
     if a>0:
