@@ -1,0 +1,130 @@
+[
+ {
+  "name": "speech cedar",
+  "ok": true,
+  "sec": 5.2,
+  "info": 1516844
+ },
+ {
+  "name": "chat cedar",
+  "ok": true,
+  "sec": 10.2,
+  "info": {
+   "transcript_same": true,
+   "usage": {
+    "prompt_tokens": 274,
+    "completion_tokens": 934,
+    "total_tokens": 1208,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "audio_tokens": 0,
+     "text_tokens": 274,
+     "image_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "audio_tokens": 780,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": 154
+    }
+   }
+  }
+ },
+ {
+  "name": "chat ash",
+  "ok": true,
+  "sec": 9.3,
+  "info": {
+   "transcript_same": true,
+   "usage": {
+    "prompt_tokens": 274,
+    "completion_tokens": 938,
+    "total_tokens": 1212,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "audio_tokens": 0,
+     "text_tokens": 274,
+     "image_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 0,
+     "audio_tokens": 784,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0,
+     "text_tokens": 154
+    }
+   }
+  }
+ },
+ {
+  "name": "rt gpt-realtime-2.1",
+  "ok": true,
+  "sec": 10.0,
+  "info": {
+   "transcript_same": true,
+   "usage": {
+    "total_tokens": 1158,
+    "input_tokens": 274,
+    "output_tokens": 884,
+    "input_token_details": {
+     "text_tokens": 274,
+     "audio_tokens": 0,
+     "image_tokens": 0,
+     "cached_tokens": 0,
+     "cached_tokens_details": {
+      "text_tokens": 0,
+      "audio_tokens": 0,
+      "image_tokens": 0
+     }
+    },
+    "output_token_details": {
+     "text_tokens": 192,
+     "audio_tokens": 692,
+     "reasoning_tokens": 38
+    }
+   }
+  }
+ },
+ {
+  "name": "rt gpt-realtime-2.1-mini",
+  "ok": true,
+  "sec": 6.0,
+  "info": {
+   "transcript_same": false,
+   "usage": {
+    "total_tokens": 1147,
+    "input_tokens": 274,
+    "output_tokens": 873,
+    "input_token_details": {
+     "text_tokens": 274,
+     "audio_tokens": 0,
+     "image_tokens": 0,
+     "cached_tokens": 0,
+     "cached_tokens_details": {
+      "text_tokens": 0,
+      "audio_tokens": 0,
+      "image_tokens": 0
+     }
+    },
+    "output_token_details": {
+     "text_tokens": 220,
+     "audio_tokens": 653,
+     "reasoning_tokens": 66
+    }
+   }
+  }
+ },
+ {
+  "name": "fish s3-pro",
+  "ok": true,
+  "sec": 6.6,
+  "info": 884746
+ },
+ {
+  "name": "fish s3-pro-free",
+  "ok": true,
+  "sec": 23.1,
+  "info": 898539
+ }
+]
