@@ -21,3 +21,4 @@ node_modules/
 *.part
 /ledger/
 /receipt.json
+build/
