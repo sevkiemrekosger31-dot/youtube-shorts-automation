@@ -70,4 +70,7 @@ def main():
  else:print('YouTube description confirmed.')
  with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:print('Uploaded https://youtu.be/'+vid+' ('+actual+' '+(when or '')+')',file=f)
  if not ok:raise RuntimeError('Video exists, visibility differs. Review YouTube Studio, do not re-upload.')
+ if os.environ['YOUTUBE_PRIVACY'].strip().lower() == 'public':
+  from short_cover import attach
+  attach(y, 'k', vid, 'short.mp4', d['title'], upload_credentials=creds)
 if __name__=='__main__':main()
