@@ -26,6 +26,11 @@ on:
         description: 'Preview only (no YouTube upload)'
         type: boolean
         default: true
+      episode:
+        description: 'Optional hand-directed Short, e.g. burj-khalifa. Empty: next topic from the bank.'
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -94,7 +99,7 @@ jobs:
           RELEASE_SLOT: ${{ needs.window.outputs.slot }}
         run: |
           set -euo pipefail
-          python -m py_compile director.py featured.py demonstrations.py test_detail.py film.py plan.py research.py art.py brooklyn.py pulse.py youtube.py sequence.py studio.py theatre.py workshop.py landmarks.py locks.py canal.py pacing.py soundtrack.py test_studio.py
+          python -m py_compile director.py featured.py demonstrations.py test_detail.py film.py plan.py research.py art.py brooklyn.py pulse.py youtube.py sequence.py studio.py theatre.py workshop.py landmarks.py locks.py canal.py pacing.py soundtrack.py test_studio.py captions.py cutaway.py vault.py specials/__init__.py specials/burj_piles/draw.py test_cutaway.py test_voice.py
           python -c 'import os, plan; plan.begin(os.environ.get("RELEASE_SLOT") or None)'
       - name: Verify KarmaVibe OAuth without uploading
         if: steps.record.outputs.skip != 'true'
@@ -113,13 +118,14 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libsndfile1 libegl1 libgl1-mesa-dri
           python -m pip install -r requirements.txt
           python test_sections.py
-          python -m unittest test_recovery test_detail test_workflow test_clock test_screen
+          python -m unittest test_recovery test_detail test_workflow test_clock test_screen test_voice test_cutaway
           python test_studio.py
       - name: Select and verify educational episode
         if: steps.record.outputs.skip != 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL || 'claude-sonnet-4-6' }}
+          EPISODE: ${{ inputs.episode }}
         run: |
           python film.py plan
           python youtube.py preview
@@ -129,7 +135,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_VOICE_ID: ${{ secrets.FISH_VOICE_ID }}
-          FISH_MODEL: ${{ vars.FISH_MODEL || 's3-pro-free' }}
+          FISH_MODEL: ${{ vars.FISH_MODEL || 's3-pro' }}
         run: python film.py voice
       - name: Align speech, score and animate
         if: steps.record.outputs.skip != 'true'

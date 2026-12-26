@@ -43,7 +43,7 @@ Ayrı bir Python ortamında proje kökünden çalıştırın. Testler yayın yap
 
 ```sh
 python -m pip install -r requirements.txt
-python -m unittest -v test_recovery test_detail test_workflow test_clock test_screen
+python -m unittest -v test_recovery test_detail test_workflow test_clock test_screen test_voice test_cutaway
 python test_sections.py
 python test_studio.py
 ```
@@ -54,8 +54,17 @@ python test_studio.py
 
 Sürüm geri alınacaksa ilgili kod değişikliğini ayrı bir PR ile geri alın. Yayın geçmişini ve sonradan eklenen kayıtları koruyun.
 
-## Anlatım derinliği
+## Shorts içeriği
 
-V10, video süresini konuya göre belirler. Sabit 54–60 saniye hedefi yoktur. Senaryo ve görsel plan 15–21 sahneye genişleyebilir. Kurulumda taban veya taşıyıcı parça, gerçek bağlantı şekli ve fiziksel işlevi; ardından mekanizmanın çalışma biçimi anlatımda bulunmalıdır. Teknik üst sınırlar 360 kelime ve 175 saniye işlenmiş seslendirmedir. Ses bu sınırı aşarsa video kesilmez, hızlandırılmaz veya eksik olarak yayımlanmaz. Mevcut iki model çağrısı ve TTS akışı korunur.
+Bir Short en fazla bir dakikadır ve küçük bir keyif sunar: imkânsız gibi görünen bir giriş cümlesi, ardından bir veya iki şaşırtıcı bilgi ve bunların fiziksel nedeni. Kurallar `director.py` içindedir: 9–12 sahne, 95–145 kelime, en çok 60 saniye ses, tek soru, ilk üç cümlede bir sayı ve ilk görüntüye dönen bir son cümle.
 
-Girişte tek soru ve kısa bir fiziksel gösterim kullanılır. Sonuç, mekanizmayı çalışırken gösterir. Kelime zamanlarından üretilen küçük cümle grupları sahneyi açık bırakır. Yeni bölümlerde Notre-Dame’ın su tahliyesi ile Manş Tüneli’nin servis yolu ve sızdırmazlık sistemi kesitlerle anlatılır.
+- **Konu bankası:** `short_topics.json`. Her satır bir yapının tek bir küçük açısıdır: giriş iddiası, anlatılacak bilgi, nedeni, kaynak adresi ve kaynakta geçmesi gereken ifadeler (`proof`). Kaynakta bu ifadeler yoksa konu ücretsiz olarak atlanır. Kullanılan açı `Yapı · açı` adıyla kayda geçer, aynı yapı başka bir açıyla dönebilir. İsteğe bağlı `film` alanı uzun filmin adresini açıklamaya ekler. Banka bitince `research.py` içindeki makale listesi kullanılır.
+- **Görüntü:** `cutaway.py`, uzun filmlerin çizim motoruyla (`films/common/eng.py`) dikey kesit animasyonu çizer. 1080x1920, 30 kare. Eski 3D bölümler `theatre.py` ile çizilmeye devam eder.
+- **Hazır bölümler:** `vault.py` içindeki dört bölüm ücretsizdir ve üretim denetimden geçmezse devreye girer. `specials/burj_piles` elle hazırlanmış Burj Khalifa bölümüdür.
+- **Elle başlatma:** Actions → *KarmaVibe - How It Was Built* → Run workflow, `episode` alanına `burj-khalifa`. `test_only` açıkken yalnızca önizleme üretilir. Alan boşsa ve zamanlanmış çalışmalarda sıradaki konu işlenir.
+
+## Maliyet sınırları
+
+Her çalışma en çok iki Claude isteği (taslak ve kısa kontrol) ve en çok iki seslendirme isteği yapar. Kayıtta her isteğin token veya bayt sayısı ile yaklaşık dolar tutarı görünür. Seslendirmede ilk seçenek kelime zamanlarını da veren Fish Audio S3 Pro’dur. OpenAI sesi yalnızca yedektir ve 6 Ocak 2027’den itibaren hiç denenmez, o tarihten sonra yedek ikinci bir Fish isteğidir. Kelime zamanları gelmezse yerel `faster-whisper` kullanılır.
+
+Ücretsiz taslak için boş bir klasörde: `film.py plan` (`EPISODE=burj-khalifa`), `film.py draft`, `render`, `finish`. Yalnızca kareleri görmek için `cutaway.py sheet kareler.jpg`.

@@ -13,6 +13,7 @@ import film
 import research
 import reviewed
 import sequence
+import vault
 from locks import panama
 from test_recovery import fixture
 
@@ -35,6 +36,7 @@ class Narration(unittest.TestCase):
           'Steam engine','Panama Canal','Empire State Building')]
         with tempfile.TemporaryDirectory() as temp, contextlib.chdir(temp), \
                 patch('film.read',return_value=history), patch('sys.argv',['film.py','plan']), \
+                patch.object(research,'topics',return_value=[]), \
                 patch.object(research,'page',side_effect=AssertionError('unexpected fetch')), \
                 patch.object(research,'ask',side_effect=AssertionError('unexpected paid generation')):
             titles=set()
@@ -56,7 +58,8 @@ class Narration(unittest.TestCase):
             alternate=json.loads(Path('episode.json').read_text())
             self.assertEqual(alternate['category'],'World')
             self.assertEqual(titles|{alternate['theme']},set(featured.FILMS)-{'Safety bicycle','Stone arch'})
-            self.assertEqual(research.standby(history)['theme'],'Washington Monument')
+            used=history+[dict(theme=k) for k in vault.SHORTS]
+            self.assertEqual(research.standby(used)['theme'],'Washington Monument')
 
     def test_recovery_rotation_and_exhaustion(self):
         # Same input as the last published slot, independent of future ledgers.
@@ -69,6 +72,7 @@ class Narration(unittest.TestCase):
         history=[dict(series='kv-doc',status='uploaded',theme=name) for name in catalog]
         with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp), \
                 patch('film.read',return_value=history), patch('sys.argv',['film.py','plan']), \
+                patch.object(research, 'topics', return_value=[]), \
                 patch.object(research, 'page', side_effect=AssertionError), \
                 patch.object(research, 'ask', side_effect=AssertionError):
             for hour, expected in [('08','Safety bicycle'),('19','Stone arch')]:
@@ -83,6 +87,9 @@ class Narration(unittest.TestCase):
                 self.assertGreaterEqual(len(d['sources']),2)
                 self.assertNotIn('shots',d)
                 history.append(dict(series='kv-doc',theme=expected,slot=key,status='uploaded'))
+            for name in vault.SHORTS:
+                self.assertEqual(research.standby(history)['theme'],name)
+                history.append(dict(theme=name,status='uploaded'))
             with self.assertRaises(RuntimeError):
                 research.standby(history)
 
@@ -108,9 +115,9 @@ class Narration(unittest.TestCase):
                 try:
                     return sequence.generate('Mechanism','Demo',source,'https://example.org',ask)
                 finally:
-                    self.assertEqual([c.kwargs['max_tokens'] for c in ask.call_args_list],[3000,3000])
-        good=run(dict(verified=True,changes={'title':'How a flywheel stores energy'}))
-        self.assertEqual(good['title'],'How a flywheel stores energy')
+                    self.assertEqual([c.kwargs['max_tokens'] for c in ask.call_args_list],[2600,2600])
+        good=run(dict(verified=True,changes={'title':'How a tub of water lifts a ship'}))
+        self.assertEqual(good['title'],'How a tub of water lifts a ship')
         self.assertEqual(good['steps'],sequence.validate(fixture())['steps'])
         for bad in [dict(verified=False,changes={}),dict(verified='true',changes={}),dict(verified=True),
                     dict(verified=True,changes={'support':['unrelated']*3}),
@@ -151,7 +158,7 @@ class Narration(unittest.TestCase):
                               'https://example.org',ask)
             self.assertEqual(ask.call_count,2)
             self.assertIn('Repair this issue',ask.call_args.args[0])
-            self.assertTrue(all(c.kwargs['max_tokens']==3000 for c in ask.call_args_list))
+            self.assertTrue(all(c.kwargs['max_tokens']==2600 for c in ask.call_args_list))
 
     def test_fabricated_evidence_cannot_pass(self):
         with patch('research.ask',return_value=fixture()) as ask:
@@ -162,24 +169,51 @@ class Narration(unittest.TestCase):
     def test_shot_plan_is_mandatory_and_audible(self):
         d=fixture()
         good=sequence.validate(d)
-        self.assertEqual(len(good['shot_plan']),10)
-        for bad in ([], [['follow','invented phrase']]*10,
-                    [['follow',d['scenes'][j+3][1].split()[0]] for j in range(10)]):
+        self.assertEqual(len(good['shot_plan']),7)
+        for bad in ([], [['follow','invented phrase']]*7,
+                    [['follow',d['scenes'][j+2][1].split()[0]] for j in range(7)]):
             broken=copy.deepcopy(d)
             broken['shot_plan']=bad
             with self.assertRaises(sequence.SequenceError):
                 sequence.validate(broken)
 
+    def test_harmless_slips_are_repaired_but_words_are_not(self):
+        d=fixture()
+        d['shot_plan'][1]=['zoom','words nobody says']
+        d['steps'][0][1]=['block','concrete','104','338','46','700',2,466]
+        d['steps'][6][0]='flow'
+        before=copy.deepcopy(d['scenes'])
+        with self.assertRaises(sequence.SequenceError):
+            sequence.validate(d)
+        fixed=sequence.tidy(d)
+        self.assertEqual(sequence.validate(fixed)['scenes'],before)
+        self.assertEqual(fixed['steps'][6][0],'fit')
+        for key in ('scenes','explanation','support','title'):
+            self.assertEqual(fixed[key],d[key])
+
+    def test_prompt_is_short_and_carries_the_angle(self):
+        t=dict(hook='A hook.',facts='Two facts.',why='One reason.',theme='X · y',film='https://youtu.be/G0_U4iW9P-I')
+        text=sequence.rulebook('World','Demo','',t)
+        self.assertLess(len(text),4800)
+        for part in ('A hook.','Two facts.','One reason.','9 to 12 pairs'):
+            self.assertIn(part,text)
+        d=fixture()
+        source='Steam pushes a piston. Energy stored in the flywheel. A piston inside a cylinder.'
+        with patch('research.ask',side_effect=[d,dict(verified=True,changes={})]) as ask:
+            # A review may confirm without repeating the script.
+            draft=dict(d)
+            out=sequence.generate('Mechanism','Demo',source,'https://example.org',ask,t)
+        self.assertEqual((out['theme'],out['film']),('X · y',t['film']))
+        self.assertEqual(ask.call_args_list[0].kwargs['shared'],ask.call_args_list[1].kwargs['shared'])
+        self.assertIn(source,ask.call_args.kwargs['shared'])
+
     def test_progress_and_action_clock(self):
-        from director import speech_phase,stage_progress
+        from director import speech_phase
         clock=dict(times=[0,4],idx=[0,4],words=['First','then','push','down'],
                    starts=[0,.8,2.0,2.7,4])
         self.assertEqual(speech_phase(clock,0,.8,'push down'),0)
         self.assertGreater(speech_phase(clock,0,2.6,'push down'),0)
         self.assertEqual(speech_phase(clock,0,3.95,'push down'),1)
-        values=[stage_progress(j,.5)[1] for j in range(15)]
-        self.assertEqual(values,sorted(values))
-        self.assertEqual(values[-1],1)
 
     def test_release_rejects_skipped_installation_before_paid_voice(self):
         d=featured.build('Wind turbine')
@@ -195,22 +229,33 @@ class Narration(unittest.TestCase):
                 film.voice(d)
             api.assert_not_called()
 
-    def test_extended_generic_camera_process(self):
-        from test_studio import check
-        d=fixture()
-        # Two extra independent process shots, immediately before the result.
-        d['scenes'][13:13]=[
-            ['MOTION TRANSFER','Trace the connected wheel and see how it carries the turning motion.'],
-            ['THE WHEEL','Observe the spinning wheel as it keeps moving with the shaft.']]
-        d['steps'] += [['trace',6],['spin',7]]
-        d['shot_plan'] += [['section','Trace the connected wheel'],['detail','spinning wheel']]
-        d.update(sequence.validate(d),section='sequence',theme='Extended test')
-        sequence.check_release(d)
-        self.assertEqual(len(d['steps']),12)
-        self.assertNotIn('congratulations',d['scenes'][-2][1].lower())
-        check(d)
-        from director import stage_progress
-        self.assertEqual(stage_progress(len(d['scenes'])-2,.5,len(d['scenes']))[1:],(1.,12))
+    def test_description_links_the_long_film(self):
+        import youtube
+        from specials import episode
+        d=episode('burj-khalifa')
+        text=youtube.description(d)
+        self.assertIn('\nFull film: https://youtu.be/G0_U4iW9P-I\n',text)
+        self.assertNotIn('Full film',youtube.description(dict(d,film='https://example.org/x')))
+        self.assertNotIn('Full film',youtube.description(vault.short(next(iter(vault.SHORTS)))))
+
+    def test_named_episode_is_free_and_only_manual(self):
+        from specials import EPISODES
+        with tempfile.TemporaryDirectory() as temp, contextlib.chdir(temp), patch('film.read',return_value=[]), \
+                patch('sys.argv',['film.py','plan']), patch.object(research,'ask',side_effect=AssertionError), \
+                patch.object(research,'page',side_effect=AssertionError):
+            for name in EPISODES:
+                with patch.dict('os.environ',EPISODE=name,PUBLISH='false'):
+                    film.plan()
+                d=json.loads(Path('episode.json').read_text())
+                self.assertEqual(d['section'],'cutaway')
+                with patch('film.read',return_value=[dict(theme=d['theme'])]), \
+                        patch.dict('os.environ',EPISODE=name,PUBLISH='true'), self.assertRaises(RuntimeError):
+                    film.plan()
+            with patch.dict('os.environ',EPISODE='../x'), self.assertRaises(ValueError):
+                film.plan()
+        words=' '.join(line for _,line in d['scenes'])
+        for fact in ('hundred and ninety-four','five feet across','hundred and fifty feet long','three thousand metric tons','more than six thousand','four hundred and sixty feet'):
+            self.assertIn(fact,words)
 
     def test_long_recording_is_not_trimmed(self):
         # Route the real timing and sound-mix path through a deterministic
@@ -244,7 +289,7 @@ class Narration(unittest.TestCase):
 
     def test_pending_theme_never_used(self):
         history=[dict(theme=k, status='reserved') for k in featured.FILMS]
-        history.extend(dict(theme=k,status='uploaded') for k in reviewed.BUILDERS)
+        history.extend(dict(theme=k,status='uploaded') for k in (*reviewed.BUILDERS,*vault.SHORTS))
         with self.assertRaises(RuntimeError):
             research.standby(history)
 

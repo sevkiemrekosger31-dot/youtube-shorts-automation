@@ -1,4 +1,5 @@
-import json,os,sys,subprocess,re,math,requests
+import json,os,sys,subprocess,re,math,requests,importlib.util
+from datetime import date
 from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
@@ -6,7 +7,7 @@ from scipy.signal import butter,sosfilt,resample_poly
 from difflib import SequenceMatcher
 from plan import read,write
 from sequence import check_release
-from director import MAX_VOICE_SECONDS
+from director import rules,cutaway,LEGACY
 env=os.environ
 pilot=dict(theme='Tower Bridge',title="How London Built a Bridge That Splits in Two",plot="How Victorian engineers kept the Thames open to tall ships while building Tower Bridge in London, from 1886 to 1894.",sources=['https://www.towerbridge.org.uk/stories/how-was-tower-bridge-built','https://www.towerbridge.org.uk/stories/how-did-the-engine-rooms-work'],tags=['Tower Bridge','London','engineering','bridge construction'],scenes=[
 ['TOWER BRIDGE','How do you build a bridge across London’s busiest stretch of river, and still let tall ships through?'],
@@ -26,7 +27,14 @@ def plan():
   # Local preview only. No scheduled workflow uses this episode.
  else:
   history=read()
-  if '--standby' in sys.argv[2:]:d=standby(history)
+  chosen=env.get('EPISODE','').strip()
+  if chosen:
+   # Manual start of one hand-directed Short. Scheduled runs never set this.
+   from specials import episode as special
+   d=special(chosen)
+   if env.get('PUBLISH')=='true' and any(v.get('theme')==d['theme'] for v in history):
+    raise RuntimeError('This episode is already in the publication record')
+  elif '--standby' in sys.argv[2:]:d=standby(history)
   elif not any(v.get('theme')=='Panama Canal' for v in history):d=panama()
   else:d=episode(history)
   check_release(d)
@@ -35,56 +43,163 @@ def plan():
  d['beats']=d['scenes']
  write(d,'episode.json')
  print(d['title'])
+OPENAI_ENDS=date(2027,1,6)     # OpenAI switches gpt-4o-mini-tts off on this day
+VOICE_REQUESTS=2               # hard limit of paid narration requests per run
+FISH_USD=15/1e6                # S3 Pro, per UTF-8 byte of text
+OPENAI_USD=.015                # per minute of speech
+STYLE="""Speak only the supplied English script as one continuous, natural American take. You're telling a curious friend something surprising about a giant structure, not reading bullet points. Conversational, warm and grounded, connected clauses, effortless contractions, clean consonants. State the first line plainly, like a fact you still can't believe. Pause briefly before the answer, then let it land lower. Stress numbers and action verbs. Slow down slightly for the physical reason. Never announce, shout or rush. Small natural breaths, no long gaps, no extra words."""
+
+
+def fish():
+ """The narration client of the long films: one request returns the audio and the time of every word."""
+ spec=importlib.util.spec_from_file_location('film_voice',Path(__file__).resolve().parent/'films/common/voice.py')
+ client=importlib.util.module_from_spec(spec);spec.loader.exec_module(client)
+ model=env.get('FISH_MODEL','').strip()
+ client.MODEL='s3-pro' if not model or model.endswith('-free') else model
+ return client
+
+
+def order(today=None):
+ """Fish with word times first. OpenAI is the spare voice until it closes, then a plain Fish request is."""
+ mine=env.get('FISH_API_KEY','').strip() and env.get('FISH_VOICE_ID','').strip()
+ spare=env.get('OPENAI_API_KEY','').strip() and (today or date.today())<OPENAI_ENDS
+ line=(['fish-timed'] if mine else [])+(['openai'] if spare else [])+(['fish-plain'] if mine else [])
+ return line[:VOICE_REQUESTS]
+
+
+def narrate(name,text):
+ """One paid request. Returns audio bytes and word times, or None instead of the times."""
+ if name=='fish-timed':
+  client=fish()
+  audio,heard=client.request(text,env['FISH_VOICE_ID'].strip(),env['FISH_API_KEY'].strip())
+  match=SequenceMatcher(None,client.tokens(text),client.tokens(' '.join(w[2] for w in heard)),autojunk=False).ratio()
+  if match<.82:raise RuntimeError('spoken words do not follow the script')
+  return audio,heard
+ if name=='openai':
+  r=requests.post('https://api.openai.com/v1/audio/speech',headers={'Authorization':'Bearer '+env['OPENAI_API_KEY'].strip()},json=dict(model='gpt-4o-mini-tts',voice='cedar',input=text,response_format='wav',instructions=STYLE),timeout=145)
+ else:
+  r=requests.post('https://api.fish.audio/v1/tts',headers={'Authorization':'Bearer '+env['FISH_API_KEY'].strip(),'model':fish().MODEL},json=dict(reference_id=env['FISH_VOICE_ID'].strip(),text=text,format='mp3',mp3_bitrate=192,normalize=True,prosody=dict(speed=1.0,volume=0)),timeout=160)
+ if not r.ok or len(r.content)<30000:raise RuntimeError('HTTP '+str(r.status_code))
+ return r.content,None
+
+
+# The voice chain of the long films: less boom, more presence, even level.
+CHAIN='highpass=f=76,equalizer=f=220:t=q:w=1.1:g=-1.5,equalizer=f=3200:t=q:w=1.2:g=2.5,treble=g=2:f=7000,acompressor=threshold=-20dB:ratio=2.6:attack=8:release=140:makeup=2,loudnorm=I=-16:TP=-2:LRA=7'
+
+
 def voice(d):
  if d.get('section')!='east_river':check_release(d)
  if d.get('section')=='sequence':
   from sequence import validate
   validate(dict(d,verified=True))
- style="""Speak only the supplied English script as one continuous, natural American documentary take. You're explaining a real working model to a curious friend, not reading bullet points. Use a natural pace with connected clauses, effortless contractions and clean consonants. Never rush to finish at a particular duration; let the technical explanation determine the time. Give the listener time to see and understand the mounting, joining and operation. Open conversationally on the action. Join each consequence to its cause without resetting the pitch at a cut. Pause briefly before a discovery, then let the answer land lower. Stress the precise action verbs and material names so each spoken action lands when shown. Give the crucial physical cause a slight slowdown and an audible lift of discovery on the effect. Use small natural breaths, no long dramatic gaps, no artificial shouting or radio-host voice. Leave a little room for the last visual demonstration. Stay conversational through the final word. Keep the same warm, grounded voice throughout; no extra words or ad libs."""
- if d.get('section')=='locks':
-  style+=" Give the listener a moment to notice the water levels and the hidden culvert; keep the rest flowing."
  text=' '.join(b[1] for b in d['scenes'])
- k=env.get('OPENAI_API_KEY','').strip()
- fish=env.get('FISH_API_KEY','').strip()
- vid=env.get('FISH_VOICE_ID','').strip()
- for name in ['OpenAI','Fish']:
+ size=len(text.encode())
+ Path('voice.json').unlink(missing_ok=True)
+ for n,name in enumerate(order(),1):
   try:
-   if name=='OpenAI' and k:
-    r=requests.post('https://api.openai.com/v1/audio/speech',headers={'Authorization':'Bearer '+k},json=dict(model='gpt-4o-mini-tts',voice='cedar',input=text,response_format='wav',instructions=style),timeout=145)
-   elif name=='Fish' and fish and vid:
-    r=requests.post('https://api.fish.audio/v1/tts',headers={'Authorization':'Bearer '+fish,'model':env.get('FISH_MODEL') or 's3-pro-free'},json=dict(reference_id=vid,text=text,format='mp3',mp3_bitrate=192,normalize=True,prosody=dict(speed=1.0,volume=0)),timeout=160)
-   else:continue
-   print('Narration',name,r.status_code,flush=True)
-   if not r.ok or len(r.content)<30000:continue
-   Path('speech.bin').write_bytes(r.content)
-   subprocess.run(['ffmpeg','-v','error','-y','-i','speech.bin','-af','highpass=f=65,loudnorm=I=-16:TP=-2:LRA=9','-ar','24000','-ac','1','voice.wav'],check=True)
-   break
-  except (requests.RequestException,subprocess.CalledProcessError):print(name,'unavailable')
- else:raise RuntimeError('No high-quality voice available. Check OpenAI or Fish voice credentials.')
+   audio,heard=narrate(name,text)
+   Path('speech.bin').write_bytes(audio)
+   subprocess.run(['ffmpeg','-v','error','-y','-i','speech.bin','-af',CHAIN if cutaway(d) else 'highpass=f=65,loudnorm=I=-16:TP=-2:LRA=9','-ar','48000' if cutaway(d) else '24000','-ac','1','voice.wav'],check=True)
+  except (requests.RequestException,subprocess.CalledProcessError,RuntimeError,ValueError,KeyError) as e:
+   print(f'Narration {n}/{VOICE_REQUESTS} {name} failed:',type(e).__name__,str(e)[:80] if isinstance(e,RuntimeError) else '',flush=True)
+   continue
+  rate,y=wavfile.read('voice.wav')
+  usd=size*FISH_USD if name!='openai' else len(y)/rate/60*OPENAI_USD
+  print(f'Narration {n}/{VOICE_REQUESTS} {name}: {size} bytes, {len(y)/rate:.1f} s, about {usd:.3f} USD, word times '+('included' if heard else 'from local alignment'),flush=True)
+  if heard:write(heard,'voice.json')
+  break
+ else:raise RuntimeError('No high-quality voice available. Check Fish or OpenAI voice credentials.')
  if d.get('shots'):
   from research import illustrate
   illustrate(d)
-def sound(d,test=False):
- R=24000
+
+
+def script_words(d):
  words=[];idx=[]
  for title,line in d['scenes']:
   idx.append(len(words));words+=line.split()
- if test:
+ return words,idx
+
+
+def pace(d):
+ """Silent stand-in at the speed of the film voice, for drawing work without a paid take."""
+ t=.05;starts=[]
+ for w in script_words(d)[0]:
+  starts.append(t);t+=.13+.040*len(w)
+  if w[-1] in '.?!':t+=.32
+  elif w[-1] in ',:;':t+=.16
+ starts[0]=0.
+ return starts+[t],t
+
+
+def make_clock(d,starts,end):
+ """When every scene and every word begins. Both renderers and the sound mix read this."""
+ words,idx=script_words(d)
+ fps=rules(d).fps
+ duration=math.ceil((end+.72)*fps)/fps
+ starts=[float(v) for v in starts]
+ return dict(times=[starts[i] for i in idx]+[duration],words=words,starts=starts,idx=idx+[len(words)],frames=round(duration*fps),fps=fps)
+
+
+def recorded(words,cuts):
+ """Word starts from the narration service, moved by the silences that were cut out."""
+ heard=json.loads(Path('voice.json').read_text())
+ client=fish()
+ _,begin,_=client.place(' '.join(words),heard)
+ pos=np.cumsum([0]+[len(client.tokens(w)) for w in words[:-1]])
+ out=[]
+ for t in (float(begin[min(p,len(begin)-1)]) for p in pos):
+  out.append(t-sum(min(t,b)-a for a,b in cuts if t>a))
+ return np.maximum.accumulate(out)
+
+
+def loudness(path,target=-14.):
+ """Even level across Shorts and films."""
+ log=subprocess.run(['ffmpeg','-hide_banner','-i',path,'-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr
+ found=re.findall(r'I:\s+(-?[\d.]+) LUFS',log)
+ if not found or float(found[-1])<-50:return
+ gain=max(-12.,min(14.,target-float(found[-1])))
+ subprocess.run(['ffmpeg','-v','error','-y','-i',path,'-af',f'volume={gain:.2f}dB,alimiter=limit=0.84:attack=4:release=60:level=0','-c:a','pcm_s16le','level.wav'],check=True)
+ os.replace('level.wav',path)
+
+
+def sound(d,test=False):
+ R=24000
+ form=rules(d)
+ words,idx=script_words(d)
+ cuts=[];known=None
+ if test and cutaway(d):
+  R=48000;known,end=pace(d)
+  y=np.full(int(end*R),1e-5)       # silent stand-in, the mix refuses a really empty take
+ elif test:
   y=np.zeros(R*44);y[::8]=.12
  else:
-  rate,y=wavfile.read('voice.wav');assert rate==R
+  R,y=wavfile.read('voice.wav');assert R in (24000,48000)
   y=y.astype(float)/32768
   from pacing import edit
-  y,_=edit(y,R)
+  y,cuts=edit(y,R)
  end=len(y)/R
- if not (24 < end < MAX_VOICE_SECONDS and np.std(y)>.015):
-  raise ValueError("Narration outside the technical audio envelope; do not truncate or speed up")
+ if form is not LEGACY and form.seconds<end<=form.seconds*1.1:
+  # A slightly long take is played a little faster at the same pitch instead of being paid for twice.
+  k=end/form.seconds
+  wavfile.write('long.wav',R,np.rint(32767*y).astype('<i2'))
+  subprocess.run(['ffmpeg','-v','error','-y','-i','long.wav','-af',f'atempo={k:.4f}','fast.wav'],check=True)
+  y=wavfile.read('fast.wav')[1].astype(float)/32768
+  end=len(y)/R
+ else:k=1.
+ if not (24 < end <= form.seconds+.1 and (test or np.std(y)>.015)):
+  raise ValueError(f"Narration of {end:.1f} s is outside the limit of {form.seconds} s; do not cut it")
  starts=np.r_[0,np.cumsum([len(w)**.52+int(w[-1] in '?.!,')*1.6 for w in words])]
  starts=starts*end/starts[-1]
- if not test:
+ if known is not None:starts=np.array(known)
+ elif not test and Path('voice.json').exists():
+  starts=np.r_[recorded(words,cuts)/k,end]
+  starts[0]=0
+  print('Word times from the narration service. No local alignment.',flush=True)
+ elif not test:
   from faster_whisper import WhisperModel
   model=WhisperModel('base.en',device='cpu',compute_type='int8',cpu_threads=3)
-  segments,_=model.transcribe(resample_poly(y,2,3).astype('float32'),language='en',word_timestamps=True,beam_size=3,initial_prompt=" ".join(d['tags']))
+  segments,_=model.transcribe(resample_poly(y,2,3*R//24000).astype('float32'),language='en',word_timestamps=True,beam_size=3,initial_prompt=" ".join(d['tags']))
   heard=[w for seg in segments for w in seg.words]
   norm=lambda s:re.sub('[^a-z0-9]','',s.lower())
   match=SequenceMatcher(None,list(map(norm,words)),[norm(w.word) for w in heard],autojunk=False)
@@ -94,11 +209,14 @@ def sound(d,test=False):
   anchors[0]=0;anchors[len(words)]=end
   anchors=dict(sorted(anchors.items()))
   starts=np.interp(starts,starts[list(anchors)],list(anchors.values()))
- duration=math.ceil((end+.72)*24)/24
- write(dict(times=starts[idx].tolist()+[duration],words=words,starts=starts.tolist(),idx=idx+[len(words)],frames=round(duration*24)),'clock.json')
- if d.get('section') in ('locks','sequence','study','empire','obelisk','steam','taj'):
+ clock=make_clock(d,starts,end)
+ duration=clock['times'][-1]
+ write(clock,'clock.json')
+ if d.get('section') in ('locks','sequence','cutaway','study','empire','obelisk','steam','taj'):
   from soundtrack import mixdown
-  return mixdown(d,y,json.loads(Path('clock.json').read_text()))
+  mixdown(d,y,clock,R)
+  if cutaway(d):loudness('mix.wav')
+  return
  rng=np.random.default_rng(42);mix=np.zeros(round(R*duration));mix[:len(y)]=y
  def add(t,v):
   i=max(0,int(t*R));m=min(len(v),len(mix)-i)
@@ -168,5 +286,5 @@ if __name__=='__main__':
  else:
   data=json.load(open('episode.json'))
   if sys.argv[1]=='voice':voice(data)
-  else:sound(data)
+  else:sound(data,sys.argv[1]=='draft')
 

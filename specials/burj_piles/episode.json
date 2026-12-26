@@ -1,0 +1,37 @@
+{
+  "theme": "Burj Khalifa · friction instead of bedrock",
+  "category": "World",
+  "format": "Build",
+  "section": "cutaway",
+  "model": "burj_piles",
+  "title": "What's Holding Up the Burj Khalifa? It Isn't Bedrock",
+  "plot": "There is no solid bedrock under the tallest building on Earth. Cut the ground open and see how 194 concrete piles hold on to it instead. Simplified cross-section, not to scale.",
+  "film": "https://youtu.be/G0_U4iW9P-I",
+  "tags": ["Burj Khalifa", "Dubai", "foundation", "piles", "megastructures", "engineering", "how it was built"],
+  "sources": [
+    "https://global.ctbuh.org/resources/papers/download/1326-engineering-the-worlds-tallest-burj-bubai.pdf",
+    "https://ebooks.iospress.nl/pdf/doi/10.3233/978-1-60750-031-5-3173",
+    "https://en.wikipedia.org/wiki/Burj_Khalifa"
+  ],
+  "explanation": {
+    "risk": "no solid bedrock",
+    "links": [
+      ["the ground grips them", "friction holds the pile"],
+      ["in testing", "one held more than six thousand"]
+    ],
+    "payoff": "it's holding on"
+  },
+  "scenes": [
+    ["No bedrock", "The tallest building on Earth isn't standing on solid rock."],
+    ["Sand and weak rock", "Underneath, it's sand and weak, crumbly rock. So what's holding it up?"],
+    ["460 ft", "Crews drilled about four hundred and sixty feet down. Still no solid bedrock."],
+    ["194 piles", "So the tower grips the ground, with a hundred and ninety-four concrete piles."],
+    ["5 ft across", "Each one is five feet across, and about a hundred and fifty feet long."],
+    ["How to make one", "Drill a shaft, lower a steel cage, then pump concrete from the bottom up."],
+    ["The tip", "Here's the strange part. The tip does very little."],
+    ["Friction", "The sides do the work. The ground grips them, and friction holds the pile."],
+    ["Side and tip", "There's more than a hundred times as much side as tip."],
+    ["3,000 metric tons", "Each pile carries about three thousand metric tons. In testing, one held more than six thousand."],
+    ["Holding on", "So the tallest building on Earth isn't really standing. It's holding on."]
+  ]
+}

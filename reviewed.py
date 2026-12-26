@@ -101,6 +101,11 @@ def story(name):
 
 def backup(history):
     seen = {v.get('theme') for v in history}
+    from vault import SHORTS, short
+    for theme in SHORTS:
+        if theme not in seen:
+            print('Using hand-written short:',theme,flush=True)
+            return short(theme)
     for name in ('Washington Monument','Taj Mahal','Steam engine'):
         if name not in seen:
             print('Using reviewed reserve:',name,flush=True)

@@ -4,42 +4,10 @@ import sys,bisect,json,re
 from PIL import Image,ImageDraw,ImageFont
 from pathlib import Path
 from functools import lru_cache
-from director import speech_phase
+from captions import phrases
 @lru_cache(None)
 def face(px):
     return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',px)
-
-@lru_cache(256)
-def phrases(words):
-    """Partition a shot into short clauses. Prefer punctuation over arbitrary cuts."""
-    n=len(words)
-    costs=[0.]*(n+1)
-    ends=[0]*n
-    for start in range(n-1,-1,-1):
-        best=float('inf')
-        for end in range(start+1,min(n,start+6)+1):
-            chars=len(' '.join(words[start:end]))
-            if chars>34 and end>start+1:break
-            pause=words[end-1].rstrip('”"’')[-1:]
-            hard=pause in '.?!'
-            score=(end-start-4)**2+costs[end]
-            if end==start+1:score+=12
-            if end!=n and not hard and pause not in ',:;—':
-                score+=3
-                if words[end-1].lower() in {'a','an','of','the','to','and','for','in','with','your','this','do','does','can','it','he','she','they','you','but','through','from'}:score+=7
-            if end-start<3 and not hard and end!=n:score+=4
-            if score<best:
-                best=score
-                ends[start]=end
-            if hard:break
-        costs[start]=best
-    groups=[]
-    i=0
-    while i<n:
-        groups.append((i,ends[i]))
-        i=ends[i]
-    return tuple(groups)
-
 
 @lru_cache(512)
 def lines_for(words,width):
@@ -106,10 +74,7 @@ class Movie:
             (detail if 6<=j<=10 else surface)(s,t,j,p,cue)
         else:
             from workshop import construct
-            action_phase=p
-            if self.d['section']=='sequence' and 3<=j<len(self.d['scenes'])-2:
-                action_phase=speech_phase(self.clock,j,t,self.d['shot_plan'][j-3][1])
-            construct(s,self.d,t,j,p,action_phase=action_phase)
+            construct(s,self.d,t,j,p)
         frame=Image.frombytes('RGBA',(s.w,s.h),s.render(t),'raw','RGBA',0,-1)
         if overlay:
             overlay_process(frame,self.d,self.clock,j,p,t)

@@ -15,7 +15,10 @@ def oauth():
  return cred
 def description(d):
  from sequence import episode_intro
- parts=[episode_intro(d),'','Sources:']+d['sources']+d.get('credits',[])+['Original educational short by KarmaVibe. AI-generated narration. Includes illustrative reconstructions.','#KarmaVibe #Engineering #Shorts']
+ film=d.get('film') or ''
+ # Only a YouTube link of our own long films, never free text from a draft.
+ film=['','Full film: '+film] if re.fullmatch(r'https://youtu\.be/[A-Za-z0-9_-]{11}',film) else []
+ parts=[episode_intro(d)]+film+['','Sources:']+d['sources']+d.get('credits',[])+['Original educational short by KarmaVibe. AI-generated narration. Includes illustrative reconstructions.','#KarmaVibe #Engineering #Shorts']
  text='\n'.join(parts)
  if len(text.encode('utf-8'))>5000:raise ValueError('Description exceeds upload limit')
  return text

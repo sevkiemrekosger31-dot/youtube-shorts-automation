@@ -1,12 +1,34 @@
-"""KarmaVibe's original process-film grammar, shared by every renderer."""
+"""KarmaVibe's film grammar and length rules, shared by the planner, the sound and both renderers."""
 import re
+from collections import namedtuple
 
 CAMERAS = ('establish', 'follow', 'detail', 'section', 'overhead')
-# The bar measures narrated process steps, NOT a historical percentage.
-REVISION = 'process-film-v10-demonstration'
-MIN_SCENES, MAX_SCENES = 15, 21
-MAX_WORDS = 360
-MAX_VOICE_SECONDS = 175  # operational/Shorts safety bound, not a duration target
+REVISION = 'process-film-v11-cutaway'
+
+# scenes and words are (min, max). lead/tail are the scenes before and after the drawn process.
+Rules = namedtuple('Rules', 'scenes words line seconds lead tail installs fps')
+SHORT = Rules((9, 12), (95, 145), (2, 24), 60, 2, 1, 4, 30)
+# Hand-made 3D episodes from before December 27, 2026. Never used for new writing.
+LEGACY = Rules((15, 21), (114, 360), (2, 42), 175, 3, 2, 6, 24)
+LEGACY_SECTIONS = frozenset(('study', 'taj', 'steam', 'obelisk', 'empire', 'locks', 'gateway', 'plan',
+                             'east_river', 'hoover', 'dome'))
+
+
+JOIN = ' · '       # "Hoover Dam · solid at the bottom": one structure, many small angles
+
+
+def structure(theme):
+    return (theme or '').split(JOIN)[0]
+
+
+def rules(d):
+    return LEGACY if d.get('section') in LEGACY_SECTIONS else SHORT
+
+
+def cutaway(d):
+    """Episodes drawn in the look of the long films."""
+    return d.get('section') in ('sequence', 'cutaway')
+
 
 def word_tokens(line):
     return re.findall(r"[a-z0-9]+", line.lower())
@@ -36,10 +58,3 @@ def speech_phase(clock, scene, time, phrase):
     # A late verb must not swallow the finishing frame.
     finish = min(b-.02, onset+max(.20,min(1.2,(b-onset)*.78)))
     return max(0.,min(1.,(time-onset)/max(.05,finish-onset)))
-
-def stage_progress(scene, phase, scene_count=15):
-    if scene < 3:
-        return ('THE QUESTION', 0., 0)
-    if scene >= scene_count-2:
-        return ('THE RESULT', 1., scene_count-5)
-    return ('THE PROCESS', (scene-3+phase)/(scene_count-5), scene-2)

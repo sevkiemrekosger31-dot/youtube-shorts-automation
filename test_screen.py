@@ -44,6 +44,7 @@ class Screen(TestCase):
                'Golden Gate Bridge','Printing press']
         h=[dict(series='kv-doc',theme=name,status='uploaded') for name in first]
         with tempfile.TemporaryDirectory() as temp,contextlib.chdir(temp), \
+             patch.object(research,'topics',return_value=[]), \
              patch.object(research,'page',side_effect=AssertionError), \
              patch.object(research,'ask',side_effect=AssertionError):
             for key,expected in [('23-19','Notre-Dame de Paris'),('24-08','Water turbine'),

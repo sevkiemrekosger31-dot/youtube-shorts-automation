@@ -82,8 +82,8 @@ def finish():
     fr=np.sqrt((np.pad(v,(0,-len(v)%800)).reshape(-1,800)**2).mean(1)); act=np.clip(fr/.04,0,1); env=gaussian_filter1d(maximum_filter1d(act,21),6); duck=np.interp(np.arange(N)/800,np.arange(len(env)),1-.62*env)
     fade=np.minimum(1,np.arange(N)/R/1.2)*np.clip((TL['total']-np.arange(N)/R)/2.5,0,1)
     bed=(M*.62+0)*(duck*fade)[:,None]; fx=F*(1-.45*np.interp(np.arange(N)/800,np.arange(len(env)),env))[:,None]*fade[:,None]*.85
-    ld=lambda a:20*np.log10(np.sqrt((a**2).mean())+1e-9); sp=act.max() and np.interp(np.arange(N)/800,np.arange(len(act)),act)>.5
-    print('ses',ld(v[sp]),'muzik konusurken',ld(bed[sp]),'efekt',ld(fx[sp]))
+    ld=lambda a:20*np.log10(np.sqrt((a**2).mean())+1e-9); sp=np.interp(np.arange(N)/800,np.arange(len(act)),act)>.5
+    if sp.any(): print('ses',ld(v[sp]),'muzik konusurken',ld(bed[sp]),'efekt',ld(fx[sp]))
     sf.write('out/fon.wav',(bed+fx).astype(np.float32),R); sf.write('out/mix.wav',(bed+fx+v[:,None]).astype(np.float32),R)
     import re
     for n,I in(('mix',-14),):
