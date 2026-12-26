@@ -168,65 +168,10 @@ def element(s,part,op,u,t,index,hot,view):
             s.shape('sphere',pos,(.115,)*3,'ffbd35',5)
 
 
-def construct(s,d,t,j,p,action_phase=None):
+def construct(s,d,t,j,p):
+    """Hand-made 3D episodes only. Generated ones are drawn by cutaway.py."""
     if d['section']=='study':
         from demonstrations import direct
         return direct(s,d,t,j,p)
-    if d['section']!='sequence':
-        from landmarks import special
-        return special(s,d,t,j,p)
-    view=d['view'];environment(s,view)
-    steps=d['steps'];focus=d['focus']
-    final=len(d['scenes'])-2
-    finished=j<3 or j>=final
-    here=focus if finished else j-3
-    item=steps[here]
-    mode=d['shot_plan'][j-3][0] if not finished else 'establish'
-    u0=p if action_phase is None else action_phase
-    current=item[1] if type(item[1]) is int else here
-    fx,fy,W,H,n,dx=steps[current][1][2:]
-    x=(fx+.5*W+(n-1)*dx*.5-360)/45;y=(790-fy-.5*H)/45
-    size=max((abs(W)+(n-1)*dx)/45,H/62)
-    for i,row in enumerate(steps):
-        if not finished and i>here:break
-        if type(row[1]) is int:continue
-        # Section inserts expose a real model part, not an unrelated illustration.
-        if not finished and mode=='section' and i!=current and not any(
-                max(min(q[2],q[2]+q[4]),min(fx,fx+W)-35)
-                <= min(max(q[2],q[2]+q[4])+(q[6]-1)*q[7],max(fx,fx+W)+35)
-                for q in row[1:]):
-            # Keep nearby support/context, suppress remote geometry that can obscure the cutaway.
-            continue
-        act=item[0] if i==current else row[0]
-        if i!=current:
-            for change in steps[i+1:(len(steps) if finished else here+1)]:
-                if change[1]==i and change[0] in ('spin','pump','swing','flow'):act=change[0]
-        for k,part in enumerate(row[1:]):
-            for l in range(part[6]):
-                u=ease((u0-.035*k-.12*l/part[6])/.82) if i==here and not finished else 1
-                element(s,part,act if not k else 'fit',u,t,l,i==current,view)
-    allparts=[a for row in steps if type(row[1]) is list for a in row[1:]]
-    left=min(min(a[2],a[2]+a[4]) for a in allparts)
-    right=max(max(a[2],a[2]+a[4])+(a[6]-1)*a[7] for a in allparts)
-    top=min(a[3] for a in allparts);base=max(a[3]+a[5] for a in allparts)
-    world=((left+right-720)/90,(1580-top-base)/90-.44,0)
-    broad=max((right-left)/45*2.53,(base-top)/45*1.56,12.4)
-    tight=max(6.4,min(broad,3.15*size+3))
-    amount={0:.16+.39*p,1:.94,2:.12,final:.03,final+1:.55+.42*ease(p)}.get(j,
-        {'establish':.12,'follow':.61,'detail':.96,'section':1.,'overhead':.33}[mode])
-    center=blend(world,(x,y-.13,.85),amount)
-    dist=lerp(broad,tight,amount)+.6*(1-p)
-    # Distinct camera grammar: wide geographic context, tracking, close technical insert,
-    # side-on inspection and a high view of the actual spatial arrangement.
-    a=([.38,-.25,.18,-.42,.2][j%5]+.30*(p-.5))
-    elev=.20+.08*sin(j*.92+p)
-    if not finished:
-        if mode=='overhead':elev=1.42; a=.22+.26*p
-        elif mode=='section':a=.09*(p-.5);elev=.12;dist*=.9
-        elif mode=='detail':a=.32+.22*p;elev=.24;dist*=.9
-        elif mode=='follow':a=-.35+.5*ease(p)
-        else:a=.57-.23*p;elev=.45
-    s.camera((center[0]+sin(a)*dist,center[1]+dist*elev,cos(a)*dist+center[2]),center,48)
-    label=d['scenes'][j][0]
-    if (j in (1,7,10) or any(c.isdigit() for c in label)) and .08<p<.91:s.label=label
-
+    from landmarks import special
+    return special(s,d,t,j,p)

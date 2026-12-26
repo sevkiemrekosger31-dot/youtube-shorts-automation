@@ -18,3 +18,11 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(workflow.count("python youtube.py " + command), 1)
         for legacy in ("generate_short.py", "upload_youtube.py", "story_engine.py"):
             self.assertNotIn(legacy, workflow)
+
+    def test_manual_episode_leaves_the_schedule_alone(self):
+        workflow = (ROOT / ".github/workflows/generate-short.yml").read_text()
+        self.assertEqual(len(re.findall(r"- cron:", workflow)), 6)
+        self.assertEqual(workflow.count("EPISODE: ${{ inputs.episode }}"), 1)
+        block = workflow.split("      episode:\n", 1)[1].split("permissions:", 1)[0]
+        self.assertIn("required: false", block)
+        self.assertIn("default: ''", block)

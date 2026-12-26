@@ -3,11 +3,15 @@ import numpy as np
 from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
 from scipy.ndimage import maximum_filter1d, gaussian_filter1d
-from director import cue_index
+from director import cue_index, cutaway, rules
 
 # Land a sound on the named action, including cuts outside the process bar.
 # The index is the spoken shot index. Each clip uses one acoustic perspective.
 CUES = {
+    'burj_piles': {
+        1: ('sand','brush'), 3: ('grips','stone'), 4: ('five','tick'), 5: ('drill','auger'), 6: ('pump','pump'),
+        7: ('tip','tick'), 8: ('grips','brush'), 9: ('three thousand','stone'), 10: ('testing','hoist'),
+    },
     'aqueduct': {
         0: ('water','trickle'), 3: ('stack','stone'), 4: ('blocks','stone'),
         6: ('stack','stone'), 8: ('third','stone'), 9: ('slabs','stone'),
@@ -98,9 +102,9 @@ def _master(voice,bed,fx,rate):
     return bed*min(1.,.89/max(.001,peak))
 
 
-def mixdown(d,y,c):
-    R=24000
-    times=c['times'];total=times[-1];final=len(times)-3
+def mixdown(d,y,c,R=24000):
+    lead,tail=rules(d).lead,rules(d).tail
+    times=c['times'];total=times[-1];final=len(times)-tail-1
     rng=np.random.default_rng(803)
     bed=np.zeros(round(total*R));fx=bed.copy()
     if len(y)>len(bed) or np.ndim(y)!=1:
@@ -252,6 +256,11 @@ def mixdown(d,y,c):
         for f in (108,144,216):tone(fx,times[final]+1.23,f,1.89,.021,1.2,.26)
         water(times[final]+.2,3.31,.5)
     else:
+        if cutaway(d):
+            # A low hit under the title, and air for the cutting line that opens and closes the drawing.
+            crash(.02,.6)
+            air(.42,1.7,300,3900,.017,.62)
+            air(times[-2]+.3,max(.6,times[-1]-times[-2]-.9),280,3000,.012,.5)
         explicit=CUES.get(model)
         for j,(t,b) in enumerate(zip(times,times[1:])):
             if explicit:
@@ -260,11 +269,11 @@ def mixdown(d,y,c):
                     at=onset(j,phrase)
                     material(kind,at,b-at)
                 continue
-            if not 3<=j<final:continue
-            action=d['cues'][j-3] if d.get('cues') else d['steps'][j-3][0] if d.get('steps') else ''
+            if not lead<=j<final:continue
+            action=d['cues'][j-lead] if d.get('cues') else d['steps'][j-lead][0] if d.get('steps') else ''
             words=c['words'][slice(*c['idx'][j:j+2])] if 'words' in c and 'idx' in c else []
             line=' '.join(words).lower()
-            cue=d['shot_plan'][j-3][1] if d.get('shot_plan') else action
+            cue=d['shot_plan'][j-lead][1] if d.get('shot_plan') else action
             at=onset(j,cue) if cue else t+.2*(b-t)
             kind=None
             if model in ('taj','obelisk'):
@@ -275,6 +284,11 @@ def mixdown(d,y,c):
                 if 'steam' in line:kind='seal'
                 elif 'piston' in line:kind='piston'
                 elif 'flywheel' in line:kind='motor'
+            elif cutaway(d) and action in ('raise','stack','slide','fit','lower','lift'):
+                mat=next((p[1] for p in d['steps'][j-lead][1:] if type(p) is list),'')
+                kind=('trickle' if mat=='water' else 'hoist' if action in ('lift','lower','raise') else
+                      'stone' if mat in ('stone','brick','marble','concrete','slate') else 'wood' if mat=='timber' else 'metal')
+            elif cutaway(d) and action in ('trace','reveal'):kind='brush'
             elif action=='flow':
                 kind='trickle' if any(word in line for word in ('water','river','stream')) else 'wind'
             elif action in ('lift','lower','raise'):kind='hoist'

@@ -4,6 +4,8 @@ name: Check films offline
     branches: [main, kv-screen-test]
     paths:
       - '*.py'
+      - 'specials/**'
+      - 'short_topics.json'
       - '.github/workflows/check-cinema.yml'
       - '.github/workflows/generate-short.yml'
 permissions:
@@ -28,7 +30,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libegl1 libgl1-mesa-dri libsndfile1
-          python -m pip install -q -c requirements.txt requests beautifulsoup4 numpy scipy pillow moderngl cairocffi
+          python -m pip install -q -c requirements.txt requests beautifulsoup4 numpy scipy pillow moderngl cairocffi shapely opencv-python-headless
       - name: Render sample shots with a simulated narration clock
         run: |
           python - <<'PY'
@@ -55,6 +57,6 @@ jobs:
           if-no-files-found: error
       - name: Test schedule, ledger, editing, motion and rendering
         run: |
-          python -m unittest test_recovery test_detail test_workflow test_clock test_screen
+          python -m unittest test_recovery test_detail test_workflow test_clock test_screen test_voice test_cutaway
           python test_sections.py
           python test_studio.py

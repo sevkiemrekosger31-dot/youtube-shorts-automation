@@ -1,11 +1,18 @@
 set -euo pipefail
-frames=$(python -c 'import json,math; print(json.load(open("clock.json"))["frames"])')
+# The clock knows the length and the frame rate. Film-style episodes are drawn by cutaway.py, older 3D ones by theatre.py.
+read -r frames fps program pixels < <(python - <<'PY'
+import json
+from director import cutaway
+c, d = json.load(open('clock.json')), json.load(open('episode.json'))
+print(c['frames'], c.get('fps', 24), *(('cutaway.py', 'bgr0') if cutaway(d) else ('theatre.py', 'rgba')))
+PY
+)
 workers=${WORKERS:-2}
 pids=()
 : > concat
 for ((j=0;j<workers;j++)); do
   printf "file 'part%s.mp4'\n" "$j" >> concat
-  (python theatre.py $((frames*j/workers)) $((frames*(j+1)/workers)) | ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -video_size 1080x1920 -r 24 -i - -filter_threads 1 -c:v libx264 -threads 2 -pix_fmt yuv420p -crf 18 -preset veryfast -g 48 "part$j.mp4") &
+  (python "$program" $((frames*j/workers)) $((frames*(j+1)/workers)) | ffmpeg -loglevel error -y -f rawvideo -pix_fmt "$pixels" -video_size 1080x1920 -r "$fps" -i - -filter_threads 1 -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -c:v libx264 -threads 2 -crf 18 -preset veryfast -g $((fps*2)) -colorspace bt709 -color_primaries bt709 -color_trc bt709 "part$j.mp4") &
   pids+=("$!")
 done
 failed=0
