@@ -1,6 +1,6 @@
 name: KarmaVibe films - one long video every 3 days
 # Three quiet checks a day, because GitHub often starts schedules hours late. The film is uploaded
-# early as private and YouTube itself opens it at 2 pm New York (9 pm Türkiye). No paid step here
+# early as private and YouTube itself opens it at 2 pm New York (10 pm Türkiye, 9 pm in summer). No paid step here
 # unless a recording is missing.
 on:
   schedule:

@@ -23,7 +23,7 @@ GitHub, New York saatiyle 02:31, 05:11, 08:11, 13:11, 16:11, 19:11 zamanlarında
 
 - **Sıra:** `films/queue.json`. Her film kendi klasöründedir. Yeni film hazırlama kuralları `films/GUIDE.md` içindedir.
 - **Ses:** [`film-voice.yml`](.github/workflows/film-voice.yml) metni bir kez Fish Audio S3 Pro ile okutur ve `film-assets` dalında saklar. Metin değişmedikçe yeniden ücret oluşmaz. Film başına yaklaşık 0,15 dolar tutar, üst sınır 0,24 dolardır.
-- **Yayın:** [`publish-film.yml`](.github/workflows/publish-film.yml) günde üç kez kontrol eder. Son filmin üzerinden 3 gün geçtiyse sıradakini çizer, gizli yükler, YouTube onu New York saatiyle 14.00’te (Türkiye 21.00, yazın da 21.00) açar. Yapay zekâ metin veya görsel servisi kullanılmaz.
+- **Yayın:** [`publish-film.yml`](.github/workflows/publish-film.yml) günde üç kez kontrol eder. Son filmin üzerinden 3 gün geçtiyse sıradakini çizer, gizli yükler, YouTube onu New York saatiyle 14.00’te (Türkiye 22.00, New York yaz saatinde 21.00) açar. Yapay zekâ metin veya görsel servisi kullanılmaz.
 - **Kayıt:** `film-log` dalındaki `films.json`. `reserved` durumunda kalan bir film kendiliğinden yeniden yüklenmez. Önce YouTube Studio’ya bakın.
 - **Elle başlatma:** Actions → *KarmaVibe films* → Run workflow. `publish` kapalıysa yalnızca önizleme üretir.
 - Kuyrukta 2 veya daha az film kalınca iş akışı uyarı verir.
