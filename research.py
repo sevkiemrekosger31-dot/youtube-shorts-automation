@@ -156,6 +156,8 @@ def parse_reply(reply):
     form = next((p['input'] for p in reply['content'] if p['type'] == 'tool_use'), None)
     if form is not None:
         check(isinstance(form, dict), 'expected JSON object')
+        if form.get('notes'):
+            print('Note:', ' '.join(str(form['notes']).split())[:600], flush=True)
         form = loosen({k: v for k, v in form.items() if k != 'notes'})
         # A complete form with an explicit approval and an untouched changes field means: nothing to change.
         return dict(form, changes={}) if form == {'verified': True} else form

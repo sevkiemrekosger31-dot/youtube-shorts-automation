@@ -426,8 +426,13 @@ def generate(kind, name, body, url, ask, topic=None):
     review = ask(feedback + """Check the draft against EVIDENCE and the rules: every number and claim, both cause and effect pairs, the opening, the loop at the end, and whether each row draws what its line says. Return only {"verified":false} if a claim has no support and cannot be fixed. Otherwise return {"verified":true,"changes":{}} and put into changes only the complete top-level keys that need a correction. No other text.
 DRAFT:
 """ + json.dumps(draft,ensure_ascii=False,separators=(',',':')), max_tokens=3600, shared=shared)
-    final = tidy(reviewed_plan(draft, review))
-    out = validate(final)
+    try:
+        final = tidy(reviewed_plan(draft, review))
+        out = validate(final)
+    except SequenceError:
+        # Kept in the log, so that a refused draft can be understood without paying for it again.
+        print('Refused draft: '+json.dumps(draft, ensure_ascii=False, separators=(',', ':')), flush=True)
+        raise
     check_sources(final,body)
     out['explanation']=final.get('explanation')
     out['support']=final.get('support')
