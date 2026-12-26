@@ -58,6 +58,15 @@ def mesh(key):
             for k in [-.5,.5]:
                 q=[(k,a,b) for a,b in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]]
                 quad(*[p[i:]+p[:i] for p in q],np.roll((2*k,0,0),-i))
+    elif key=='voussoir':
+        # The inner edge of the arch is 3/4 the length of the outer edge.
+        for z in (-.5,.5):
+            quad((-.375,-.5,z),(.375,-.5,z),(.5,.5,z),(-.5,.5,z),(0,0,2*z))
+        for y,w in ((-.5,.375),(.5,.5)):
+            quad((-w,y,-.5),(-w,y,.5),(w,y,.5),(w,y,-.5),(0,2*y,0))
+        for sign in (-1,1):
+            a,b=.375*sign,.5*sign
+            quad((a,-.5,-.5),(a,-.5,.5),(b,.5,.5),(b,.5,-.5),norm(np.array([sign,-.125,0])))
     elif key=='hull':
         # Length stations, bottom and deck beams, raked bow.
         stations=[(-.5,.001,.001),(-.466,.09,.23),(-.39,.29,.42),(-.26,.43,.5),(.32,.43,.5),(.45,.32,.47),(.5,.24,.38)]

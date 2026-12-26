@@ -27,6 +27,11 @@ def queue(h):
   sequence=2*date.fromisoformat(slot[:10]).toordinal()+int(slot.endswith('-19'))
   offset=2*sequence%len(names)
   names=names[offset:]+names[:offset]
+ # Add directed episodes outside the article catalog without changing the
+ # order of existing premieres or the two-candidate paid production limit.
+ from featured import FILMS
+ names.extend(name for name, story_spec in FILMS.items()
+              if story_spec[0]==kind and name not in used and name not in names)
  return kind,names
 def get(url,**kwargs):
  r=S.get(url,timeout=18,**kwargs);r.raise_for_status();return r

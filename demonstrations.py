@@ -786,7 +786,9 @@ def wind_extended(s,t,j,p):
     return wind(s,t,j-5 if j>=10 else j,p)
 
 
-MODELS={f.__name__:f for f in (foil,twins,pelton,aqueduct,suspension,press,buttress,wind,crossing)}
+from arch_build import masonry
+from chain_drive import bicycle
+MODELS={f.__name__:f for f in (foil,twins,pelton,aqueduct,suspension,press,buttress,wind,crossing,bicycle,masonry)}
 
 
 def direct(s,d,t,j,p):

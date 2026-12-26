@@ -55,8 +55,71 @@ class Narration(unittest.TestCase):
             film.plan()
             alternate=json.loads(Path('episode.json').read_text())
             self.assertEqual(alternate['category'],'World')
-            self.assertEqual(titles|{alternate['theme']},set(featured.FILMS))
+            self.assertEqual(titles|{alternate['theme']},set(featured.FILMS)-{'Safety bicycle','Stone arch'})
             self.assertEqual(research.standby(history)['theme'],'Washington Monument')
+
+    def test_recovery_rotation_and_exhaustion(self):
+        # Same input as the last published slot, independent of future ledgers.
+        import release_clock
+        catalog=['Tower Bridge','Statue of Liberty','Cadillac Runabout and Tonneau',
+                 'Florence Cathedral','Espresso machine','Brooklyn Bridge','Gateway Arch',
+                 'Hoover Dam','Taj Mahal','Steam engine','Panama Canal','Empire State Building',
+                 'Phonograph','Petronas Towers','Wind turbine','Pont du Gard','Golden Gate Bridge',
+                 'Printing press','Notre-Dame de Paris','Water turbine','Channel Tunnel','Washington Monument']
+        history=[dict(series='kv-doc',status='uploaded',theme=name) for name in catalog]
+        with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp), \
+                patch('film.read',return_value=history), patch('sys.argv',['film.py','plan']), \
+                patch.object(research, 'page', side_effect=AssertionError), \
+                patch.object(research, 'ask', side_effect=AssertionError):
+            for hour, expected in [('08','Safety bicycle'),('19','Stone arch')]:
+                key='2026-12-26-'+hour
+                Path('slot').write_text(key)
+                self.assertEqual(release_clock.current(release_clock.target(key)),key)
+                film.plan()
+                d=json.loads(Path('episode.json').read_text())
+                sequence.check_release(d)
+                self.assertEqual(d['theme'],expected)
+                self.assertEqual(d['category'],research.queue(history)[0])
+                self.assertGreaterEqual(len(d['sources']),2)
+                self.assertNotIn('shots',d)
+                history.append(dict(series='kv-doc',theme=expected,slot=key,status='uploaded'))
+            with self.assertRaises(RuntimeError):
+                research.standby(history)
+
+    def test_chain_pitch_and_top_run(self):
+        import math
+        from chain_drive import route, BIG, R, PITCH, L, LOOP, N
+        self.assertAlmostEqual(math.tau*R,12*PITCH)
+        self.assertAlmostEqual(math.tau*BIG,24*PITCH)
+        self.assertGreater(route(L*.75)[0],route(L*.25)[0])
+        self.assertEqual(route(LOOP),route(0))
+        for i in range(5*N):
+            a=i*PITCH/5
+            self.assertAlmostEqual(math.dist(route(a),route(a+PITCH)),PITCH,delta=.013*PITCH)
+
+    def test_compact_review_must_verify_all_geometry_cues_and_evidence(self):
+        d=fixture()
+        d.pop('verified')
+        d['takes']=[[*shot,action,*(v if type(v)==int else ' '.join(map(str,v)) for v in parts)]
+                    for shot,(action,*parts) in zip(d.pop('shot_plan'),d.pop('steps'))]
+        source='Steam pushes a piston. Energy stored in the flywheel. A piston inside a cylinder.'
+        def run(review):
+            with patch('research.ask',side_effect=[d,review]) as ask:
+                try:
+                    return sequence.generate('Mechanism','Demo',source,'https://example.org',ask)
+                finally:
+                    self.assertEqual([c.kwargs['max_tokens'] for c in ask.call_args_list],[3000,3000])
+        good=run(dict(verified=True,changes={'title':'How a flywheel stores energy'}))
+        self.assertEqual(good['title'],'How a flywheel stores energy')
+        self.assertEqual(good['steps'],sequence.validate(fixture())['steps'])
+        for bad in [dict(verified=False,changes={}),dict(verified='true',changes={}),dict(verified=True),
+                    dict(verified=True,changes={'support':['unrelated']*3}),
+                    dict(verified=True,changes={'explanation':{}}),
+                    dict(verified=True,changes={'sources':['https://example.org']}),
+                    dict(verified=True,changes={'takes':d['takes'][:-1]}),
+                    dict(verified=True,changes={'takes':[['detail','bad cue','fit','beam steel 0 0 0 0']]*10})]:
+            with self.assertRaises(sequence.SequenceError):
+                run(bad)
 
     def test_shallow_script_cannot_reach_paid_voice(self):
         with patch('film.requests.post') as api:

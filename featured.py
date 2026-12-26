@@ -235,3 +235,8 @@ from channel_crossing import register_film
 
 register_cathedral(register, SETUPS)
 register_film(register, SETUPS)
+
+from chain_drive import register_cycle
+register_cycle(register, SETUPS)
+from arch_build import register_arch
+register_arch(register, SETUPS)
