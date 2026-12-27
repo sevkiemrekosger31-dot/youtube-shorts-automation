@@ -384,5 +384,16 @@
     "publish_at": null,
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-27-08",
+    "run": "52124718357",
+    "theme": "Hoover Dam · thick at the bottom",
+    "title": "Why Hoover Dam Is Fifteen Times Thicker at the Bottom",
+    "plot": "Forty-five feet of concrete at the top, six hundred and sixty at the bottom. One simple force explains the shape. Simplified cross-section, not to scale.",
+    "last": "The dam gets thicker toward the bottom, because that's where the water fights back.",
+    "opening": "Hoover Dam is almost fifteen times thicker at the bottom.",
+    "status": "reserved"
   }
 ]
