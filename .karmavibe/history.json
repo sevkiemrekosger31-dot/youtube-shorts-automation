@@ -410,6 +410,11 @@
     "plot": "Near the top of the Shanghai Tower hangs a weight that swings against the wind, so the people inside feel less of it. Simplified cross-section, not to scale.",
     "last": "So the skyscraper stays calm, because the weight does the swinging.",
     "opening": "There's a thousand-ton weight swinging inside this skyscraper.",
-    "status": "reserved"
+    "status": "scheduled",
+    "video_id": "oC4iD5BBKLA",
+    "privacy": "private",
+    "publish_at": "2026-12-28T00:00:00Z",
+    "confirmed": true,
+    "description_confirmed": true
   }
 ]
