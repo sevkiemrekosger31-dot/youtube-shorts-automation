@@ -432,5 +432,16 @@
     "publish_at": null,
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-28-19",
+    "run": "52382448391",
+    "theme": "Verrazzano-Narrows Bridge · towers that lean with the planet",
+    "title": "Why This New York Bridge's Towers Aren't Parallel",
+    "plot": "The towers of the Verrazzano Bridge are farther apart at the top than at the bottom, and the reason is the shape of the planet. Simplified cross-section, not to scale.",
+    "last": "So the towers aren't parallel, because they're standing on a ball.",
+    "opening": "The two towers of this New York bridge aren't parallel. On purpose.",
+    "status": "reserved"
   }
 ]
