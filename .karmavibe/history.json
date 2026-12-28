@@ -416,5 +416,16 @@
     "publish_at": "2026-12-28T00:00:00Z",
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-28-08",
+    "run": "52353514789",
+    "theme": "Three Gorges Dam · an elevator for ships",
+    "title": "How Does a 3,000-Ton Ship Ride an Elevator?",
+    "plot": "At the Three Gorges Dam in China, a ship sails into a tub of water and goes straight up. The trick is what the motors never have to lift. Simplified cross-section, not to scale.",
+    "last": "To the elevator, that huge ship weighs nothing extra at all.",
+    "opening": "In China, a three-thousand-ton ship can ride an elevator.",
+    "status": "reserved"
   }
 ]
