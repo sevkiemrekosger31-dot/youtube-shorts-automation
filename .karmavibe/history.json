@@ -448,5 +448,16 @@
     "publish_at": "2026-12-29T00:00:00Z",
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-29-08",
+    "run": "52407094840",
+    "theme": "Eiffel Tower · it leans away from the sun",
+    "title": "The Eiffel Tower Leans Away From the Sun",
+    "plot": "On a sunny day, the top of the Eiffel Tower can move up to seven inches, and at night it comes back again. Simplified cross-section, not to scale.",
+    "last": "And when the sun comes back, the Eiffel Tower leans away from it.",
+    "opening": "The Eiffel Tower leans away from the sun.",
+    "status": "reserved"
   }
 ]
