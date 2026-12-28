@@ -442,6 +442,11 @@
     "plot": "The towers of the Verrazzano Bridge are farther apart at the top than at the bottom, and the reason is the shape of the planet. Simplified cross-section, not to scale.",
     "last": "So the towers aren't parallel, because they're standing on a ball.",
     "opening": "The two towers of this New York bridge aren't parallel. On purpose.",
-    "status": "reserved"
+    "status": "scheduled",
+    "video_id": "PMfhaMovxq8",
+    "privacy": "private",
+    "publish_at": "2026-12-29T00:00:00Z",
+    "confirmed": true,
+    "description_confirmed": true
   }
 ]
