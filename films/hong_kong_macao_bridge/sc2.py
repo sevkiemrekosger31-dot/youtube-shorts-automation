@@ -43,7 +43,7 @@ def factory(x,t,q,D):
             if kk>0: c.set_dash([18,12],-t*30); x.line(X0,440,mix(X0,X1,kk),440,'steel',7); c.set_dash([]); x.text('7 miles',(X0+X1)/2,390,72,'txt',sg(kk,.5,.5),'c','an',sh=1); u=cl((t-fr(q,2,.72))/3.); topbox(x,mix(X0+30,X1-70,u),440,130,27,0,sg(kk,.6,.4)); [tug(x,mix(X0+30,X1-70,u)+96,440+e*16,1.1,0,sg(kk,.6,.4)) for e in(-1,1)]
             for s,X in((-1,1370),(1,1640)): 
                 e=np.linspace(0,2*math.pi,40); x.poly([(X+34*math.cos(u),640+200*(0)-s*170+0*math.sin(u)+13*math.sin(u)) for u in e],'sand',0)
-            kk=sg(t,b[2]+.3,.5); c.set_dash([14,10]); x.line(1400,230,1400,700,'cut',26,.35*kk); c.set_dash([]); x.line(1400,230,1400,700,'cut',4,kk); x.poly(oval(1400,30,74).tolist() and [(1400+u,190+v) for u,v in oval(0,26,60).tolist()],'sand',kk,stroke='#e7cf9c',w=3); x.poly([(1400+u,740+v) for u,v in oval(0,26,60).tolist()],'sand',kk,stroke='#e7cf9c',w=3); x.text('Tunnel route',1440,470 if False else 560,44,'cut',kk,'l','b',sh=1)
+            kk=sg(t,b[2]+.3,.5); c.set_dash([14,10]); x.line(1400,230,1400,700,'cut',26,.35*kk); c.set_dash([]); x.line(1400,230,1400,700,'cut',4,kk); x.poly(oval(1400,30,74).tolist() and [(1400+u,190+v) for u,v in oval(0,26,60).tolist()],'sand',kk,stroke='#e7cf9c',w=3); x.poly([(1400+u,740+v) for u,v in oval(0,26,60).tolist()],'sand',kk,stroke='#e7cf9c',w=3); x.text('Tunnel route',1440,560,44,'cut',kk,'l','b',sh=1)
             u=((t-b[2])*.12)%1; ships(x,900+400*u,820,.0,a=0); note(x,'Seen from above, schematic')
         grp(x,a,f)
     a=sg(t,b[3]-.1,.4)*(t<b[5]+.35)
@@ -96,7 +96,7 @@ def factory(x,t,q,D):
                 n=max(2,int(len(P0)*k)); x.poly(P0[:n],None,stroke='ink',w=13,close=False,sa=1); kk=sg(t,fr(q,6,.42),.4)*(1-coolk)
                 for i in range(12): f0=(t*.9+i/12)%1; j=f0*(n-1.01); p=mixpt(P0[int(j)],P0[int(j)+1],j%1); x.circ(p[0],p[1],9,'#8fd0f2',kk)
                 x.text('A crack is a leak',X0+Z/2,Y0+Z+62,50,'#9fd8ff',kk,'c','b',sh=1)
-            thermo(x,1080,640,360,mix(mix(.35,.92,ss((t-b[6]-.1)/2.2)),.40,coolk),'cut' if coolk<.5 else 'good'); x.text('Hardening concrete makes heat',930 if False else 1150,330,44,'txt',win(t,b[6]+.4,fr(q,6,.40),.35),'l','b',sh=1) if False else None
+            thermo(x,1080,640,360,mix(mix(.35,.92,ss((t-b[6]-.1)/2.2)),.40,coolk),'cut' if coolk<.5 else 'good')
             k=win(t,b[6]+.3,fr(q,6,.70),.35); x.text('Too hot',1150,460,72,'cut',k*sg(t,fr(q,6,.16)),'l','an',sh=1); k=sg(t,fr(q,6,.76),.5); big(x,'75 °F',1150,470,170,'good',k); x.text('Fresh concrete, going in',1154,530,42,'txt',k,'l','b',sh=1)
         grp(x,a,f)
 
@@ -129,7 +129,7 @@ def floating(x,t,q,D):
         def f():
             topsea(x,t); u=(t-b[3])*26; X=500+u*.9; Y=560; L,B=740,156; topbox(x,X,Y,L,B); T=[(X+L/2+210,Y-120,-.22),(X+L/2+260,Y-38,-.07),(X+L/2+260,Y+44,.07),(X+L/2+210,Y+126,.22)]
             for i,(u0,v0,g) in enumerate(T): k=sg(t,b[3]+.1+i*.09,.3); x.line(X+L/2,Y+(-40+i*27),u0-20,v0,'#e8eef0',3,k); tug(x,u0,v0+3*math.sin(t*2+i),3.1,g,k); [x.circ(u0-60-j*24,v0+4*math.sin(j+t*6),9-j*2,'txt',.35*k) for j in range(3)]
-            for i in range(8): s=-1 if i<4 else 1; k=sg(t,b[3]+.5+i*.09,.3); u0=X-L/2+95+(i%4)*184; tug(x,u0,Y+s*(B/2+38)+2*math.sin(t*2+i),2.7,-s*0.0+(-.5*s if False else 0),k)
+            for i in range(8): s=-1 if i<4 else 1; k=sg(t,b[3]+.5+i*.09,.3); u0=X-L/2+95+(i%4)*184; tug(x,u0,Y+s*(B/2+38)+2*math.sin(t*2+i),2.7,-s*0.0+(0),k)
             for i in range(9): d=1 if i%2 else -1; xx=(i*260+90)%1800; yy=((i*331)+d*t*46)%1300-100; c.save(); c.translate(xx,yy); c.rotate(d*math.pi/2); x.poly([(-54,-11),(34,-11),(56,0),(34,11),(-54,11)],['#24404f','#8a4a38','#5f7680'][i%3],.85*(abs(yy-Y)>230 or abs(xx-X)>720)*(yy<760)); c.restore(); c.new_path()
             big(x,'12',130,330,170,'txt',sg(t,b[3]+.2)); x.text('tugboats',290,320,60,'steel',sg(t,b[3]+.4),'l','b',sh=1); note(x,'Seen from above')
         grp(x,a,f)
@@ -142,7 +142,7 @@ def floating(x,t,q,D):
             for i,u in enumerate((14,52,90,128)): hh=6.4*S*fil; x.rect(X0+u*S,yb-1.5*S-6.6*S,30*S,6.6*S,None,1,stroke='#9fd8ff',lw=3); x.rect(X0+u*S+2,yb-1.5*S-hh,30*S-4,hh,'#3f9dff',.8)
             for u in(45,135): barge(x,X0+u*S,Y+3,S,1,(yb-TH*S-Y)/S)
             k=sg(t,fr(q,4,.10),.4); x.lab(X0+29*S,yb-5*S,130,Y+38*S,'Tanks fill with water',k*(1-sg(t,fr(q,4,.60),.4)),size=46,col='#9fd8ff'); x.arrow(X0+90*S,yb+16,X0+90*S,yb+100,'cut',16,win(t,fr(q,4,.42),q[4][1]+.6,.3)); x.text('Slightly too heavy',X0+94*S,yb+76,44,'cut',win(t,fr(q,4,.42),q[4][1]+.6,.3),'l','b',sh=1)
-            x.text('Barge',X0+135*S+230,Y-34,40,'txt',sg(t,fr(q,4,.80)),'l','b',sh=1); x.text('Trench',1590,Y+26*S,40,'mut',sg(t,b[4]+.4),'r','b',sh=1) if False else None
+            x.text('Barge',X0+135*S+230,Y-34,40,'txt',sg(t,fr(q,4,.80)),'l','b',sh=1)
         grp(x,a,f)
     a=sg(t,b[5]-.1,.4)
     if a>0:
@@ -267,7 +267,7 @@ def bed(x,t,q,D):
             if k2>0:
                 xe=mix(X0,X1,k2); c.save(); c.rectangle(X0,0,xe-X0,H); c.clip(); gravel(x,X0,Y-104,X1-X0,42,1,7,10); c.restore(); c.new_path(); x.line(X0,Y-104,xe,Y-104,'#f3f0e6',4)
                 if k2<1: x.rect(xe-26,-10,52,Y-150,'#8fa3ab',1,stroke='txt',lw=2); x.poly([(xe-26,Y-162),(xe+26,Y-162),(xe+44,Y-104),(xe-44,Y-104)],'#8fa3ab',1,stroke='txt',w=2); [x.circ(xe-14+28*((i*.37)%1),((t*2.2+i/12)%1)*(Y-150),5,'#c9c4b8',.9) for i in range(12)]
-            x.text('Rocks',X0+20,Y+54,46,'#d9c8b4',sg(t,b[4]+.6),'l','b',sh=1); x.text('Gravel bed',X0+20,Y-130,50,'txt',sg(t,fr(q,4,.42)),'l','b',sh=1); human(x,1200,Y-104 if k2>=1 else Y-64,78,a=.95*sg(t,b[4]+1.4)) if False else None
+            x.text('Rocks',X0+20,Y+54,46,'#d9c8b4',sg(t,b[4]+.6),'l','b',sh=1); x.text('Gravel bed',X0+20,Y-130,50,'txt',sg(t,fr(q,4,.42)),'l','b',sh=1)
             k=sg(t,fr(q,4,.60),.5)
             if k>0:
                 panel(x,1300,240,350,330,.9,k); yy=440; x.line(1330,yy-48,1510,yy-48,'good',5,k,dash=[12,8]); x.line(1330,yy+48,1510,yy+48,'good',5,k,dash=[12,8]); P0=[(1330+i*9,yy+20*math.sin(i*.9)*math.cos(i*.37)) for i in range(21)]; x.poly(P0,None,stroke='#f3f0e6',w=7,close=False,sa=k); x.dim(1534,yy-48,1534,yy+48,'',k); x.text('1½ in',1552,yy+14,40,'txt',k,'l','an'); x.text('Flat to within',1475,306,36,'mut',k,'c','sb')
@@ -325,7 +325,7 @@ def fifteen(x,t,q,D):
     a=sg(t,b[2]-.1,.4)*(t<b[3]+.35)
     if a>0:
         def f():
-            home(b[2]); k=sg(t,fr(q,2,.42),.5); x.arrow(520,270,240,270,'steel',22,k); x.text('Back home',560,292,76,'steel',k,'l','an',sh=1); x.text('First try: called off',120,390 if False else 200,46,'txt',sg(t,b[2]+.3)*(1-sg(t,fr(q,2,.38),.3)),'l','b',sh=1)
+            home(b[2]); k=sg(t,fr(q,2,.42),.5); x.arrow(520,270,240,270,'steel',22,k); x.text('Back home',560,292,76,'steel',k,'l','an',sh=1); x.text('First try: called off',120,200,46,'txt',sg(t,b[2]+.3)*(1-sg(t,fr(q,2,.38),.3)),'l','b',sh=1)
         grp(x,a,f)
     a=sg(t,b[3]-.1,.4)*(t<b[4]+.35)
     if a>0:
@@ -356,14 +356,14 @@ def fifteen(x,t,q,D):
             n=0; BT=[(r.uniform(300,860),r.uniform(270,470)) for _ in range(34)]
             for i,(u,v) in enumerate(BT):
                 sp=mixc(hx('#d9a13f'),hx('#7d8a90'),cl(st*3-i/17)); x.poly([(u-24,v-8),(u+15,v-8),(u+25,v),(u+15,v+8),(u-24,v+8)],sp,1,stroke='ink',w=1.5); x.rect(u-14,v-4,18,8,'#c9a36c' if st*3-i/17<1 else '#5f7680')
-            x.rect(1130,560,30,210,'#a9a094',0); c.set_dash([16,11]); x.line(1290,520,1290,850,'cut',24,.45); c.set_dash([]); x.text('Tunnel trench',1340,640,48,'cut',1,'l','b',sh=1); x.arrow(930,420,1130,540,'#e2bd86',14,cl_*(.7+.3*math.sin(t*4))); x.text('Mud drifts down',1010,410,48,'#ffe2b8',cl_*sg(t,b[5]+.6),'l','b',sh=1); x.text('Ships digging sand',330,250,50,'steel',sg(t,b[5]+.3)*(1-.6*st),'l','b',sh=1); k=sg(t,fr(q,5,.72),.4); big(x,'100+ ships stopped',890,800 if False else 330,0.1,'good',0); x.text('100+ ships stopped',1010,300,96,'good',k,'l','an',sh=1); note(x,'Schematic map')
+            x.rect(1130,560,30,210,'#a9a094',0); c.set_dash([16,11]); x.line(1290,520,1290,850,'cut',24,.45); c.set_dash([]); x.text('Tunnel trench',1340,640,48,'cut',1,'l','b',sh=1); x.arrow(930,420,1130,540,'#e2bd86',14,cl_*(.7+.3*math.sin(t*4))); x.text('Mud drifts down',1010,410,48,'#ffe2b8',cl_*sg(t,b[5]+.6),'l','b',sh=1); x.text('Ships digging sand',330,250,50,'steel',sg(t,b[5]+.3)*(1-.6*st),'l','b',sh=1); k=sg(t,fr(q,5,.72),.4); x.text('100+ ships stopped',1010,300,96,'good',k,'l','an',sh=1); note(x,'Schematic map')
         grp(x,a,f)
     a=sg(t,b[6]-.1,.4)
     if a>0:
         def f():
             trench_(x,t); gravel(x,250,Y+44.4*S,1418,1.7*S,1,4,8); d=ss((t-b[6]-.1)/(fr(q,6,.44)-b[6])); yb=mix(Y+11*S,Y+44.4*S,d); 
             x.rect(0,yb*0+Y+44.4*S-TH*S,262,TH*S,'cut',0); longbox(x,290,yb,S,8,1,True,inner='#1c2a34'); x.text('15',290+90*S,yb-2.6*S,58,'steel',1,'c','an',sh=1); [barge(x,290+u*S,Y+3,S,1,max(.2,(yb-TH*S-Y)/S)) for u in(45,135)]; calen(x,1400,640,'MARCH','2015',sg(t,b[6]+.1,.4)); k=sg(t,fr(q,6,.22),.4); big(x,'Third try',130,740,96,'txt',k)
-            k=sg(t,fr(q,6,.44),.4); x.line(260,yb+4,1650,yb+4,'good',7,k*(1-.5*sg(t,fr(q,6,.6)))); k=sg(t,fr(q,6,.74),.6); [human(x,290+(45 if i<6 else 135)*S-150+(i%6)*60,Y-3.4*S+2,54,a=k) for i in range(12)]; x.text('Silence',980,Y+60 if False else 700,72,'#dfe6e8',k*sg(t,fr(q,6,.80),.6),'c','b',sh=1)
+            k=sg(t,fr(q,6,.44),.4); x.line(260,yb+4,1650,yb+4,'good',7,k*(1-.5*sg(t,fr(q,6,.6)))); k=sg(t,fr(q,6,.74),.6); [human(x,290+(45 if i<6 else 135)*S-150+(i%6)*60,Y-3.4*S+2,54,a=k) for i in range(12)]; x.text('Silence',980,700,72,'#dfe6e8',k*sg(t,fr(q,6,.80),.6),'c','b',sh=1)
         grp(x,a,f)
     gauge2(x,(-46,0),txt='No. 15')
 
@@ -392,13 +392,13 @@ def buried(x,t,q,D):
                 for i in range(200): v=yb-r.random()*37*S; x.line(700+r.random()*860,v,700+r.random()*860*0+700+20,v,'ink',0,0)
                 c.restore(); c.new_path()
             x.poly(tr,None,stroke='#f3d9a8',w=3,close=False,sa=deep); gravel(x,XR-21*S,yb,42*S,1.6*S,deep,4,6); boxsec(x,XR,yb,S,deep,t,1,gap=9)
-            k=win(t,fr(q,0,.62),b[1]+.1,.5); ships(x,mix(1900,XR,ss((t-fr(q,0,.60))/2.2)),Y,3.0,a=k,kind='tank',d=-1) if False else None
+            k=win(t,fr(q,0,.62),b[1]+.1,.5)
             sh=ss((t-fr(q,0,.58))/2.); ks=1-sg(t,b[1]+.2,.5); x.poly([(XR+(u*S*30-0)+(1-sh)*700,Y+v*S) for u,v in((-1,-7),(1,-7),(1,6.5),(.8,9),(-.8,9),(-1,6.5))],'#24404f',ks*sg(t,fr(q,0,.56),.3)); x.rect(XR-20*S+(1-sh)*700,Y-19*S,40*S,12*S,'#e9dcc6',ks*sg(t,fr(q,0,.56),.3)); x.text('Giant ship',XR+(1-sh)*700,Y+2.5*S,42,'txt',ks*sg(t,fr(q,0,.66)),'c','b')
             k=sg(t,fr(q,1,.72),.6)*(1-.0); x.dim(XR+33*S-20,sea_,XR+33*S-20,yb-TH*S,'',k); x.text('≈ 70 ft',XR+33*S+4,sea_+13*S,66,'txt',k,'l','an',sh=1); x.text('Mud',XR,sea_+12*S,60,'#fff0d0',fl*(1-sg(t,b[2]-.1,.3)),'c','b',sh=1)
             k=sg(t,b[2]-.05,.4)
             if k>0:
                 [x.arrow(XR+u*S,yb-TH*S-150-8*math.sin(t*4),XR+u*S,yb-TH*S-8,'cut',18,k) for u in(-14,-5,5,14)]; [x.arrow(XL+u*S,sea_-60,XL+u*S,sea_+2.2*S-10,'cut',9,k) for u in(-10,10)]
-                x.text('1x',XL,sea_-84,110,'txt',k,'c','an',sh=1); x.text('More than 3x',XR,sea_-84 if False else 200,110,'cut',k*sg(t,fr(q,2,.15)),'c','an',sh=1)
+                x.text('1x',XL,sea_-84,110,'txt',k,'c','an',sh=1); x.text('More than 3x',XR,200,110,'cut',k*sg(t,fr(q,2,.15)),'c','an',sh=1)
         c.restore()
     a=sg(t,b[3]-.1,.4)
     if a>0:

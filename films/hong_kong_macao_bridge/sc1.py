@@ -13,9 +13,8 @@ def sea2(x,X,Y,w,h,t=0,a=1.,amp=4,c0='#2f87a3',c1='#0f4059'):
     c.line_to(X+w,Y+h); c.close_path(); c.set_source(g); c.fill()
 def ground2(x,X,w,L,a=1.,seed=3):
     """flat soil layers: L = [(y0,y1,colour), ...]"""
-    r=np.random.default_rng(seed); 
     for i,(y0,y1,col) in enumerate(L):
-        x.rect(X,y0,w,y1-y0+1,col,a)
+        x.rect(X,y0,w,y1-y0+1,col,a); r=np.random.default_rng(seed+i)
         for j in range(int(w*(y1-y0)/9000)): u=X+r.random()*w; v=y0+6+r.random()*max(1,y1-y0-8); x.line(u,v,min(X+w,u+12+40*r.random()),v,'ink',1.6,.20*a)
     x.line(X,L[0][0],X+w,L[0][0],'#f3d9a8',3,a)
 def dusk2(x,h=600):
@@ -64,7 +63,7 @@ def intro(x,t,q,D):
         if swp is None and cut: seafront(x,cam,f)
     k=win(t,fr(q,0,.55),b[1]-.1,.35)
     if k>0:
-        p=cam.p1(-1180,0,-1); pu=.5+.5*math.sin(t*5); x.circ(p[0],p[1],46+10*pu,None,k,stroke='cut',w=6); x.lab(p[0]+40,p[1]-26,p[0]+150,p[1]-150,'The road goes under',sg(t,fr(q,0,.6)),size=52,a=k)
+        p=cam.p1(-1180,0,-1); pu=.5+.5*math.sin(t*5); x.circ(p[0],p[1],46+10*pu,None,k,stroke='cut',w=6); x.lab(p[0]-40,p[1]-26,p[0]-170,p[1]-170,'The road goes under',sg(t,fr(q,0,.6)),size=52,a=k,al='r')
     k=win(t,b[1]+.3,b[2]-.1,.35); big(x,'4 miles later',960,280,130,'txt',k,'c')
     k=win(t,fr(q,2,.42),b[3]-.1,.4)
     if k>0:
@@ -115,10 +114,10 @@ def idea(x,t,q,D):
         x.circ(1640,474,34+8*pu,None,k,stroke='steel',w=5); k=sg(t,fr(q,0,.62),.4)*(1-sg(t,b[1]-.1,.4)); x.circ(415,650,66+8*pu,None,k,stroke='steel',w=5)
         k=ss((t-b[1])/2.6); al=1-.75*sg(t,b[2],.6) if t<b[5]-.2 else 0
         if t>b[1] and al>0:
-            path_(x,_ap,0,k,'#ffe2a8',7,al,[18,12]); p=_ap(k); x.rect(p[0]-15,p[1]-9,30,18,'cut',al,r=5); x.text(f'{max(1,round(4*k)):.0f} hour'+('s' if k>.38 else ''),1010,190,110,'steel',al*sg(t,b[1]+.4)*(1-sg(t,b[2]-.1,.3)),'l','an',sh=1); x.text('by land, up to',1014,66,38,'txt',al*sg(t,b[1]+.4)*(1-sg(t,b[2]-.1,.3)),'l','b',sh=1)
+            path_(x,_ap,0,k,'#ffe2a8',7,al,[18,12]); p=_ap(k); x.rect(p[0]-15,p[1]-9,30,18,'cut',al,r=5); x.text(f'{max(1,round(4*k)):.0f} hour'+('s' if k>.38 else ''),1010,244,110,'steel',al*sg(t,b[1]+.4)*(1-sg(t,b[2]-.1,.3)),'l','an',sh=1); x.text('by land, up to',1014,130,38,'txt',al*sg(t,b[1]+.4)*(1-sg(t,b[2]-.1,.3)),'l','b',sh=1)
         k=win(t,b[2]-.1,b[3]+.5,.4)
         if k>0: panel(x,960,120,520,170,.78,k); person(x,990,180,'1983, HONG KONG DEVELOPER','Gordon Wu','Proposed the crossing',sg(t,fr(q,2,.12)),k)
-        k=ss((t-fr(q,2,.55))/1.5); path_(x,_rp,0,k,'steel',9,(1 if t<b[3]+.5 else 0),[22,13])
+        k=ss((t-fr(q,2,.34))/2.6); path_(x,_rp,0,k,'steel',9,(1 if t<b[3]+.5 else 0),[22,13])
         k=ss((t-b[5]-.1)/1.9)
         if t>b[5]-.2:
             path_(x,_rp,0,k,'cut',11); kk=sg(t,b[5]+.3,.5); big(x,f'{34*cl((t-b[5]-.3)/1.5):.0f} miles',800,300,150,'txt',kk,'l'); 
@@ -141,7 +140,7 @@ def idea(x,t,q,D):
             x.text('Chesapeake Bay Bridge-Tunnel',960,250,66,'txt',sg(t,fr(q,3,.40)),'c','b',sh=1); x.text('Virginia, USA',960,312,44,'steel',sg(t,fr(q,3,.28)),'c','b',sh=1); note(x,'Schematic, not to scale')
             for X0,X1,s in((60,440,'Bridge'),(620,1310,'Tunnel'),(1480,1860,'Bridge')): kk=sg(t,b[3]+1.6,.5); x.text(s,(X0+X1)/2,(Y-90) if s=='Bridge' else 810,40,'mut' if s=='Bridge' else 'cut',kk,'c','b',sh=1)
         grp(x,a,f)
-    a=sg(t,b[4]-.1,.4)*(t<b[5]+.3)
+    a=sg(t,b[4]-.1,.4)*(1-sg(t,b[5]-.15,.45))
     if a>0:
         def f():
             flat(x); X0,X1,Y=230,1690,560; k=ss((t-b[4]-.1)/2.9); x.line(X0,Y,X1,Y,'mut',6,.6); x.line(X0,Y,mix(X0,X1,k),Y,'cut',9)
@@ -187,7 +186,7 @@ def why(x,t,q,D):
                 for i in range(2): f0=((t-b[3])*.14+i*.5)%1; plane(x,mix(60,1600,f0),mix(175,Y-60,f0**2.2),1.5,kp*min(1,(1-f0)*9),.10+.22*f0)
             if k*(1-go)>0:
                 bad=max(sg(t,fr(q,3,.45),.4)*(1-lo),hi*.9) if t>b[3] else 0; cc=mixc(hx('#e6dccb'),P['cut'],cl(bad)*(.7+.3*math.sin(t*7))); cstay(x,X,Y,S,zd,zt,k*(1-go),half=229,col=cc,w=9)
-            ships(x,xs,Y,3.0*S/1.0*1.0,a=1,kind='tank',col='#24404f'); kk=win(t,fr(q,1,.45),b[2]-.05,.4); x.text('300,000 tons',X,Y-150,96,'txt',kk,'c','an',sh=1); x.dim(xs-165*S*1.0,Y+84,xs+180*S,Y+84,'',sg(t,fr(q,1,.45),.8)*(t<b[2]),a=1-sg(t,b[2]-.3,.3)) ; x.text('One ship, longer than 3 football fields' if False else 'Main channel',X,Y+150,40,'#bfe0ec',kk,'c','b',sh=1)
+            ships(x,xs,Y,3.0*S/1.0*1.0,a=1,kind='tank',col='#24404f'); kk=win(t,fr(q,1,.45),b[2]-.05,.4); x.text('300,000 tons',X,Y-150,96,'txt',kk,'c','an',sh=1); x.dim(xs-165*S*1.0,Y+84,xs+180*S,Y+84,'',sg(t,fr(q,1,.45),.8)*(t<b[2]),a=1-sg(t,b[2]-.3,.3)) ; x.text('Main channel',X,Y+150,40,'#bfe0ec',kk,'c','b',sh=1)
             kk=win(t,fr(q,2,.55),b[3]-.1,.35); x.text('Taller towers',X+229*S+34,y(196),46,'steel',kk,'l','b',sh=1); kk=win(t,fr(q,2,.12)+.6,b[3]-.1,.35)
             if kk>0: x.dim(X-330*S+20,Y,X-330*S+20,y(zd),'High road',kk,size=42,al='r',off=18)
             for s,k1 in(('TOO LOW',lo),('TOO HIGH',hi)): x.text(s,X,300 if s=='TOO LOW' else 470,150,'cut',k1 if s=='TOO LOW' else k1*(t>fr(q,4,.36)),'c','an',sh=1)
@@ -195,8 +194,7 @@ def why(x,t,q,D):
                 zz=lambda u_:Y+20+128*(1-abs((u_-X)/620)**2.2) if abs(u_-X)<620 else Y-26; N=80; xe=mix(-10,1930,go); P1=[(v,zz(v)) for v in np.linspace(X-612,X+612,N) if v<xe]
                 if len(P1)>1: x.poly(P1+[(p[0],p[1]+30) for p in P1[::-1]],'cut',1,stroke='txt',w=2); x.poly([(p[0],p[1]+7) for p in P1]+[(p[0],p[1]+23) for p in P1[::-1]],'#22313b')
                 for i in range(8): v=((t*.10+i/8)%1)*1240+X-620; x.rect(v-9,zz(v)+12,18,9,CARC[i%4],1 if v<xe-20 else 0,r=3)
-                x.text('Under both',X,Y+290 if False else 300,96,'good',sg(t,fr(q,4,.80)),'c','an',sh=1)
-            if t<b[2]: x.text('',0,0,1)
+                x.text('Under both',X,300,96,'good',sg(t,fr(q,4,.80)),'c','an',sh=1)
         grp(x,a,f)
     a=sg(t,b[5]-.1,.4)
     if a>0:
@@ -262,7 +260,7 @@ def islands(x,t,q,D):
         def f():
             section(); k=ss((t-b[2]+.1)/1.6); yt=mix(-430,Y-26*S,k)+6*math.sin(t*1.3); X=860; can(x,X,yt+0,S); x.line(X,yt-15*S,X,-20,'#e8eef0',5); [x.line(X+e*10.6*S,yt,X,yt-15*S,'#e8eef0',3) for e in(-1,1)]
             x.dim(X-11*S,yt-40,X+11*S,yt-40,'',0); k=sg(t,fr(q,2,.30),.6); x.dim(X-11*S,yt+50*S+34,X+11*S,yt+50*S+34,'',k); x.text('72 ft across',X,yt+50*S+92,48,'txt',k,'c','b',sh=1); k=sg(t,fr(q,2,.50),.7); x.dim(X+11*S+40,yt,X+11*S+40,yt+50*S,'165 ft',k,size=62,off=24); k=sg(t,fr(q,2,.80),.5); big(x,'≈ 500 tons',X-11*S-60,yt+220,96,'steel',k,'r')
-            x.rect(1180,Y-20,420,30,'#5f7680'); x.rect(1500,Y-76,80,58,'#e9dcc6'); human(x,1260,Y-20,1.78*S,a=1); x.circ(1260,Y-27,20,None,.9*sg(t,b[2]+1.2),stroke='txt',w=2.5); x.text('Worker, same scale',1196,Y+62,30,'txt',sg(t,b[2]+1.2),'l','sb',sh=1)
+            x.rect(1250,Y-20,400,30,'#5f7680'); x.rect(1550,Y-76,80,58,'#e9dcc6'); human(x,1330,Y-20,1.78*S,a=1); x.circ(1330,Y-27,20,None,.9*sg(t,b[2]+1.2),stroke='txt',w=2.5); x.text('Worker, same scale',1266,Y+62,30,'txt',sg(t,b[2]+1.2),'l','sb',sh=1)
         grp(x,a,f)
     a=sg(t,b[3]-.1,.4)*(t<b[4]+.35)
     if a>0:

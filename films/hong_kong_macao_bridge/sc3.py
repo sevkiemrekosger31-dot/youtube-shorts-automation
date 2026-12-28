@@ -42,7 +42,7 @@ def wedge(x,t,q,D):
         def f():
             S=22.; dn=ss((t-fr(q,1,.45))/(q[1][1]-fr(q,1,.45)+.5)); out=.75*ss((t-fr(q,2,.05))/1.4); dy=-520*(1-dn)-0; gapsec(x,t,S,out=out,dy=dy); X=870; yt=660-TH*S+dy
             x.line(X,-10,X,yt-90,'#e8eef0',7); [x.line(X+e*4.6*S,yt,X,yt-90,'#e8eef0',4) for e in(-1,1)] if t<b[2]+.6 else 0
-            k=win(t,fr(q,1,.14),b[2]+.1,.35); big(x,'6,000 metric tons',1230,250,86,'txt',k,'l') if False else x.text('6,000 metric tons',1160,260,78,'txt',k,'l','an',sh=1); x.text('May 2, 2017',1160,330,50,'steel',win(t,fr(q,1,.55),b[2]+.1,.35),'l','b',sh=1); k=win(t,fr(q,1,.36),fr(q,1,.75),.3); x.text('Wider at the top',X,max(120,yt-20) if False else yt+110,38,'txt',0,'c','b',sh=1)
+            k=win(t,fr(q,1,.14),b[2]+.1,.35); x.text('6,000 metric tons',1160,260,78,'txt',k,'l','an',sh=1); x.text('May 2, 2017',1160,330,50,'steel',win(t,fr(q,1,.55),b[2]+.1,.35),'l','b',sh=1)
             if dn>=1 or t>b[2]-.1:
                 k=win(t,b[2],fr(q,2,.62),.3); big(x,'54',X-40,330,150,'txt',k,'r'); x.text('jacks push outward',X-10,322,54,'steel',k,'l','b',sh=1)
                 for i in range(5):
@@ -109,10 +109,10 @@ def bridge(x,t,q,D):
         def f():
             S=5.4; Y=640; dusk2(x,Y); x.rect(0,Y-1,W,16,'#dba468'); sea2(x,0,Y,W,60,t); ground2(x,0,W,[(Y+54,Y+190,'mud'),(Y+190,H,'mud2')]); PX=[-150,444,1038,1632]
             for X in PX: pierf(x,X,Y,S,30,mudz=9.5,pl=28); 
-            d=ss((t-fr(q,1,.36))/(q[1][1]-fr(q,1,.36)+.1)); deckf(x,PX[0]-20,PX[1],Y,S,30); deckf(x,PX[2],1700,Y,S,30) if False else None; yy=mix(0,0,d); z=mix(62,30,d); x0,x1=PX[1]+3,PX[2]-0; deckf(x,x0,x1,Y,S,z)
+            d=ss((t-fr(q,1,.36))/(q[1][1]-fr(q,1,.36)+.1)); deckf(x,PX[0]-20,PX[1],Y,S,30); yy=mix(0,0,d); z=mix(62,30,d); x0,x1=PX[1]+3,PX[2]-0; deckf(x,x0,x1,Y,S,z)
             bx0=mix(1230,1230,1); hy=Y-z*S
             for u in(x0+90,(x0+x1)/2,x1-90): x.line(u,hy,(x0+x1)/2,hy-95,'#e8eef0',3)
-            x.rect(1130,Y-22,470,46,'#5f7680'); x.rect(1490,Y-92,80,72,'#e9dcc6'); tip=((x0+x1)/2,hy-95 if False else 130); x.poly([(1290,Y-22),(1330,Y-22),(tip[0]+12,tip[1]-6),(tip[0]-10,tip[1]+6)],'steel'); [x.line(mix(1290,tip[0]-10,i/9),mix(Y-22,tip[1]+6,i/9),mix(1330,tip[0]+12,(i+.5)/9),mix(Y-22,tip[1]-6,(i+.5)/9),'ink',2,.6) for i in range(9)]; x.line(*tip,(x0+x1)/2,hy-95,'#e8eef0',5); x.line(1560,Y-92,*tip,'#e8eef0',3,.8)
+            x.rect(1130,Y-22,470,46,'#5f7680'); x.rect(1490,Y-92,80,72,'#e9dcc6'); tip=((x0+x1)/2,130); x.poly([(1290,Y-22),(1330,Y-22),(tip[0]+12,tip[1]-6),(tip[0]-10,tip[1]+6)],'steel'); [x.line(mix(1290,tip[0]-10,i/9),mix(Y-22,tip[1]+6,i/9),mix(1330,tip[0]+12,(i+.5)/9),mix(Y-22,tip[1]-6,(i+.5)/9),'ink',2,.6) for i in range(9)]; x.line(*tip,(x0+x1)/2,hy-95,'#e8eef0',5); x.line(1560,Y-92,*tip,'#e8eef0',3,.8)
             k=sg(t,fr(q,1,.62),.4); x.text('≈ 2,000 metric tons',(x0+x1)/2,hy+78,56,'txt',k,'c','an',sh=1); x.dim(PX[1],Y+100,PX[2],Y+100,'',sg(t,b[1]+.8,.8)); x.text('360 ft',(PX[1]+PX[2])/2,Y+164,56,'txt',sg(t,b[1]+1.1),'c','an',sh=1); note(x,'Schematic')
         grp(x,a,f)
     a=sg(t,b[2]-.1,.4)*(t<b[3]+.35 or t>b[4]-.15)*(t<b[5]+.35)
@@ -123,7 +123,7 @@ def bridge(x,t,q,D):
             if t<b[4]-.1:
                 k=sg(t,fr(q,2,.50),.5); x.lab(X+7*S,Y+11*S,X+11.5*S,Y+15*S,'The foot, buried in mud',k,size=54,col='cut'); x.text('Seafloor',110,Y+8*S-14,40,'#f0d5a0',sg(t,b[2]+.4),'l','b',sh=1); x.circ(X,Y+11.3*S,10.4*S,None,k*(.6+.4*math.sin(t*5)),stroke='steel',w=5)
             else:
-                ft=330*dn; k=sg(t,b[4]+.4,.4); x.dim(X+13*S+30,Y+13.5*S,X+13*S+30,Y+(13.5+88*dn)*S,'',1,a=k) if dn>.05 else None; x.text('Some more than 300 ft',X+13*S+64,Y+58*S,64,'txt',sg(t,fr(q,4,.55)),'l','an',sh=1); x.text('Steel piles',X-13*S-30,Y+40*S,54,'steel',k,'r','b',sh=1)
+                ft=330*dn; k=sg(t,b[4]+.4,.4); x.dim(X+13*S+30,Y+13.5*S,X+13*S+30,Y+(13.5+88*dn)*S,'',1,a=k) if dn>.05 else None; x.text('Some more than 300 ft',X+13*S+64,Y+58*S,64,'txt',sg(t,fr(q,4,.55)),'l','an',sh=1); x.text('Steel piles',X-13*S-30,min(830,Y+40*S),54,'steel',k,'r','b',sh=1)
         grp(x,a,f)
     a=sg(t,b[3]-.1,.4)*(1-sg(t,b[4]-.2,.35))
     if a>0:
@@ -134,14 +134,14 @@ def bridge(x,t,q,D):
                 for j in range(66): X=-60+j*31; dd=0; 
                 P0=[(X,y0+sum((1 if y0>=p else -1)*17*math.exp(-abs(y0-p)/26)*math.exp(-((X-870)/90)**2) for p in PY)) for X in range(-60,2000,30)]; c.move_to(*P0[0]); [c.line_to(*p) for p in P0[1:]]; x.col('#bfe4ee',.5); c.set_line_width(3); c.set_dash([50,30],-t*190); c.stroke(); c.set_dash([])
             for p in PY: x.rect(852,p-11,36,22,'cut',1,stroke='txt',lw=2.5,r=9)
-            x.rect(828,110,84,H,'#e3d8c6',.25); x.text('River flow',130,250 if False else 215,54,'#dff2f7',sg(t,b[3]+.2),'l','b',sh=1); k=sg(t,fr(q,3,.55),.5); panel(x,1130,300,520,330,.9,k); big(x,'under 10%',1390,430,112,'good',k,'c'); x.rect(1170,480,440,44,'#2f87a3',k,r=6); x.rect(1170,480,44,44,'cut',k,r=6); x.text('blocked',1170,572,36,'cut',k,'l','b'); x.text('flows free',1610,572,36,'#9fd8ea',k,'r','b'); note(x,'Seen from above, schematic')
+            x.rect(828,110,84,H,'#e3d8c6',.25); x.text('River flow',130,215,54,'#dff2f7',sg(t,b[3]+.2),'l','b',sh=1); k=sg(t,fr(q,3,.55),.5); panel(x,1130,300,520,330,.9,k); big(x,'under 10%',1390,430,98,'good',k,'c'); x.rect(1170,480,440,44,'#2f87a3',k,r=6); x.rect(1170,480,44,44,'cut',k,r=6); x.text('blocked',1170,572,36,'cut',k,'l','b'); x.text('flows free',1610,572,36,'#9fd8ea',k,'r','b'); note(x,'Seen from above, schematic')
         grp(x,a,f)
     a=sg(t,b[5]-.1,.4)
     if a>0:
         def f():
             S=5.0; Y=770; dusk2(x,Y); x.rect(0,Y-1,W,16,'#dba468'); sea2(x,0,Y,W,H-Y,t); X=700; zd=26; pierf(x,X,Y,S,zd+2,mudz=6,pl=0,piles=0); deckf(x,0,1700,Y,S,zd); up=ss((t-b[5]-.3)/3.2); an=mix(1.45,0,up); y0=Y-zd*S-(1-up)*60
             for sd,u in((1,X+330),): 
-                x.rect(u-60,Y-24,330,48,'#5f7680'); x.rect(u+190,Y-88,60,66,'#e9dcc6'); T=(X+mix(260,10,up),150); x.poly([(u,Y-24),(u+34,Y-24),(T[0]+10,T[1]),(T[0]-8,T[1]+6)],'steel'); P0=dolfp(X,y0,S,an); tipp=((P0[3][0]+P0[10][0])/2,(P0[3][1]+P0[10][1])/2) if False else P0[7]; x.line(*T,*tipp,'#e8eef0',5)
+                x.rect(u-60,Y-24,330,48,'#5f7680'); x.rect(u+190,Y-88,60,66,'#e9dcc6'); T=(X+mix(260,10,up),150); x.poly([(u,Y-24),(u+34,Y-24),(T[0]+10,T[1]),(T[0]-8,T[1]+6)],'steel'); P0=dolfp(X,y0,S,an); x.line(*T,*P0[7],'#e8eef0',5)
             P0=dolfp(X,y0,S,an); x.poly(P0,'#c9d3d6',1,stroke='#5f7680',w=4); [x.line(*mixpt(P0[0],P0[9],i/6),*mixpt(P0[1],P0[4],i/6),'#5f7680',2,.6) for i in range(1,6)]
             k=sg(t,fr(q,5,.38),.5)*sg(up,.75,.2); x.dim(X-110,Y-zd*S,X-110,Y-(zd+106)*S,'',k); x.text('300+ ft',X-140,Y-(zd+50)*S,84,'txt',k,'r','an',sh=1); x.text('One piece',1210,300,64,'steel',sg(t,fr(q,5,.80)),'l','b',sh=1); human(x,X-300,Y-zd*S,1.78*S*1.0); 
             for u in(1190,): None
@@ -156,12 +156,12 @@ def dolphin(x,X,Y,s,col='#f3c9c0',a=1.,ang=0.,d=1):
 def somb(x): x.c.set_source_surface(sky('somb'),0,0); x.c.paint()
 def helmet(x,X,Y,r,a=1.,col='steel'): c=x.c; c.new_path(); c.arc(X,Y,r,math.pi,0); c.close_path(); x.col(col,a); c.fill(); x.rect(X-r*1.28,Y-r*.05,r*2.56,r*.24,col,a,r=r*.1); x.rect(X-r*.14,Y-r*1.06,r*.28,r,'#fff0b8',.5*a)
 def price(x,t,q,D):
-    b=[c[0] for c in q]; c=x.c; a=float(t<b[1]+.5)
+    b=[c[0] for c in q]; c=x.c; a=float(t<fr(q,1,.36)+.6)
     if a>0:
-        somb(x); k0=1-sg(t,b[1]-.1,.5)
-        for i in range(18): helmet(x,330+(i%6)*220,360+(i//6)*150,42,sg(t,fr(q,0,.30)+i*.13,.5)*k0)
+        somb(x); k0=1-sg(t,fr(q,1,.36),.5)
+        for i in range(18): helmet(x,330+(i%6)*220,360+(i//6)*150,42,sg(t,b[0]+.05+i*.2,.5)*k0)
         x.text('At least 18 workers died',880,800,58,'txt',sg(t,fr(q,0,.55),.6)*k0,'c','b',sh=1)
-    a=sg(t,b[1]-.05,.5)*(t<b[2]+.5)
+    a=sg(t,fr(q,1,.36)+.3,.5)*(t<b[2]+.5)
     if a>0:
         def f():
             somb(x); k=sg(t,fr(q,1,.55),.5); big(x,'20',200,430,210,'txt',k); x.text('deaths, by its count',210,496,44,'mut',k,'l','sb'); k=sg(t,fr(q,1,.74),.5); big(x,'500+',200,710,150,'cut',k); x.text('injured',210,772,44,'mut',k,'l','sb')
@@ -174,7 +174,7 @@ def price(x,t,q,D):
         def f():
             somb(x); g=ss((t-fr(q,2,.30))/1.6); h=mix(9.2,2.4,g)
             x.rect(900,230,620,400,'#0b1722',1,stroke='#8fa3ab',lw=10,r=16); x.rect(1160,634,100,60,'#8fa3ab'); x.rect(1080,690,260,18,'#8fa3ab',r=6); clockf(x,1060,400,110,h/1.0,1,'txt'); x.text('Computer clock',1206,306,38,'mut',1,'l','sb'); hh=int(h); x.text(f'{hh}:{int((h-hh)*60):02d}',1206,424,104,'cut',1,'l','an'); k=sg(t,fr(q,2,.36),.4)*(1-sg(g,.97,.03)); curlk=k
-            for i in range(3): x.arrow(1500-i*60 if False else 1430-i*70,540,1400-i*70,540,'cut',10,curlk)
+            for i in range(3): x.arrow(1430-i*70,540,1400-i*70,540,'cut',10,curlk)
             x.text('Turned back' if g>.02 else 'Test time',1210,490,38,'cut' if g>.02 else 'mut',1,'l','b')
             # concrete cube in a press
             pr=6*math.sin(t*2); x.rect(260,290,440,36,'#5f7680',r=5); x.rect(260,650,440,36,'#5f7680',r=5); [x.rect(u,300,22,370,'#40535c') for u in(270,668)]; x.rect(400,326,160,70+pr,'#8fa3ab'); x.rect(380,396+pr,200,18,'#c9d3d6'); x.conc(400,490,160,160); x.text('Concrete test',480,740,42,'txt',1,'c','b'); k=sg(t,fr(q,2,.20),.35); c.save(); c.translate(480,560); c.rotate(-.18); x.rect(-120,-44,240,88,'cut',k,stroke='txt',lw=4,r=8); x.text('FAKED',0,24,68,'txt',k,'c','an'); c.restore(); c.new_path()
@@ -186,15 +186,15 @@ def price(x,t,q,D):
             somb(x); dr=ss((t-b[3]-.3)/2.2); bk=ss((t-fr(q,3,.55))/1.2); x.conc(620,170,420,660,gap=16); d=330*dr*(1-bk) if bk<1 else 0; x.rect(620,452,330*dr,96,'#12181d'); 
             if bk<1: x.rect(620-330+330*dr-330*bk,452,330,14,'#c9d3d6'); x.rect(620-330+330*dr-330*bk,534,330,14,'#c9d3d6'); x.rect(200+330*dr-330*bk,420,110,160,'steel',r=10); [x.line(320+330*dr-330*bk+j*34+(t*80)%34,470,320+330*dr-330*bk+j*34+(t*80)%34-14,530,'mut',4,.6) for j in range(8) if 320+330*dr-330*bk+j*34<620]
             if bk>0: x.conc(620-330*bk,466,300,68); 
-            human(x,150,830,200); x.text('A core from the real wall',830,140 if False else 880,0.1,'txt',0); k=sg(t,fr(q,3,.62),.4); x.line(1170,470,1220,530,'good',18,k); x.line(1216,530,1330,380,'good',18,k); x.text('Every result met',1370,440,48,'txt',k,'l','b',sh=1); x.text('the standard',1370,498,48,'txt',k,'l','b',sh=1); x.text('says the government',1370,552,36,'mut',k,'l','sb')
+            human(x,150,830,200); k=sg(t,fr(q,3,.62),.4); x.line(1170,470,1220,530,'good',18,k); x.line(1216,530,1330,380,'good',18,k); x.text('Every result met',1370,440,48,'txt',k,'l','b',sh=1); x.text('the standard',1370,498,48,'txt',k,'l','b',sh=1); x.text('says the government',1370,552,36,'mut',k,'l','sb')
         grp(x,a,f)
     a=sg(t,b[4]-.05,.5)*(t<b[5]+.5)
     if a>0:
         def f():
-            c.set_source(gr:=C.LinearGradient(0,0,0,H)); gr.add_color_stop_rgb(0,*hx('#1b4a5e')); gr.add_color_stop_rgb(1,*hx('#0b2231')); c.set_source(gr); c.paint(); go=cl((t-fr(q,4,.74))/2.4); r=np.random.default_rng(12); order=r.permutation(87)
+            c.set_source(gr:=C.LinearGradient(0,0,0,H)); gr.add_color_stop_rgb(0,*hx('#1b4a5e')); gr.add_color_stop_rgb(1,*hx('#0b2231')); c.set_source(gr); c.paint(); go=cl((t-fr(q,4,.72))/(q[4][1]-fr(q,4,.72)-.25)); r=np.random.default_rng(12); order=r.permutation(87)
             for i in range(87):
                 X=190+(i%15)*100; Y=360+(i//15)*78+7*math.sin(t*1.6+i*.7); k=sg(t,b[4]+.2+i*.018,.4); gone=order[i]<40 and go*40>order[i]; al=k*(1-.86*sg(go*40,order[i],3) if order[i]<40 else 1); dolphin(x,X+(i//15%2)*36,Y,.78,'#f6cfc5',al,.10*math.sin(t*1.6+i*.7+1))
-            n=87-int(40*go); k=sg(t,fr(q,4,.55),.4); big(x,str(n),1640,280,190,'txt' if go<=0 else 'cut',k,'r'); x.text('white dolphins counted',1230,214 if False else 270,0.1,'txt',0); x.text('White dolphins in Hong Kong waters',120,220,46,'txt',sg(t,b[4]+.3),'l','b',sh=1); x.text('2014-15' if go<.5 else '2016-17',120,284,46,'steel',k,'l','b',sh=1)
+            n=87-int(40*go); k=sg(t,fr(q,4,.55),.4); big(x,str(n),1640,280,190,'txt' if go<=0 else 'cut',k,'r'); x.text('White dolphins in Hong Kong waters',120,220,46,'txt',sg(t,b[4]+.3),'l','b',sh=1); x.text('2014-15' if go<.5 else '2016-17',120,284,46,'steel',k,'l','b',sh=1)
         grp(x,a,f)
     a=sg(t,b[5]-.05,.5)
     if a>0:
@@ -235,7 +235,7 @@ def storm(x,t,q,D):
             am=win(t,b[2]+.1,fr(q,2,.62),.5); S=5.2; Y=560; w=180*.52*S; sh=lambda i:am*13*math.sin(t*17+i*.9); seabox(x,t,Y-40); x.rect(0,Y-40,W,H,'mud'); 
             for j in range(7): yy=Y+70+j*70; P0=[(u,yy+am*12*math.sin(u*.012+t*13+j)) for u in range(0,W+20,20)]; x.poly(P0,None,stroke='ink',w=5,close=False,sa=.25)
             x.poly([(u,Y-40+am*7*math.sin(u*.012+t*13)) for u in range(0,W+20,20)],None,stroke='#f3d9a8',w=3,close=False); gravel(x,0,Y+88,W,16,1,4,8)
-            for i in range(4): X0=-40+i*(w+10); longbox(x,X0,Y+88+sh(i),S*1.45 if False else S,8,1,True,L=180*.52); x.rect(X0+w,Y+88-TH*S+sh(i)*.5,10,TH*S,RUB)
+            for i in range(4): X0=-40+i*(w+10); longbox(x,X0,Y+88+sh(i),S,8,1,True,L=180*.52); x.rect(X0+w,Y+88-TH*S+sh(i)*.5,10,TH*S,RUB)
             k=sg(t,b[2]+.2,.4); big(x,'Magnitude 8',880,300,150,'cut',k*(1-.0),'c'); k=sg(t,fr(q,2,.62),.4); x.text('120 years',880,430,110,'good',k,'c','an',sh=1); x.text('design life',880,482,40,'txt',k,'c','b',sh=1); note(x,'Shaking exaggerated')
         grp(x,a,f)
     a=sg(t,b[3]-.1,.4)*(t<b[4]+.35)
@@ -247,7 +247,7 @@ def storm(x,t,q,D):
                 c.save(); c.rectangle(X-190,250,380,560); c.clip()
                 for i in range(3):
                     up=(i*230-t*190)%700+200; dn=(i*230+t*190)%700+200; e=-1 if left else 1; topcar(x,X+e*95,up,-math.pi/2,'cut',1.5,k); topcar(x,X-e*95,dn,math.pi/2,'glass',1.5,k)
-                c.restore(); c.new_path(); x.arrow(X+(-1 if left else 1)*235,640,X+(-1 if left else 1)*235,480,'cut',12,k*sg(t,fr(q,3,d))); x.text(s1,X,170 if False else 222,46,'txt',k,'c','b',sh=1); x.text(s2,X,862,48,'steel',sg(t,fr(q,3,d)),'c','b',sh=1)
+                c.restore(); c.new_path(); x.arrow(X+(-1 if left else 1)*235,640,X+(-1 if left else 1)*235,480,'cut',12,k*sg(t,fr(q,3,d))); x.text(s1,X,222,46,'txt',k,'c','b',sh=1); x.text(s2,X,862,48,'steel',sg(t,fr(q,3,d)),'c','b',sh=1)
         grp(x,a,f)
     a=sg(t,b[4]-.1,.4)
     if a>0:
@@ -260,13 +260,13 @@ def storm(x,t,q,D):
                 for i in range(6):
                     f0=(i/6+t*.085)%1; f0=f0 if d>0 else 1-f0; j=f0*(len(P)-1.01); p=mixpt(P[int(j)],P[int(j)+1],j%1); p2=P[min(len(P)-1,int(j)+1)]; p1=P[int(j)]; an=math.atan2(p2[1]-p1[1],p2[0]-p1[0])+(0 if d>0 else math.pi); topcar(x,p[0],p[1],an,col,1.05)
             carz(B,-1,'glass',0); lane(x,A,'#e3d8c6',86); lane(x,A,'road',70); lane(x,A,'txt',2.5,.6,[24,20]); carz(A,1,'cut',1)
-            k=sg(t,fr(q,4,.40),.4); x.text('One road goes over the other',900,300,54,'txt',k,'c','b',sh=1); x.text('Left side',150,350 if False else 370,46,'cut',sg(t,b[4]+.2),'l','b',sh=1); k=sg(t,fr(q,4,.70),.4); x.text('Right side',1650,740,46,'cut',k,'r','b',sh=1); note(x,'Seen from above, simplified')
+            k=sg(t,fr(q,4,.40),.4); x.text('One road goes over the other',900,300,54,'txt',k,'c','b',sh=1); x.text('Left side',150,370,46,'cut',sg(t,b[4]+.2),'l','b',sh=1); k=sg(t,fr(q,4,.70),.4); x.text('Right side',1650,740,46,'cut',k,'r','b',sh=1); note(x,'Seen from above, simplified')
         grp(x,a,f)
 
 # 15 --------------------------------------------------------------
 def years(x,t,q,D):
     b=[c[0] for c in q]; c=x.c; cam=KX([(0,-500,-30,-12,12,3000,960,590,3.6),(b[3]+1.6,-650,-30,-10,11,3000,960,590,3.6),(b[4]+.3,-2050,10,-36,11,2300,960,610,2.6),(b[4]+2.2,-2050,10,-33,11,2250,960,610,2.6),(b[5]+.9,-100,-30,-2,10,2800,960,590,3.6),(b[6],-150,-30,2,10,2850,960,590,3.6),(D,-900,-20,-14,12,2500,960,600,3.6)])(t); ig=ss((t-b[2]-.1)/2.2); tr=ss((t-b[1]-.6)/2.)*1.; tk=mix(-HT,430,ss((t-b[3]-.1)/(b[5]-b[3]-.2))); br=ss((t-b[1]-1.0)/(b[4]-b[1]+.9)); gp=ss((t-b[5]-.4)/1.2); op=sg(t,b[6]+.2,.6); fl=ss((t-b[5]-.6)/2.4)
-    ocean(x,cam,front=0,t=t,fill=fl,trench=tr); bw=sg(t,b[6]-.0,.5) if False else 0
+    ocean(x,cam,front=0,t=t,fill=fl,trench=tr)
     link(x,cam,t,cut=True,west=br if t>b[1]+1 else 0,east=br if t>b[1]+1 else 0,iw=ig,ie=ig,build=ss((t-b[5])/1.5),tk=(-HT,tk) if t>b[3] else None,traffic=op,piers=ss((t-b[1]-.6)/2.5),tow=max(.001,ss((t-b[3]-.2)/(b[4]-b[3]+1.0))),cab=ss((t-b[4]-1.0)/1.0),green=t>b[5],road_=ig>.9)
     if t>b[3]+.5: tunnelcut(x,cam,468,mix(468,HT,ss((t-b[4])/(b[5]-b[4]))),1,t,cars_=op>0,gravel=False)
     if gp>0: tunnelcut(x,cam,426,470,gp,t,cars_=False,joints=False,gravel=False); m=cam.p1(449,YC,tb(449)+TH/2); k=win(t,b[5]+.1,b[6]-.1,.4); x.circ(m[0],m[1],54+8*math.sin(t*6),None,k,stroke='good',w=6)
@@ -287,8 +287,13 @@ def ending(x,t,q,D):
     cam=KX([(0,-700,-20,-14,9,1700,960,540,3.),(b[1]-.1,-300,-25,-6,8,700,1010,540,1.8),(m1+.2,-200,-25,-3,8,640,1010,540,1.8),(m2,-90,-30,0,7,330,1010,560,1.4),(m2+1.6,0,-20,0,8,420,1010,560,1.4),(b[2]+.8,500,0,10,9,1500,960,560,1.),(b[3]-.1,700,0,14,9,1500,960,560,1.),(b[3]+1.6,-1500,0,-28,13,1900,560,640,1.),(D,-1500,0,-18,13,1900,560,640,1.)])(t)
     f=sg(t,b[2]-.3,1.1); cut=f<.99; ocean(x,cam,front=0 if cut else 1,t=t); link(x,cam,t,cut=cut)
     if cut: seafront(x,cam,f)
-    if t>b[2]-.4 and t<b[3]+1.5:
-        for i,(u0,y,L,v) in enumerate(((-300,300,150,34),(500,-260,120,-30),(900,700,170,26),(150,900,120,-22),(-800,460,110,26))): ship(x,cam,u0+v*(t-b[2])*1.0,y,L*1.6,a=f*(1-sg(t,b[3]+.4,.8)),d=1 if v>0 else -1)
+    k=sg(t,b[2]-.35,.6)*(1-sg(t,b[3]+.15,.7))
+    if k>0:          # the ships above, the road below
+        def f():
+            u=t-b[2]; cm=CamZ((-640,0,-14),-76+u*1.6,8.5,mix(150,166,cl(u/5)),1700,900,470); ocean(x,cm,t=t); link(x,cm,t,traffic=0)
+            for uu,y0,L,v in((-1250,420,150,-26),(-930,-260,130,22),(-720,170,96,-15)): shipy(x,cm,uu,y0+v*u,L,d=1 if v>0 else -1)
+            crosscut(x,cm,-640.,t,z=-44.5)
+        grp(x,k,f)
     a=win(t,b[1],b[2]-.1,.4)
     for i,(s_,st) in enumerate((('It carried the pieces',b[1]+.1),('It squeezed the joints shut',m1+.1),('Its mud covers the roof',m2+.1))): k=a*sg(t,st,.4); y=190+i*88; x.rect(110,y-44,9,58,'cut',k); x.text(s_,142,y,50,'txt',k,'l','b',sh=1)
     k=win(t,b[1]+.1,m1+.3,.3)*a; 

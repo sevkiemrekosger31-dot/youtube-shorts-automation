@@ -12,7 +12,7 @@ S=[
  ("Here's the problem. Hong Kong is on one side of this bay. Macao and the city of Zhuhai are on the other.",None,.4),
  ("By land, the trip around could take up to four hours.",None,.4),
  ("In 1983, a Hong Kong developer named Gordon Wu proposed a shortcut, straight across the water.","In nineteen eighty-three, a Hong Kong developer named Gordon Wu proposed a shortcut, straight across the water.",.4),
- ("He says he got the idea in Virginia, from the Chesapeake Bay Bridge-Tunnel.",None,.45),
+ ("He says the idea came from Virginia, from the Chesapeake Bay Bridge-Tunnel.",None,.45),
  ("It took 26 years of arguing and planning before the work began.","It took twenty-six years of arguing and planning before the work began.",.4),
  ("The whole link is 34 miles long. And it could have been one long bridge. Except for one spot.","The whole link is thirty-four miles long. And it could have been one long bridge. Except for one spot.",.9)]),
 ("why","Too low for ships, too high for planes",[
@@ -95,7 +95,7 @@ S=[
  ("A Hong Kong group that speaks for injured workers counts twenty deaths, and more than 500 injured.","A Hong Kong group that speaks for injured workers counts twenty deaths, and more than five hundred injured.",.5),
  ("There was a scandal, too. Lab workers in Hong Kong faked concrete tests, by changing the clocks on their computers. Some went to jail.",None,.45),
  ("The government drilled into the real structures, tested them again, and says every result met the standard.",None,.45),
- ("And then there are the white dolphins that live in this bay. In two years, Hong Kong's count fell from 87 to 47.","And then there are the white dolphins that live in this bay. In two years, Hong Kong's count fell from eighty-seven to forty-seven.",.45),
+ ("Then there are the white dolphins in this bay. In two years, Hong Kong's count fell from 87 to 47.","Then there are the white dolphins in this bay. In two years, Hong Kong's count fell from eighty-seven to forty-seven.",.45),
  ("Conservation groups blame the construction. Officials also point to the airport's new runway.",None,1.1)]),
 ("storm","Storms, and swapping sides",[
  ("In September 2018, a month before opening, Typhoon Mangkhut hit. Gusts reached 123 miles an hour.","In September, two thousand eighteen, a month before opening, Typhoon Mangkhut hit. Gusts reached a hundred and twenty-three miles an hour.",.4),

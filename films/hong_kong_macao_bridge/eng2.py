@@ -191,7 +191,7 @@ def tunnelcut(x,cam,k0=-HT,k1=HT,a=1.,t=0.,hl=None,cars_=True,joints=True,gravel
             u=-HT+i*EL
             if k0-1<=u<=k1+1: segs(x,cam,[[u,YC,tb(u)-.3]],[[u,YC,tb(u)+TH+.3]],'steel',max(2.2,min(7,.9*px)),a)
     if hl is not None:
-        i,k=hl; u0=-HT+i*EL; uu=np.linspace(u0,u0+EL,9); band(x,cam,uu,lambda u:tb(u)-.4,lambda u:tb(u)+TH+.4,None,0) if False else None
+        i,k=hl; u0=-HT+i*EL; uu=np.linspace(u0,u0+EL,9)
         A=cam.pj(np.array([[u,YC,tb(u)-1] for u in uu])); B=cam.pj(np.array([[u,YC,tb(u)+TH+1] for u in uu])); x.poly(np.concatenate([A,B[::-1]]),None,stroke='steel',w=5,sa=k*a)
     if cars_: cars(x,cam,t,a,k0,k1,inside=True)
 CARC=['#fff4e2','#ffcf5c','#7fd3de','#ff6a48']
@@ -315,7 +315,7 @@ def link(x,cam,t=0.,cut=False,a=1.,west=1.,east=1.,iw=1.,ie=1.,build=1.,tk=(-HT,
             if cut: rampcut(x,cam,s,a*k)
             island(x,cam,s,a*k,cut,build,road_,t,green)
             if traffic>0 and build>0: cars(x,cam,t,a*traffic*k,1180 if s>0 else -IC-IA,IC+IA if s>0 else -1180,n=9,seed=5+s)
-    if cut and tk: tunnelcut(x,cam,tk[0],tk[1],a,t,hl)
+    if cut and tk: tunnelcut(x,cam,tk[0],tk[1],a,t,hl,cars_=traffic>0)
 def ship(x,cam,u,y,L=110,col='#24404f',a=1.,d=1,z=0.,tank=False):
     if dep(cam,[[u,y,0]])[0]<60: return
     q=lambda l:cam.pj(np.array([[u+d*L*m,y,z+zz*L/110] for m,zz in l],float)); x.poly(q([(-.5,0),(.46,0),(.55,11),(-.5,9)]),col,a); x.poly(q([(-.46,9),(-.3,9),(-.3,26),(-.46,26)]),'#e9dcc6',a)
@@ -360,3 +360,26 @@ def gauge2(x,h,a=1.,txt=None):
         yy=y((h[0]+h[1])/2); st=txt; c=x.c; c.move_to(X+52,y(h[1])); c.line_to(X+62,y(h[1])); c.line_to(X+62,y(h[0])); c.line_to(X+52,y(h[0])); x.col('cut',a); c.set_line_width(4); c.stroke()
     else: yy=y(h); st=txt or unit(h)
     x.poly([(X+60,yy),(X+76,yy-10),(X+76,yy+10)],'cut',a); x.line(X-56,yy,X+60,yy,'cut',3,a); x.text(st,X-64,yy+9,28,'txt',a,'r',sh=1)
+def crosscut(x,cam,u=-690.,t=0.,a=1.,z=None,ships=()):
+    """everything in front of the plane x = u is taken away: water, mud and the tunnel seen end on, the island behind it.
+    The camera looks toward the west island"""
+    c=x.c; z=tb(u) if z is None else z; Y=np.linspace(-1500,1500,301); Y=Y[dep(cam,np.stack([np.full(301,u),Y,np.full(301,-60.)],1))>12]; f=lambda y0,y1,z0,z1:[[u,y0,z0],[u,y1,z0],[u,y1,z1],[u,y0,z1]]
+    def face(z0,z1,col): 
+        P0=[[u,y,z0] for y in Y]+[[u,y,z1] for y in Y[::-1]]; pol(x,cam,P0,col,a,near=1)
+    face(0,BED,'#2a7d98'); face(BED,-27,'mud'); face(-27,-48,'mud2'); face(-48,-80,'clay'); face(-80,-400,'#392f33')
+    r=np.random.default_rng(5); A=np.stack([np.full(150,u),r.uniform(-150,150,150),-12-60*r.random(150)],1); B=A.copy(); B[:,1]+=r.uniform(3,9,150); segs(x,cam,A,B,'ink',2,.25*a)
+    pol(x,cam,[[u,-62,BED],[u,-24,z-1.8],[u,24,z-1.8],[u,62,BED]],'fill',a,stroke='#f3d9a8',w=2,sa=.6); pol(x,cam,f(-23,23,z-1.8,z),'stone',a)
+    pline(x,cam,[[u,y,BED] for y in Y],'#f0d5a0',3,a); pline(x,cam,[[u,y,0] for y in Y],'#bfe4ee',3.4,a)
+    xf=lambda p:cam.pj(np.column_stack([np.full(len(p),u),-np.asarray(p)[:,0],z+np.asarray(p)[:,1]])); s=cam.sc((u,0,z)); geom(x,BOXO,xf,'#22313b',a)
+    for sd in(-1,1):
+        cx=sd*(2.95+7.2); road_=[(cx-7,1.5),(cx+7,1.5),(cx+7,2.1),(cx-7,2.1)]; x.poly(xf(road_),'road',a)
+        for d in(-3.6,3.6): x.poly(xf([(cx+d-1,TH-1.9),(cx+d+1,TH-1.9),(cx+d+1,TH-2.3),(cx+d-1,TH-2.3)]),'#ffe2a8',a)
+        for i,d in enumerate((-4.6,0,4.6)):
+            w,h=(2.,1.5) if (i+sd)%3 else (2.6,3.6); col=CARC[(i*2+sd)%4]; x.poly(xf([(cx+d-w/2,2.4),(cx+d+w/2,2.4),(cx+d+w/2,2.4+h),(cx+d-w/2,2.4+h)]),col,a); x.poly(xf([(cx+d-w/2+.25,1.5+h),(cx+d+w/2-.25,1.5+h),(cx+d+w/2-.25,2.1+h),(cx+d-w/2+.25,2.1+h)]),'#22313b',a)
+            for e in(-1,1): q=xf([(cx+d+e*w*.33,3.)])[0]; x.circ(q[0],q[1],max(1.2,.17*s),'#fff4c0' if sd>0 else '#ff3b2a',a)
+    hgeom(x,BOXS,xf,'cut',a,max(7,min(14,1.1*s)))
+def shipy(x,cam,u,y,L=110,col='#24404f',a=1.,d=1):
+    """ship crossing the route"""
+    if dep(cam,[[u,y,0]])[0]<20: return
+    q=lambda l:cam.pj(np.array([[u,y+d*L*m,zz*L/110] for m,zz in l],float)); x.poly(q([(-.5,0),(.46,0),(.55,11),(-.5,9)]),col,a); x.poly(q([(-.46,9),(-.3,9),(-.3,26),(-.46,26)]),'#e9dcc6',a)
+    for i in range(5): x.poly(q([(-.24+i*.14,10),(-.12+i*.14,10),(-.12+i*.14,18+3*(i%2)),(-.24+i*.14,18+3*(i%2))]),['#b8563f','#3f7f92','#d9a13f','#6c7f86','#b8563f'][i],a)
