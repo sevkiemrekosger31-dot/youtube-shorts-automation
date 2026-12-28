@@ -52,8 +52,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The newest ledger, also when this run waited behind another one.
+          ref: main
           persist-credentials: false
-          sparse-checkout: release_clock.py
+          sparse-checkout: |
+            /release_clock.py
+            /.karmavibe/history.json
           sparse-checkout-cone-mode: false
       - name: Select the release before any production calls
         id: when
