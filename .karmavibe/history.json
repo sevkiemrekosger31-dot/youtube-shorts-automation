@@ -490,6 +490,11 @@
     "plot": "The London Eye was put together flat on the Thames, and then hauled upright. The reason is hidden in its spokes. Simplified cross-section, not to scale.",
     "last": "So the wheel that towers over London started flat on the river.",
     "opening": "The London Eye was built lying flat on the river Thames.",
-    "status": "reserved"
+    "status": "scheduled",
+    "video_id": "7djJB7mnLHQ",
+    "privacy": "private",
+    "publish_at": "2026-12-30T13:00:00Z",
+    "confirmed": true,
+    "description_confirmed": true
   }
 ]
