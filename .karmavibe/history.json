@@ -474,6 +474,11 @@
     "plot": "The tallest tower on Earth collects about eighteen million gallons of water a year, and none of it falls as rain. Simplified cross-section, not to scale.",
     "last": "So the tower sweats, and the trees get the water.",
     "opening": "The Burj Khalifa makes its own water out of thin air.",
-    "status": "reserved"
+    "status": "scheduled",
+    "video_id": "N68flJCMR0Y",
+    "privacy": "private",
+    "publish_at": "2026-12-30T00:00:00Z",
+    "confirmed": true,
+    "description_confirmed": true
   }
 ]
