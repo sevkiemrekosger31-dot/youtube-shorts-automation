@@ -480,5 +480,16 @@
     "publish_at": "2026-12-30T00:00:00Z",
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-30-08",
+    "run": "52468777143",
+    "theme": "London Eye · built lying down",
+    "title": "Why They Built the London Eye Lying Down",
+    "plot": "The London Eye was put together flat on the Thames, and then hauled upright. The reason is hidden in its spokes. Simplified cross-section, not to scale.",
+    "last": "So the wheel that towers over London started flat on the river.",
+    "opening": "The London Eye was built lying flat on the river Thames.",
+    "status": "reserved"
   }
 ]
