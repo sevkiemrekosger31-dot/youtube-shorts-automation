@@ -496,5 +496,16 @@
     "publish_at": "2026-12-30T13:00:00Z",
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-30-19",
+    "run": "52580064906",
+    "theme": "Hoover Dam · the river moved first",
+    "title": "They Moved a Whole River to Build Hoover Dam",
+    "plot": "Before the first bucket of concrete, the Colorado River had to leave its own canyon. Four giant tunnels show where it went. Simplified cross-section, not to scale.",
+    "last": "The dam is famous. But the river moved first.",
+    "opening": "To build this dam, they had to move a river first.",
+    "status": "reserved"
   }
 ]
