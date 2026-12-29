@@ -4,6 +4,29 @@ Every file here is one finished Short: `shorts/<id>.py`, where `<id>` is a row o
 the next unused one twice a day, in the order of that file. A prepared Short costs no API request except its voice
 (about 1 cent). Audience: United States. English only. The look is the look of the long films and comes from `cutaway.py`.
 
+## Direction from 29 December 2026
+
+The owner asked for this. It comes before older remarks in this file about what to choose.
+
+- The channel tells in detail how FAMOUS structures were built: works that most people in the USA, Britain or Europe know by
+  name, plus the giants of China whose size alone is the story. Bridges, dams and water barriers, churches and cathedrals, canals,
+  tunnels, huge metros, and landmarks of the same rank. No little-known structures any more. Churches are engineering here:
+  neutral on religion.
+- Mix the kinds and the countries: never two neighbors of the same kind or from the same country, counting the older prepared Shorts.
+- Skip what already has a file, a row, a film or a published video (`.karmavibe/history.json`).
+- The owner's Turkish channel has Marmaray, the Eurasia Tunnel, the Great Wall, the Leaning Tower of Pisa, the Pantheon, Venice on piles,
+  Stonehenge, Petra, Machu Picchu, the Taj Mahal, the Mostar Bridge and the great mosques. Leave them out here.
+- Tell each Short as the answer to ONE question about how the thing was built or how it works. Line 1 is the obstacle or the fact that seems
+  impossible. Then the solution in the real order: every line is one action that the picture shows at the same moment, solves one
+  problem and brings up the next. The surprising fact is the turn, the step that nobody expects. The last line finishes the answer and
+  runs back into the opening. If the sources support no building question, ask how it stands, moves or survives.
+- Every Short keeps its own opening, order and ending. At most one in three asks "How do you", and neighbors never share a sentence
+  pattern. Never copy words, titles or pictures of another channel.
+- Order: Shorts are released in the order of `short_topics.json`, only the same structure waits until five others are out. The new
+  rows alternate there with the older prepared Shorts. New rows for this direction go before the older rows that have no file.
+- Captions turn number words into digits. "eighteen fourteen" becomes 32 and "the fifteen hundreds" becomes "15 hundreds", so say
+  such years in another way ("about two hundred years ago") and put the year in the label.
+
 ## The file
 
 One call, nothing else. No imports, no other code. Best examples: `vault.py` (Golden Gate, Hoover, Shanghai, Three Gorges).
