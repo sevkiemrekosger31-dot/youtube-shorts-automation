@@ -464,5 +464,16 @@
     "publish_at": "2026-12-29T13:00:00Z",
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-29-19",
+    "run": "52427923303",
+    "theme": "Burj Khalifa · rain from the air",
+    "title": "The Burj Khalifa Makes Its Own Water Out of Thin Air",
+    "plot": "The tallest tower on Earth collects about eighteen million gallons of water a year, and none of it falls as rain. Simplified cross-section, not to scale.",
+    "last": "So the tower sweats, and the trees get the water.",
+    "opening": "The Burj Khalifa makes its own water out of thin air.",
+    "status": "reserved"
   }
 ]
