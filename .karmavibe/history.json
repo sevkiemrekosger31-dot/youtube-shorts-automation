@@ -506,6 +506,11 @@
     "plot": "Before the first bucket of concrete, the Colorado River had to leave its own canyon. Four giant tunnels show where it went. Simplified cross-section, not to scale.",
     "last": "The dam is famous. But the river moved first.",
     "opening": "To build this dam, they had to move a river first.",
-    "status": "reserved"
+    "status": "scheduled",
+    "video_id": "eP8omTfGYvw",
+    "privacy": "private",
+    "publish_at": "2026-12-31T00:00:00Z",
+    "confirmed": true,
+    "description_confirmed": true
   }
 ]
