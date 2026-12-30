@@ -522,6 +522,11 @@
     "plot": "The world's longest train tunnel runs under the Swiss Alps, and some of its crews went to work by dropping half a mile straight down. Simplified cross-section, not to scale.",
     "last": "So the longest tunnel came together in the middle of a mountain.",
     "opening": "The world's longest train tunnel was dug from the middle, too.",
-    "status": "reserved"
+    "status": "scheduled",
+    "video_id": "Zi4vfXdi9SU",
+    "privacy": "private",
+    "publish_at": "2026-12-31T13:00:00Z",
+    "confirmed": true,
+    "description_confirmed": true
   }
 ]
