@@ -538,6 +538,11 @@
     "plot": "The Shanghai Tower turns one hundred and twenty degrees on its way up. It looks like art, but the real reason is the wind. Simplified cross-section, not to scale.",
     "last": "So this skyscraper isn't twisted for looks. It's twisted to confuse the wind.",
     "opening": "This skyscraper is twisted by a third of a turn, on purpose.",
-    "status": "reserved"
+    "status": "scheduled",
+    "video_id": "ngoxBs8kplU",
+    "privacy": "private",
+    "publish_at": "2027-01-01T00:00:00Z",
+    "confirmed": true,
+    "description_confirmed": true
   }
 ]
