@@ -528,5 +528,16 @@
     "publish_at": "2026-12-31T13:00:00Z",
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-31-19",
+    "run": "52804517523",
+    "theme": "Shanghai Tower · a twist that fights the wind",
+    "title": "Why Is This Skyscraper Twisted by a Third of a Turn?",
+    "plot": "The Shanghai Tower turns one hundred and twenty degrees on its way up. It looks like art, but the real reason is the wind. Simplified cross-section, not to scale.",
+    "last": "So this skyscraper isn't twisted for looks. It's twisted to confuse the wind.",
+    "opening": "This skyscraper is twisted by a third of a turn, on purpose.",
+    "status": "reserved"
   }
 ]
