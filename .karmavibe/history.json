@@ -512,5 +512,16 @@
     "publish_at": "2026-12-31T00:00:00Z",
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2026-12-31-08",
+    "run": "52692374135",
+    "theme": "Gotthard Base Tunnel · dug from the middle",
+    "title": "How Do You Start a Tunnel in the Middle of a Mountain?",
+    "plot": "The world's longest train tunnel runs under the Swiss Alps, and some of its crews went to work by dropping half a mile straight down. Simplified cross-section, not to scale.",
+    "last": "So the longest tunnel came together in the middle of a mountain.",
+    "opening": "The world's longest train tunnel was dug from the middle, too.",
+    "status": "reserved"
   }
 ]
