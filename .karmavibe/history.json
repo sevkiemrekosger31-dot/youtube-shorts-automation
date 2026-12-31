@@ -570,13 +570,18 @@
     "plot": "In the summer of 1978, an engineer checked the numbers of his own New York skyscraper, Citicorp Center, and found that its bolted joints might not hold in a strong storm. For weeks, welders worked at night while the public was told almost nothing, and then a hurricane headed for the city. A later study by US government engineers suggests that the danger was smaller than he feared.",
     "last": "The plates are still up there, behind the office walls.",
     "opening": "An engineer checked his own skyscraper. It failed.",
-    "status": "reserved",
+    "status": "scheduled",
     "drawn": "citicorp-secret-welders",
     "world": "welders' night",
     "telling": "countdown",
     "kind": "skyscraper",
     "country": "usa",
     "opening_shape": "person decides",
-    "ending_kind": "still there today"
+    "ending_kind": "still there today",
+    "video_id": "ALBLeiF0xkE",
+    "privacy": "private",
+    "publish_at": "2027-01-02T00:00:00Z",
+    "confirmed": true,
+    "description_confirmed": true
   }
 ]
