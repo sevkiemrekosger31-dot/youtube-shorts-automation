@@ -1,81 +1,64 @@
-# KarmaVibe long films: how to make the next one
+# KarmaVibe long films (from January 2027)
 
-Audience: United States. English only. Famous giant structures. Every film cuts one structure open and shows, in
-animated cross-sections, how it was built. `burj_khalifa/` is the reference. **Match its look exactly**: same engine,
-colors, fonts, chapter titles, captions, hatching, gauges, labels, pace. Do not invent a new style.
+One film every 3 days, 6 to 9 minutes, English, for the US: a famous giant structure and the moment it almost went wrong. The owner said on 31 December 2026: always the same background, the same telling, the same cutaways; everything must become more varied and more striking, and told in more detail. So every film is drawn in its own world with `kit/`. The older films (`burj_khalifa`, `three_gorges`, `hong_kong_macao_bridge`, `panama_canal`, `golden_gate`, `hoover_dam`, `shanghai_tower`) use another engine; their guide is `GUIDE-old-look.md`. Make nothing new in that look.
 
-## Files of a film (`films/<slug>/`)
+## Files
 
-| File | Content |
-| --- | --- |
-| `script.py` | `S=[(scene_id, chapter_title_or_None, [(caption, spoken_or_None, pause_after_seconds), ...]), ...]` |
-| `eng2.py` (optional) | your 3D model of the structure; starts with `from eng import *`; set `META['engine']` to it |
-| `sc1.py`, `sc2.py` | one function per scene id: `def scene_id(x, t, q, D)` |
-| `music.py` | moods and effects, using `common/score.py` |
-| `cover.py` | writes `cover.jpg` (1920x1080) into the current folder |
-| `meta.py` | title, description, chapters, sources, tags (copy the shape of `burj_khalifa/meta.py`) |
-| `sim.py` (optional) | air or water flow simulation with `common/lbm.c` |
+- `films/<slug>/film.py` : everything. Slug with underscores, `ID` = slug.
+- `films/<slug>/meta.py` : two lines: `from drawnfilm import of` and `META = of(__file__)`.
+- More drawing files beside it if needed (`from films.<slug>.parts import ...`).
+- The name goes into `films/queue.json`.
 
-Commands (from the repository root, `export FILM_BUILD_ROOT=/home/claude/build`):
-`python3 films/common/film.py <slug> draft` (free silent timeline) · `still <scene> out.jpg 2 5 9` · `sheet 3.2`
-(whole film as contact sheets in `$FILM_BUILD_ROOT/<slug>/frames`) · `lines` (one still per spoken line) · `cover`. Never run `voice`: it costs money and runs in GitHub.
+`film.py` has `ID`, `TITLE`, `ABOUT`, `TAGS`, `SOURCES` (what it proves, link), `STRUCTURE` (the plain name, for the 30-day rule), `WORLD`, `KIND`, `COUNTRY`, `CHAPTERS` (line index: name, the first index is 0), `LINES`, optionally `TYPE`, `CAPTION`, `PACE`, and `draw(f)`, `cover(f)`, `sound(m)`. The picture is 1920 x 1080. Read `kit/cut.py`, `kit/mind.py`, `kit/sound.py`, `kit/film.py`, `drawn/GUIDE.md`, `drawn/WORLDS.md` and two finished episodes in `drawn/` first.
 
-## Script rules
+## Nothing repeats
 
-- 1,350 to 1,700 spoken words, 13 to 16 scenes, at most 10,500 bytes of spoken text (voice is billed per byte). Final length 10 to 13 minutes.
-- Scene 1 has no title: a fact that sounds impossible, what makes it dangerous, three short questions, then
-  "Today, we're slicing the X open..." with pause 3.2 (the big title appears there). Last scene has no title: recap in
-  three images, then "So what should we cut open next? Tell me in the comments." with pause 6.0 (end screen space).
-- Each chapter answers one question and leaves the next one open. One idea per line, 6 to 24 words. Talk like a sharp
-  friend: contractions, short sentences, concrete verbs. No hype words, no "engineering marvel", no lists of adjectives.
-- Feet, miles, pounds, gallons, degrees Fahrenheit in speech and on screen. "metric tons" where the source is metric.
-- `spoken` spells out every number, date and abbreviation the way it is read aloud; captions keep digits.
-- Include the people: who designed it, who built it, who died or was displaced, attributed and neutral.
-- Every number needs a source you opened. Prefer engineering papers, owner or government sites, museums. If sources
-  differ, say "about". Leave out what you cannot confirm. Put the sources in `meta.py`. Never claim a record without its date.
-- Keep each fact's physical reason: what would fail, what they did, why it works.
+- A structure that was shown as a Short or a film in the last 30 days is not free (`python3 films/common/assets.py free` lists the waiting films that are). One structure, one film, for ever. A film never retells a Short: another question, other pictures.
+- Every film has its own `WORLD` (not one of the last 3 films), its own colours, light, texture, lettering, music mood, its own way of telling (`drawn/WORLDS.md`, ten tellings), its own first picture and its own ending. Neighbours differ in kind and country.
+- No list of questions at the beginning, no "Today, we're slicing", no "So what should we cut open next?" at the end.
 
-## Drawing rules
+## Tell it
 
-- `q[i]` is `[start, end]` in seconds of line i inside the scene, `D` the scene length. Everything is timed from `q`,
-  never from fixed seconds, because the real voice changes the timing. Start a drawing 0 to .4 s before the words that name it.
-- Something must move or change every 2 to 4 seconds: build up, cut, pour, lift, count, zoom, flow.
-- Show the thing being said. A cross-section of the real part with its real proportions, people for scale (`human`, 5 ft 10 in = 1.78 m).
-- Work in meters inside models and pixels on flat diagrams. Label in feet.
-- Safe area: x 72 to 1690, y 120 to 880. Captions live at y 890 to 1010. The gauge uses x > 1720, so keep labels left of 1690.
-- `from eng import *` gives: `W,H,FPS`, easing `cl ss eo sg(t,start,dur) win(t,a,b,fade) mix mixc`, `Cx` drawing calls
-  (`rect poly line circ text tw arrow dim lab hatch conc`), `Cam` 3D camera (`pj p1 sc`), `Keys` camera keyframes, `prism`,
-  `geom`, `sky(kind)`, `world(x,cam,...)`, `ground`, `human`, `note`, `gauge`, colors in `P`. `from parts import grid,panel,streaks`.
-  Read `common/eng.py` and `burj_khalifa/sc1.py`, `sc2.py` before writing.
-- Cut concrete is `conc()` (coral with hatching), steel is `'steel'` yellow, water `'water'`, good or solution green `'good'`,
-  danger `'cut'`. Dark blueprint background `sky('flat')` plus `grid(x)` for diagrams, dusk world for the 3D shots.
-- The 3D structure must be recognizable at first glance and must be cut open at least twice in the film.
-- `eng.gauge` draws the Burj Khalifa. Write your own small gauge of your structure in the same place and style, or none.
-- No logos, no flags of companies, no real people's faces, no text in the pictures except labels.
+- 110 to 170 lines, one idea per line, spoken by a friend who knows the story: contractions, short sentences, concrete verbs, feet, miles, pounds.
+- 0 to 3 seconds: the most dangerous moment, already moving, one sentence of at most 12 words. 3 to 10: what is at stake, one number. 10 to 20: who tried first and failed. 20 to 30: the first action of the story. The title may stand over the picture for two seconds.
+- Then the real order: why it seemed impossible, the ground, the work step by step, the mistake or turn nobody expects, the finish, what it cost in money and lives (neutral, attributed), what you can still see today.
+- A new problem or a turn at least every 45 seconds. Every step solves one problem and brings up the next. Explain a technical word at once by what it does. People decide things: name the engineers and what they had to choose.
+- 7 to 11 chapters of at least 20 seconds, with names that make curious.
+- Every number, date and name needs a source page that you opened, at least eight pages: owner, government, engineering journals, museums first. If sources differ, say "about". Leave out what you cannot confirm.
+- `ABOUT`: 3 to 5 sentences for people and for search, with the name of the structure in the first one, and a note that drawings are simplified.
 
-## Before you finish
+## Draw it
 
-1. `draft`, then `sheet 3.2`. Open every sheet and look at it. Then look at full-size stills of every scene.
-2. Fix: labels that touch each other, the caption box, the gauge or the frame edge; empty frames; a drawing that does not
-   show what the caption says; anything cut off; low contrast text.
-3. `python3 films/common/film.py <slug> cover` and look at it at 320 pixels wide. Three or four huge words, the structure cut open, one number.
-4. The description must pass: `python3 -c "..."` is not needed, `film.py <slug> check` runs it in GitHub. Keep under 4,900 bytes, no `<` or `>`.
+- The structure is recognised at first glance, in its real colours and proportions, and is cut open at least four times, each time in another way (a slice, a peeled skin, a lifted roof, an X-ray strip, a shaft, a drawer).
+- Change place, scale, light or angle on every line. Fill the frame, also its edges and its lowest third. Something moves all the time.
+- Show the biggest movement of the story. People at work for scale. Real things look real.
+- Words never overlap words. Captions sit at y 930 to 1040: keep that strip free. No logos, no realistic faces, no text in pictures except labels.
+- The cover decides whether anybody clicks: one picture that raises a question, at most three words that do not repeat the title, a layout unlike the last three covers. Look at it at 240 pixels width. Keep the lower right corner free of words (YouTube puts the length there).
 
-## Putting it in the queue
+## Check it
 
-1. Add the folder name at the end of `films/queue.json`. The order of that file is the release order, one film every 3 days.
-2. `python3 films/common/test_films.py` must pass.
-3. Commit only `films/<slug>/` and `films/queue.json`, open a pull request and merge it when no Shorts run is active
-   (`gh api "repos/OWNER/REPO/actions/runs?status=in_progress"`), because a running Short writes its log to main.
-4. GitHub does the rest: it records the voice (about 15 cents, once), renders and publishes at 2 pm New York.
+```sh
+python -m pip install -r films/requirements.txt        # needs ffmpeg, libcairo2, fontconfig, gcc
+python -m kit.film films/<slug>/film.py sheet          # look at every picture, fix, look again
+python -m kit.film films/<slug>/film.py at 0 30 122    # full-size frames
+python -m kit.film films/<slug>/film.py cover
+python -m kit.film films/<slug>/film.py voice          # every line is spoken and heard back, free
+python films/common/test_films.py
+```
 
-## Next films
+The whole film is made and checked on GitHub when a branch `new-episodes-film-<slug>` is pushed. No step costs money.
 
-In this order. Leave out what `films/` already holds. Since 29 December 2026 the owner wants FAMOUS works, told in detail as
-"how it was built": bridges, dams, churches, canals, tunnels, huge metros and landmarks that most people in the USA, Britain or
-Europe know by name, plus the giants of China. Never the same kind or the same country twice in a row. After the list ends, pick more of these.
+## Next films (free of the 30-day rule on 31 December 2026, all numbers still to be checked)
 
-Brooklyn Bridge · Channel Tunnel · Statue of Liberty · Sagrada Familia · Grand Coulee Dam · London Underground ·
-Gateway Arch · Suez Canal · New York City Subway · Eiffel Tower · Mackinac Bridge · Notre-Dame and its rebuilding · Huajiang Canyon Bridge ·
-Thames Barrier · Empire State Building · Gotthard Base Tunnel · Tower Bridge · Holland Tunnel · Millau Viaduct · Sydney Opera House ·
-One World Trade Center · Akashi Kaikyo Bridge · Taipei 101 · Petronas Towers · Willis Tower · Itaipu Dam · International Space Station
+1. **Kansai Airport, Japan**: an airport on an island they poured into the sea has been sinking since the day it was built, and they planned for it (sand drains, jacks under the columns, the typhoon of 2018).
+2. **Brooklyn Bridge, New York**: the engineer never came back to the bridge; his wife carried it across (free from 20 January; check `spacing.py`).
+3. **Sydney Opera House**: they started building before anybody knew how to build the roof.
+4. **CN Tower or Space Needle**: one long pour, a helicopter called Olga.
+5. **The dome of Florence**: a dome nobody knew how to hold up, by a goldsmith who would not say how.
+6. **Mackinac Bridge, Michigan**: five miles across ice, wind and a deck you can see through.
+7. **Venice MOSE barrier**: gates that lie on the sea floor and stand up on air.
+8. **Aswan, the whole rescue**: only if the Short about Abu Simbel is older than 30 days.
+9. **The Holland Tunnel, New York**: how to let 40,000 cars breathe under a river.
+10. **Mount Rushmore**: carved with dynamite, and a hidden room behind the heads.
+11. **The Channel Tunnel**: two teams that must meet under the sea (free from 23 January).
+12. **Saint-Nazaire bridge, Akashi, Oresund, Millau**: choose the one with the best turn.

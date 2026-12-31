@@ -4,6 +4,7 @@ opencv-python-headless==5.0.0.93
 scipy==1.18.1
 shapely==2.2.0
 soundfile==0.14.0
+sherpa-onnx==2.0.4
 requests==2.34.2
 google-api-python-client==2.204.1
 google-auth==2.63.7

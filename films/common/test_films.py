@@ -52,15 +52,26 @@ class Voice(unittest.TestCase):
     def fake(self, text, *_):
         return b'0' * 9000, [[i * .3, i * .3 + .25, w] for i, w in enumerate(text.split())]
     def test_paid_once(self):
-        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, dict(FISH_API_KEY='k', FISH_VOICE_ID='v')), mock.patch.object(voice, 'request', side_effect=self.fake) as r:
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, dict(FISH_API_KEY='k', FISH_VOICE_ID='v', FILM_VOICE='paid')), mock.patch.object(voice, 'request', side_effect=self.fake) as r:
             self.assertEqual(voice.record(self.S, d), 1); self.assertEqual(voice.record(self.S, d), 0); self.assertEqual(r.call_count, 1)
     def test_cost_guard(self):
         big = [('x', None, [('word ' * 4000, None, 0)])]
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(voice, 'request') as r:
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, dict(FILM_VOICE='paid')), mock.patch.object(voice, 'request') as r:
             with self.assertRaises(RuntimeError): voice.record(big, d)
             r.assert_not_called()
+    def test_free_narrator_is_the_normal_way(self):
+        import types
+        import numpy as np
+        said = []
+        kit = types.SimpleNamespace(RATE=44100, line=lambda text, folder, speed: said.append(text) or np.full(44100, .1, 'f4'))
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ), mock.patch.object(voice, 'request') as r, mock.patch.dict(sys.modules, {'kit.voice': kit, 'kit': types.SimpleNamespace(voice=kit)}):
+            os.environ.pop('FILM_VOICE', None); os.mkdir(d + '/out')
+            self.assertEqual(voice.record(self.S, d), 0); self.assertEqual(voice.record(self.S, d), 0)
+            r.assert_not_called(); self.assertEqual(said, [voice.spoken(l) for l in self.S[0][2]])
+            timing.build(self.S, d, d); s = json.load(open(d + '/timeline.json'))['scenes'][0]
+            self.assertEqual(len(s['q']), 2); self.assertLess(s['q'][0][1], s['q'][1][0])
     def test_never_more_than_two_tries(self):
-        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, dict(FISH_API_KEY='k', FISH_VOICE_ID='v')), mock.patch.object(voice, 'request', side_effect=RuntimeError('x')) as r, mock.patch('time.sleep'):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, dict(FISH_API_KEY='k', FISH_VOICE_ID='v', FILM_VOICE='paid')), mock.patch.object(voice, 'request', side_effect=RuntimeError('x')) as r, mock.patch('time.sleep'):
             with self.assertRaises(RuntimeError): voice.record(self.S, d)
             self.assertEqual(r.call_count, 2)
     def test_digits_in_captions_follow_spoken_numbers(self):
@@ -75,7 +86,14 @@ class Films(unittest.TestCase):
         def load(p): sp = importlib.util.spec_from_file_location('m_' + p.parent.name + p.stem, p); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
         queue = json.loads((ROOT / 'queue.json').read_text()); self.assertEqual(len(queue), len(set(queue)))
         for f in queue:
-            S = load(ROOT / f / 'script.py').S; M = load(ROOT / f / 'meta.py').META
+            M = load(ROOT / f / 'meta.py').META
+            if M.get('drawn'):
+                with self.subTest(film=f):
+                    self.assertTrue(15 <= len(M['title']) <= 90 and len(M['sources']) >= 8 and 5 <= len(M['tags']) <= 15 and len(M['chapters']) >= 5)
+                    self.assertTrue(120 <= len(M['blurb']) <= 900); self.assertEqual(min(M['chapters']), 0)
+                    self.assertNotRegex(M['title'] + M['blurb'], r'[<>]'); self.assertNotIn('/home/', (ROOT / f / 'film.py').read_text())
+                continue
+            S = load(ROOT / f / 'script.py').S
             with self.subTest(film=f):
                 self.assertEqual({s[0] for s in S}, set(M['chapters'])); self.assertTrue(10 <= len(S) <= 18)
                 self.assertLessEqual(sum(len(voice.chapter_text(l).encode()) for _, _, l in S), 12500)

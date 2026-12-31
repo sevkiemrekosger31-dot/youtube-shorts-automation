@@ -1,4 +1,6 @@
-"""Narration: one paid request per chapter, cached by content, never billed twice.
+"""Narration of the older films. Without a saved recording the free narrator of kit/ speaks on this machine (from January 2027).
+
+Paid way, only with FILM_VOICE=paid: one request per chapter, cached by content, never billed twice.
 
 Fish Audio S3 Pro returns the audio together with the time of every spoken word, so
 captions and drawings follow the voice without a separate alignment service.
@@ -72,6 +74,8 @@ def record(script, folder):
     size = sum(len(t.encode()) for _, t in todo)
     if not todo:
         print('Narration already recorded. No paid request.'); return 0
+    if os.environ.get('FILM_VOICE') != 'paid':
+        return local({s: l for s, _, l in script}, [s for s, _ in todo], folder)
     if size > MAX_BYTES or len(todo) > MAX_REQUESTS:
         raise RuntimeError(f'Cost guard: {len(todo)} requests, {size} bytes')
     api_key, voice = os.environ['FISH_API_KEY'].strip(), os.environ['FISH_VOICE_ID'].strip()
@@ -93,6 +97,26 @@ def record(script, folder):
         if ratio < .82:
             raise RuntimeError(f'{sid}: spoken words do not follow the script')
     return len(todo)
+
+
+def local(lines, todo, folder):
+    """Free: every line is spoken here and heard back, then written like a recording with word times."""
+    import sys
+    import numpy as np, soundfile as sf
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from kit import voice as kit
+    for sid in todo:
+        t, parts, words = .1, [np.zeros(int(.1 * kit.RATE), 'f4')], []
+        for l in lines[sid]:
+            x = kit.line(spoken(l), folder / 'lines', speed=1.04)
+            said = spoken(l).split(); size = [len(w) + 2 for w in said]; edge = np.cumsum([0] + size) / sum(size) * (len(x) / kit.RATE - .06)
+            words += [[round(t + a, 3), round(t + b, 3), w] for a, b, w in zip(edge, edge[1:], said)]
+            gap = np.zeros(int(.34 * kit.RATE), 'f4'); parts += [x, gap]; t += (len(x) + len(gap)) / kit.RATE
+        sf.write(folder / f'{sid}.wav', np.concatenate(parts), kit.RATE)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(folder / f'{sid}.wav'), '-b:a', '192k', str(folder / f'{sid}.mp3')], check=True); (folder / f'{sid}.wav').unlink()
+        (folder / f'{sid}.json').write_text(json.dumps(dict(key=key(chapter_text(lines[sid])), model='kit', match=1, words=words)))
+        print(sid, 'spoken here,', len(words), 'words', round(t, 1), 's', flush=True)
+    return 0
 
 
 def load(folder, sid, rate=48000):

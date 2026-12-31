@@ -53,7 +53,27 @@ def upcoming():
     return [f for f in order if f not in done]
 
 
+def free(today=None):
+    """Waiting films whose structure has rested for 30 days on the day they could go out."""
+    sys.path[:0] = [str(ROOT), str(ROOT / 'films/common')]
+    import release, spacing
+    left = upcoming()
+    try:
+        rows = json.loads(git('show', 'origin/film-log:films.json'))
+    except subprocess.CalledProcessError:
+        rows = []
+    day = max(filter(None, [release.due(rows), today or release.datetime.now(release.TZ).date()]))
+    last = spacing.seen(json.loads((ROOT / '.karmavibe/history.json').read_text()), rows)
+    out = []
+    for f in list(left):                                  # one every three days: later films have more time to rest
+        ready, n = spacing.order(left, str, last, day)
+        if not n: break
+        out.append(f'{ready[0]} ({day})'); left.remove(ready[0]); day += release.timedelta(days=release.EVERY)
+    return out
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'pull': pull(sys.argv[2])
     elif sys.argv[1] == 'push': push(sys.argv[2], upcoming())
     elif sys.argv[1] == 'upcoming': print(' '.join(upcoming()))
+    elif sys.argv[1] == 'free': n = free(); print(len(n), 'films can go out on time without a gap:', ', '.join(n) or 'none')

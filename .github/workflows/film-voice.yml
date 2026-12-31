@@ -1,9 +1,7 @@
 name: KarmaVibe films - record narration once
 # Paid step. A chapter is sent only if its words changed; every take is saved and reused.
 on:
-  push:
-    branches: [main, claude/long-films]
-    paths: ['films/*/script.py', 'films/queue.json', 'films/common/voice.py']
+  # By hand only: since January 2027 the free narrator speaks while a film is made.
   workflow_dispatch:
 permissions:
   contents: write
@@ -27,6 +25,7 @@ jobs:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_VOICE_ID: ${{ secrets.FISH_VOICE_ID }}
           GH_TOKEN: ${{ github.token }}
+          FILM_VOICE: paid
         run: |
           set -euo pipefail
           # At most two new recordings in one run, a second limit next to the one per film.

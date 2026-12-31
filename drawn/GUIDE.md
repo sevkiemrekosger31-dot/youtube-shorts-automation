@@ -5,7 +5,7 @@ The owner said on 31 December: always the same background, the same telling, the
 
 ## 1. Neighbours never look or sound alike
 
-Every file names six things: `WORLD`, `TELLING`, `KIND`, `COUNTRY`, `OPENING`, `ENDING` (see WORLDS.md), plus `STRUCTURE`. `python hand.py check` compares the queue and stops the release when a rule breaks:
+Every file names six things: `WORLD`, `TELLING`, `KIND`, `COUNTRY`, `OPENING`, `ENDING` (see WORLDS.md), plus `STRUCTURE`. `python hand.py check` compares the queue and must pass before an episode is handed over:
 - world not among the last 5 Shorts, telling not among the last 4, opening shape and ending shape not among the last 3;
 - kind (bridge, tower, dam, tunnel, barrier, temple, city, wheel, ...) and country not the same as the Short before, at most 2 bridges in any 6, never three foreign ones in a row;
 - first frame at least 20 points away (LAB, 9 x 16 pixels) from the last 10 first frames;

@@ -118,6 +118,12 @@ def check():
 
 def main():
     cmd, args = sys.argv[2], sys.argv[3:]
+    if META.get('drawn'):                                      # drawn with kit/: one command makes and checks everything
+        import drawnfilm
+        if cmd == 'all': drawnfilm.run(SLUG, 'make'); drawnfilm.finish(SLUG, B)
+        elif cmd == 'voice': print('The narrator of the kit speaks while the film is made. Nothing to record.')
+        else: drawnfilm.run(SLUG, cmd, *args)
+        return
     if cmd == 'voice':
         import voice; voice.record(script(), B / 'voice')
     elif cmd in ('draft', 'time'):

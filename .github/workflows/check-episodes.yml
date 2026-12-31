@@ -4,7 +4,7 @@ name: KarmaVibe - check new hand-drawn episodes
 # Cannot publish: no secrets, read-only.
 on:
   pull_request:
-    paths: ['kit/**', 'drawn/**', 'hand.py', '.github/workflows/check-episodes.yml']
+    paths: ['kit/**', 'drawn/**', 'films/**', 'hand.py', '.github/workflows/check-episodes.yml']
   push:
     branches: ['new-episodes-*']
 
@@ -33,16 +33,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg libcairo2 fontconfig gcc
-          python -m pip install -r kit/requirements.txt
+          python -m pip install -r films/requirements.txt
       - name: Tests
         run: |
           python -m unittest test_hand test_spacing -v
           python hand.py check
+          python films/common/test_films.py
       - name: Which episodes are new?
         id: changed
         run: |
           git fetch -q origin main
-          list=$(git diff --name-only --diff-filter=AM origin/main...HEAD -- 'drawn/*.py' 'films/*/film.py' | grep -v '_' | head -30 | python3 -c "import json,sys; print(json.dumps(sys.stdin.read().split()))")
+          list=$(git diff --name-only --diff-filter=AM origin/main...HEAD -- 'drawn/*.py' 'films/*/film.py' | grep -v '^drawn/.*_' | head -30 | python3 -c "import json,sys; print(json.dumps(sys.stdin.read().split()))")
           echo "episodes=$list" >> "$GITHUB_OUTPUT"
           echo "$list"
 
