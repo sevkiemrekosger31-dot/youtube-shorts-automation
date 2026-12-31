@@ -3,7 +3,7 @@ name: KarmaVibe films - record narration once
 on:
   push:
     branches: [main, claude/long-films]
-    paths: ['films/*/script.py', 'films/queue.json']
+    paths: ['films/*/script.py', 'films/queue.json', 'films/common/voice.py']
   workflow_dispatch:
 permissions:
   contents: write
