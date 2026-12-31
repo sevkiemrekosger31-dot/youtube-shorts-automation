@@ -1,7 +1,7 @@
 META = dict(
     theme='Hong Kong-Zhuhai-Macao Bridge', engine='eng2', scenes=('sc1', 'sc2', 'sc3'),
-    title='How the Hong Kong-Macao Bridge and Tunnel Was Built: We Cut It Open',
-    blurb="Between Hong Kong and Macao, a road dives into the sea and comes back up four miles later. Down there are 33 concrete boxes, about 80,000 tons each, sunk one by one into a trench full of mud. We slice the Hong Kong-Zhuhai-Macao Bridge open, from its man-made islands to the bottom of the tunnel, and follow how it was built, step by step, in animated cross-sections.",
+    title='Why This Ocean Bridge Dives Underwater',
+    blurb="Between Hong Kong and Macao, a road runs out over the open sea, dives, and comes back up four miles later. Down there are 33 concrete boxes, about 80,000 tons each, sunk one by one into a trench full of mud. We slice the Hong Kong-Zhuhai-Macao Bridge open, from its man-made islands to the bottom of the tunnel, and follow how it was built, step by step, in animated cross-sections.",
     questions=('Why half a bridge had to go underwater', 'How 120 giant steel cans made two islands in seven months', 'How the sea itself seals the joints of the tunnel', 'Why piece number fifteen was towed home twice', 'What it cost, in money, in lives, and in dolphins'),
     chapters=dict(intro='The road that disappears', idea='An idea from Virginia', why='Too low for ships, too high for planes', islands='Two islands in seven months', factory='A factory for tunnel pieces', floating='How 80,000 tons can float',
                   joint='The sea closes the door', bed='A bed of gravel, 150 feet down', fifteen='The piece that went home twice', buried='Seventy feet of mud on the roof', wedge='The last gap', bridge='Fourteen miles, built on land',
