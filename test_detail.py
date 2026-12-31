@@ -21,6 +21,8 @@ from test_recovery import fixture
 
 class Narration(unittest.TestCase):
     def setUp(self):
+        # These tests are about the older template Shorts, whatever lies on the hand-drawn shelf.
+        p=patch('hand.queue',return_value=[]); p.start(); self.addCleanup(p.stop)
         self.enterContext(contextlib.redirect_stdout(StringIO()))
 
     def test_directed_and_standby(self):
