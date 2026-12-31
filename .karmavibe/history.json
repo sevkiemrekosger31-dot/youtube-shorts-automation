@@ -544,5 +544,16 @@
     "publish_at": "2027-01-01T00:00:00Z",
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2027-01-01-08",
+    "run": "52913566410",
+    "theme": "George Washington Bridge · a second road underneath",
+    "title": "They Hung a Second Road Under a Busy Bridge",
+    "plot": "The George Washington Bridge got a whole second road while cars kept driving overhead, and the old cables were ready for it. Simplified cross-section, not to scale.",
+    "last": "So the second road came late. The bridge had been waiting for it.",
+    "opening": "New York hung a second road under this bridge, without closing it.",
+    "status": "reserved"
   }
 ]
