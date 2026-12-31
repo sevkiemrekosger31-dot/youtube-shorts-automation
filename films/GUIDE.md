@@ -27,6 +27,8 @@ One film every 3 days, 6 to 9 minutes, English, for the US: a famous giant struc
 - Every number, date and name needs a source page that you opened, at least eight pages: owner, government, engineering journals, museums first. If sources differ, say "about". Leave out what you cannot confirm.
 - `ABOUT`: 3 to 5 sentences for people and for search, with the name of the structure in the first one, and a note that drawings are simplified.
 
+- Taken by his other channels: Mount Rushmore, Titanic, Hindenburg, Saturn V, Alcatraz, Great Pyramid, Colosseum, Stonehenge, Machu Picchu, the Great Wall, Chernobyl, D.B. Cooper, the Winchester House, Derinkuyu, Coral Castle, the Loretto staircase.
+
 ## Draw it
 
 - The structure is recognised at first glance, in its real colours and proportions, and is cut open at least four times, each time in another way (a slice, a peeled skin, a lifted roof, an X-ray strip, a shaft, a drawer).
@@ -59,6 +61,6 @@ The whole film is made and checked on GitHub when a branch `new-episodes-film-<s
 7. **Venice MOSE barrier**: gates that lie on the sea floor and stand up on air.
 8. **Aswan, the whole rescue**: only if the Short about Abu Simbel is older than 30 days.
 9. **The Holland Tunnel, New York**: how to let 40,000 cars breathe under a river.
-10. **Mount Rushmore**: carved with dynamite, and a hidden room behind the heads.
+10. **The Falkirk Wheel, Scotland**: it lifts 600 tons of boats and water with the power of a few kettles, because Archimedes was right.
 11. **The Channel Tunnel**: two teams that must meet under the sea (free from 23 January).
 12. **Saint-Nazaire bridge, Akashi, Oresund, Millau**: choose the one with the best turn.
