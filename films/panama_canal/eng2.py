@@ -147,7 +147,7 @@ def lockfloor(X): return flo(int(min(max(X//CP,0),2)))
 def locks(x,cam,t=0.,near=(0,1,1),far=(1,1,0),ships=(),kind='dusk',cut=None,xcut=None,gates=1.,dry=False,build=None,house=True,mules=(),lake=LV,sea=0.,go=None):
     """near, far: how full each chamber is, 0 to 1. ships: (lane, x, level or None, dict). cut: everything in front of the axis
     of the near lane is taken away. xcut: everything with x < xcut is taken away. build: height of each wall block, 0 to 1"""
-    gr=hx('#6f8450') if kind!='night' else hx('#1f3436'); W0=WCOL[kind]; con=hx('#cfc4b1') if kind!='night' else hx('#5d6d73'); dw=C_(W0[1],W0[2],.4); lo=-620. if xcut is None else xcut; hi=1560.
+    gr=hx('#6f8450') if kind!='night' else hx('#16302f'); W0=WCOL[kind]; con=hx('#cfc4b1') if kind!='night' else hx('#5d6d73'); dw=C_(W0[1],W0[2],.4); lo=-620. if xcut is None else xcut; hi=1560.
     lev=dict(n=[STEP*(i+near[i]) for i in range(3)],f=[STEP*(i+far[i]) for i in range(3)])
     bld=build or (lambda i,y:1.)
     # ground: terraces beside the locks
@@ -157,19 +157,19 @@ def locks(x,cam,t=0.,near=(0,1,1),far=(1,1,0),ships=(),kind='dusk',cut=None,xcut
             a0,a1=(i*CP,(i+1)*CP) if 0<=i<3 else (3*CP,9000.) if i==3 else (-9000.,0.)
             yield i,max(a0,lo),a1
     zt=lambda i:(top_(i)-1.4 if i>=0 else 2.2)
-    farside=[]; nearside=[]
+    farside=[]; nearside=[]; shd=(lambda c_,k_:mixc(c_,(0,0,0),.5*(.62-k_))) if kind=='night' else shade
     for i,a0,a1 in slabs():
         if a1<=a0: continue
         z=zt(i); c=mixc(gr,hx(HZ[kind]),.10+.03*max(i,0))
         if i==3: # lake
-            for s,L in((1,farside),(-1,nearside)): L.append(([(a0,s*(YO+2),z),(1700,s*(YO+2),z),(2300,s*260,z),(a0,s*900,z)],shade(c,.62)))
+            for s,L in((1,farside),(-1,nearside)): L.append(([(a0,s*(YO+2),z),(1700,s*(YO+2),z),(2300,s*260,z),(a0,s*900,z)],shd(c,.62)))
             continue
         if i==-1:
-            for s,L in((1,farside),(-1,nearside)): L.append(([(max(lo,-420),s*(YO+2),z),(a1,s*(YO+2),z),(a1,s*900,z),(max(lo,-700),s*330,z)],shade(c,.62)))
+            for s,L in((1,farside),(-1,nearside)): L.append(([(max(lo,-420),s*(YO+2),z),(a1,s*(YO+2),z),(a1,s*900,z),(max(lo,-700),s*330,z)],shd(c,.62)))
             continue
         for s,L in((1,farside),(-1,nearside)):
-            L.append(([(a0,s*(YO+2),z),(a1,s*(YO+2),z),(a1,s*900,z),(a0,s*900,z)],shade(c,.62)))
-            if i>=0 and a0>=i*CP: zb=zt(i-1); L.append(([(a0,s*(YO+2),zb),(a0,s*900,zb),(a0+14,s*900,z),(a0+14,s*(YO+2),z)],shade(c,.40)))
+            L.append(([(a0,s*(YO+2),z),(a1,s*(YO+2),z),(a1,s*900,z),(a0,s*900,z)],shd(c,.62)))
+            if i>=0 and a0>=i*CP: zb=zt(i-1); L.append(([(a0,s*(YO+2),zb),(a0,s*900,zb),(a0+14,s*900,z),(a0+14,s*(YO+2),z)],shd(c,.40)))
     # lake and sea
     sea_=[(-9000,-5000,sea),(max(lo,-420) if lo<0 else lo,-5000,sea)]
     if lo<-300: p3(x,cam,[(-60000,-60000,sea),(-60000,60000,sea),(-560,60000,sea),(-560,-60000,sea)],dw)
@@ -236,8 +236,10 @@ def jungle(x,cam,T,kind='dusk',a=1.,hz_=(400,3200,.55)):
         if d[i]<25: continue
         X,Y=p[i]; s=cam.f/d[i]; r=T[i][3]*s
         if X<-r or X>W+r or Y<-r or Y-2*r>H or r<.6 or d[i]<60: continue
-        c0=mixc(hx('#36553c'),hx('#5f7f48'),T[i][4]) if kind!='night' else hx('#142a2c'); c0=mixc(c0,hz,hz_[2]*cl((d[i]-hz_[0])/hz_[1])); v=getattr(cam,'vz',1.); x.circ(X,Y-r*.7*v,r*.95,mixc(c0,(0,0,0),.28),a); 
-        if r>2.4: x.circ(X-r*.22,Y-r*.95*v,r*.70,c0,a); x.circ(X-r*.38,Y-r*1.2*v,r*.36,mixc(c0,hx('#ffe3b0'),.22 if kind!='night' else .03),a)
+        al=a*cl((135-r)/50.)
+        if al<=0: continue
+        c0=mixc(hx('#36553c'),hx('#5f7f48'),T[i][4]) if kind!='night' else hx('#142a2c'); c0=mixc(c0,hz,hz_[2]*cl((d[i]-hz_[0])/hz_[1])); v=getattr(cam,'vz',1.); x.circ(X,Y-r*.7*v,r*.95,mixc(c0,(0,0,0),.28),al); 
+        if r>2.4: x.circ(X-r*.22,Y-r*.95*v,r*.70,c0,al); x.circ(X-r*.38,Y-r*1.2*v,r*.36,mixc(c0,hx('#ffe3b0'),.22 if kind!='night' else .03),al)
 def apron(x,cam,s,lo,kind):
     """concrete strip with rails and lamps next to the wall"""
     c=hx('#b7ad9a') if kind!='night' else hx('#46555b'); L=[]
@@ -349,7 +351,7 @@ def slipz(X,Y,Z,k,side,floor=BOT,yc=60.,wy=330.):
     """a slide: the bank sags, its foot runs into the cut"""
     u=np.asarray(X)*side; w=np.exp(-((np.asarray(Y)-yc)/wy)**4)*k; top_z=np.exp(-((u-190)/75.)**2)*34; foot=np.exp(-((u-(62-70*k))/72.)**2)*40
     n=np.sin(u/11.+np.asarray(Y)/23.)*2.2*np.exp(-((u-80)/110)**2)
-    return np.maximum(Z-top_z*w+(foot+n)*w,np.minimum(Z,floor))
+    return np.maximum(np.maximum(Z-top_z*w,np.where(u>66,np.minimum(Z,floor+26),-1e9))+(foot+n)*w,np.minimum(Z,floor))
 def terrain(x,cam,X,Y,Z,Z0,lvl=-1e9,kind='dusk',haze=3800.,green='#5f7a4d',earth='#b07c50',a=1.,noise=None,fade=None):
     """grid of ground cells, back to front, clipped at the water level"""
     n,m=X.shape; Pp=np.stack([X,Y,Z],-1); D=dep(cam,Pp); q=cam.pj(Pp); hz=hx(HZ[kind]); gg,ee=hx(green),hx(earth); sun=np.array([-.62,-.38,.68]); cells=[]

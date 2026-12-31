@@ -297,7 +297,7 @@ def boomp(x,X,Y,k,s=1.,seed=0):
     """blast: dust and flying rock"""
     if not 0<k<1: return
     r=np.random.default_rng(seed)
-    if k<.25: x.circ(X,Y-10*s,60*s*k*4,'#ffe2a8',.9*(1-k*4)); 
+    if k<.25: x.circ(X,Y-34*s,30*s*k*4,'#ffe2a8',.9*(1-k*4)); 
     for i in range(16): an=r.uniform(-2.5,-.6); v=r.uniform(.4,1.); x.circ(X+math.cos(an)*v*190*s*eo(k)*.6,Y+math.sin(an)*v*210*s*eo(k),(16+40*k)*s*r.uniform(.6,1.2),'#c9b595',.42*(1-k))
     for i in range(18): an=r.uniform(-2.4,-.7); v=r.uniform(.5,1.2); px,py=X+math.cos(an)*v*300*s*k,Y+math.sin(an)*v*420*s*k+420*s*k*k; x.rect(px,py,9*s,8*s,'#6d655a',1-k*.6)
 def cut(x,t,q,D):

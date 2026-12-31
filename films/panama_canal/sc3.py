@@ -11,7 +11,7 @@ def slides(x,t,q,D):
             paint(x,sky('dusk')); u=(t-b[1])/(b[2]-b[1]); s=Sec(760,790,4.9); sect(x,s,140,BOT+8,1.,slip=mix(.35,1.25,u),side=1,ghost=0)
             ph=s.X(92-60*u); 
             for i in range(5): x.arrow(s.X(150-i*22)-20*math.sin(t*2+i)*0,s.Y(74-i*9)-30,s.X(150-i*22)-86,s.Y(74-i*9)+12,'cut',13,.55+.4*math.sin(t*3-i))
-            big(x,'500,000',120,270,140,'cut',sg(t,b[1]+.1)); x.text('cubic yards on the move',126,330,46,'txt',sg(t,b[1]+.4),'l','b',sh=1); k=sg(t,fr(q,1,.40)); big(x,'14 FT A DAY',120,470,110,'txt',k)
+            big(x,'500,000',120,270,140,'cut',sg(t,b[1]+.1)); x.text('cubic yards on the move',126,330,46,'txt',sg(t,b[1]+.4),'l','b',sh=1); k=sg(t,fr(q,1,.40)); big(x,'14 FT A DAY',760,262,110,'txt',k)
         page(x,a,f,None)
     a=on(t,q,2,4)
     if a>0:
@@ -37,10 +37,10 @@ def slides(x,t,q,D):
     a=on(t,q,4,5)
     if a>0:
         def f():
-            paint(x,sky('dusk')); u=t-b[4]; n=u/1.55; ph=n%1; s=Sec(700,800,5.2); xs,z=sect(x,s,125,BOT+4,.9,slip=.55+.16*math.floor(n)+.16*ss((ph-.45)/.5),side=1)
-            Y=s.Y(float(np.interp(-4,xs,z)))+2; shovel2(x,s.X(-26),Y,17,ph/.5 if ph<.5 else 1-(ph-.5)/.5,full=.15<ph<.6,num='222'); steam(x,s.X(-26)-4.5*17,Y-7.9*17,10,t); r=np.random.default_rng(6)
+            paint(x,sky('dusk')); u=t-b[4]; n=u/1.55; ph=n%1; s=Sec(700,810,4.6); xs,z=sect(x,s,125,BOT+4,.9,slip=.30+.12*math.floor(n)+.12*ss((ph-.45)/.5),side=1); XS=s.X(-24); sp=15; Y=s.Y(max(float(np.interp(v,xs,z)) for v in(-44,-36,-28,-20,-12)))+2; x.poly([(XS-7.4*sp,Y),(XS+4.*sp,Y),(XS+7*sp,Y+70),(XS-9*sp,Y+70)],'clay'); x.line(XS-7.4*sp,Y,XS+4*sp,Y,'#f3d9a8',4)
+            tip=shovel2(x,XS,Y,sp,ph/.5 if ph<.5 else 1-(ph-.5)/.5,full=.15<ph<.6,num='222'); steam(x,XS-4.5*sp,Y-7.9*sp,10,t); r=np.random.default_rng(6)
             for i in range(30): f0=(r.random()+t*.8)%1; X=mix(158,58,f0); x.circ(s.X(X),s.Y(float(np.interp(X,xs,z)))-8-10*r.random(),5+9*r.random(),'rock' if i%2 else '#a8794f')
-            x.text('Dig here',s.X(-90),s.Y(BOT)-250,52,'txt',sg(t,fr(q,4,.20)),'c','b',sh=1); x.arrow(s.X(-60),s.Y(BOT)-240,s.X(14),s.Y(BOT)-90,'txt',10,sg(t,fr(q,4,.20))); x.text('and more comes down here',1000,220,52,'cut',sg(t,fr(q,4,.55)),'l','b',sh=1); x.arrow(1290,240,1330,s.Y(100)-14,'cut',14,sg(t,fr(q,4,.60)))
+            x.text('Dig here',s.X(8),420,56,'txt',sg(t,fr(q,4,.20)),'c','b',sh=1); x.arrow(s.X(8),440,s.X(10),s.Y(40)-24,'txt',12,sg(t,fr(q,4,.20))); x.text('and more comes down here',s.X(128),196,52,'cut',sg(t,fr(q,4,.55)),'c','b',sh=1); x.arrow(s.X(128),216,s.X(128),s.Y(98)-16,'cut',16,sg(t,fr(q,4,.60)))
         page(x,a,f,None)
     a=on(t,q,5,6)
     if a>0:
@@ -100,13 +100,13 @@ def again(x,t,q,D):
             n=100; m=ss((t-b[3])/1.9)*n; red=ss((t-fr(q,3,.62))/1.4)*25
             for i in range(n):
                 if i<m:
-                    X=180+(i%20)*74; Y=430+(i//20)*78; hot=(i%20)<5 and (i//20)*5+(i%20)<red; x.poly([(X,Y+56),(X+8,Y+22),(X+26,Y+6),(X+46,Y+20),(X+58,Y+56)],'cut' if hot else '#a8794f',1,stroke='ink',w=2)
-            big(x,'≈ 100 MILLION',120,270,140,'txt',sg(t,b[3]+.1)); x.text('cubic yards',126,330,46,'mut',sg(t,b[3]+.3),'l','b',sh=1); k=sg(t,fr(q,3,.66)); big(x,'A QUARTER',1080,270,110,'cut',k); x.text('was landslides',1086,330,46,'txt',k,'l','b',sh=1); x.text('Each pile: 1 million cubic yards',900,870,32,'mut',1,'c','m',sh=1)
+                    X=180+(i%20)*70; Y=430+(i//20)*78; hot=(i%20)<5 and (i//20)*5+(i%20)<red; x.poly([(X,Y+56),(X+8,Y+22),(X+26,Y+6),(X+46,Y+20),(X+58,Y+56)],'cut' if hot else '#a8794f',1,stroke='ink',w=2)
+            big(x,'≈ 100 MILLION',120,270,140,'txt',sg(t,b[3]+.1)); x.text('cubic yards',126,330,46,'mut',sg(t,b[3]+.3),'l','b',sh=1); k=sg(t,fr(q,3,.66)); big(x,'A QUARTER',1080,270,110,'cut',k); x.text('was landslides',1086,330,46,'txt',k,'l','b',sh=1); x.text('Each pile: 1 million cubic yards',870,848,32,'mut',1,'c','m',sh=1)
         page(x,a,f)
     a=on(t,q,4,5)
     if a>0:
         def f():
-            u=t-b[4]; L=q[4][1]-b[4]; m=ss((u-.2)/(L*.80)); paint(x,sky('dusk')); Y=760; s=24; X1=mix(60,560,m); X2=mix(1700,1200,m); l0,l1=X1+9.6*s,X2-9.6*s; x.poly([(-10,330),(400,300),(900,340),(1400,300),(W+10,330),(W+10,H),(-10,H)],'#6f4030',.8); x.rect(0,Y,W,H,'clay'); 
+            u=t-b[4]; L=q[4][1]-b[4]; m=ss((u-.2)/(L*.80)); paint(x,sky('dusk')); Y=760; s=24; X1=mix(60,560,m); X2=mix(1700,1200,m); l0,l1=X1+9.6*s,X2-9.6*s; br=ss((m-.80)/.19); l0,l1=mix(l0,878,br),mix(l1,882,br); x.poly([(-10,330),(400,300),(900,340),(1400,300),(W+10,330),(W+10,H),(-10,H)],'#6f4030',.8); x.rect(0,Y,W,H,'clay'); 
             if l1-l0>16: x.poly([(l0,Y),(l0+min(30,(l1-l0)/3),560),(l0+min(80,(l1-l0)/2.2),470),(l1-min(80,(l1-l0)/2.2),470),(l1-min(30,(l1-l0)/3),560),(l1,Y)],'clay',1,stroke='#f3d9a8',w=3)
             rail(x,0,X1+60,Y,s*.8); rail(x,X2-60,W,Y,s*.8); ph=.5+.5*math.sin(t*4); done=m>.97; shovel2(x,X1,Y,s,.75 if done else ph,num='222',full=done); shovel2(x,X2,Y,s,.75 if done else 1-ph,num='230',flip=True,full=done); steam(x,X1-4.5*s,Y-7.9*s,13,t); steam(x,X2+4.5*s,Y-7.9*s,13,t)
             r=np.random.default_rng(int(t*9)); 
@@ -136,7 +136,7 @@ def carib(x,t,k):
 def people(x,t,q,D):
     b=[c[0] for c in q]; c=x.c
     if t<b[1]+.35:
-        k=(t-b[0])/(q[0][1]-b[0]); carib(x,t,k); big(x,'40,000+',1040,650,140,'txt',sg(t,b[0]+.5)); x.text('people at a time',1046,706,44,'txt',sg(t,b[0]+.8),'l','b',sh=1); note(x,'Schematic map')
+        k=(t-b[0])/(q[0][1]-b[0]); carib(x,t,k); big(x,'40,000+',120,560,140,'txt',sg(t,b[0]+.5)); x.text('people at a time',126,618,44,'txt',sg(t,b[0]+.8),'l','b',sh=1); note(x,'Schematic map')
     a=on(t,q,1,2)
     if a>0:
         def f():
@@ -158,12 +158,12 @@ def people(x,t,q,D):
                         k+=1
                         if k<=n: yy=Yb-9-d*22; x.circ(X+12,yy-10,8,'#8a5a3f' if d==0 else '#a06a4a'); x.rect(X+20,yy-17,62,15,'#8fb3bd' if d==0 else '#6f93a0',1,r=7)
                 [x.line(X0+18+j*101,Y,X0+18+j*101,Y-26-2*122-30,'#8a9ba3',5) for j in range(13)] if lv==0 else 0
-            kk=sg(t,fr(q,2,.14)); big(x,f'{n:.0f} MEN',1500-20,300,110,'txt',kk,'r') if False else None; big(x,f'{int(round(n))}',1480,420,150,'cut',kk); x.text('men',1484,476,50,'txt',kk,'l','b',sh=1); g=sg(t,fr(q,2,.52),.8); x.dim(X0,Y+40,X1,Y+40,'',g); x.text('50 ft',X0+w/2,Y-h-24,60,'txt',g,'c','b',sh=1)
+            kk=sg(t,fr(q,2,.14)); big(x,f'{n:.0f} MEN',1500-20,300,110,'txt',kk,'r') if False else None; big(x,f'{int(round(n))}',1480,420,150,'cut',kk); x.text('men',1484,476,50,'txt',kk,'l','b',sh=1); g=sg(t,fr(q,2,.52),.8); x.dim(X0,Y+40,X1,Y+40,'',g); x.text('50 ft',X1+30,Y+56,54,'txt',g,'l','b',sh=1)
         page(x,a,f,None)
     a=on(t,q,3,4)
     if a>0:
         def f():
-            paint(x,sky('somb')); u=t-fr(q,3,.30); x.poly([(0,620),(500,600),(900,640),(1400,590),(W,610),(W,H),(0,H)],'#3a2f2c'); boomp(x,960,620,u/2.6,3.2,3) if u>0 else None; x.rect(0,0,W,H,'#ffe2a8',.7*max(0,1-abs(u)*4)) if -.05<u<.25 else None
+            paint(x,sky('somb')); u=t-fr(q,3,.30); x.poly([(0,620),(500,600),(900,640),(1400,590),(W,610),(W,H),(0,H)],'#3a2f2c'); boomp(x,900,620,u/3.0,4.6,3) if u>0 else None; x.rect(0,0,W,H,'#ffe2a8',.7*max(0,1-abs(u)*4)) if -.05<u<.25 else None
             x.text('December 1908',120,240,56,'mut',sg(t,b[3]+.1),'l','b',sh=1); k=sg(t,fr(q,3,.68)); n=26
             for i in range(n): human(x,300+(i%13)*106,560+(i//13)*200,150,'txt',sg(t,fr(q,3,.66)+i*.03,.3)*.92,False)
             x.text('26 killed',W/2-20,830,0.1,'txt',0); big(x,'22 TONS',120,350,100,'cut',sg(t,fr(q,3,.22)))
@@ -180,7 +180,7 @@ def people(x,t,q,D):
                 r=np.random.default_rng(3); x.col('mut',.5)
                 for i in range(int(3600*more)):
                     X=r.random()*1700; Y=150+r.random()*730
-                    if X0-14<X<X0+cols*dx+8 and Y0-10<Y<Y0+60*7.6+8 or Y<390 and X<1000: continue
+                    if X0-14<X<X0+cols*dx+8 and Y0-10<Y<Y0+60*7.6+8 or Y<390 and X<1620: continue
                     c.rectangle(X,Y,8,4.6)
                 c.fill()
             big(x,f'{m:,}',120,300,170,'txt',1); x.text('deaths in the hospital records',126,360,44,'mut',1,'l','sb',sh=1); k=sg(t,b[5]+.3); x.text('and probably many more',1010,300,54,'cut',k,'l','b',sh=1)
@@ -194,11 +194,11 @@ def dredge(x,X,Y,s,t,a=1.):
 def water(x,t,q,D):
     b=[c[0] for c in q]; c=x.c
     if t<b[3]+.35:
-        paint(x,sky('dusk')); s=Sec(850,790,4.2 if True else 3.05); k=ss((t-fr(q,0,.72))/2.4); lv=mix(BOT+.5,LV,k); sl=.55; xs,z=sect(x,s,190,BOT,.8,slip=sl,side=1,lvl=lv if k>0 else None,t=t); Y=s.Y(lv)
+        paint(x,sky('dusk')); s=Sec(850,790,5.0); k=ss((t-fr(q,0,.72))/2.4); lv=mix(BOT+.5,LV,k); sl=.16; xs,z=sect(x,s,190,BOT,.8,slip=sl,side=1,lvl=lv if k>0 else None,t=t); Y=s.Y(lv)
         kk=sg(t,fr(q,0,.22))*(1-sg(t,b[1]-.1)); panel(x,96,170,640,150,.8,kk); card(x,130,232,'CHIEF ENGINEER','George Goethals',None,kk,58); x.text('Flood it',s.X(0),Y-150,72,'#bfe0ff',sg(t,fr(q,0,.80))*(1-sg(t,b[1]-.1)),'c','b',sh=1)
         k1=win(t,b[1]+.1,b[2]+.3,.4)
         for d in(-1,1):
-            for i in range(3): X=d*(20+i*5); yy=s.Y(BOT+3+i*4); xe=d*(HB+4+i*6); x.arrow(s.X(d*14),yy,s.X(xe)-d*6,yy,'txt',12,k1*(.7+.3*math.sin(t*4+i)))
+            for i in range(2): X=d*(20+i*5); yy=s.Y(BOT+3.4+i*6); xe=d*(HB+4+i*6); x.arrow(s.X(d*14),yy,s.X(xe)-d*6,yy,'txt',12,k1*(.7+.3*math.sin(t*4+i)))
             for i in range(2): x.arrow(s.X(d*(150+i*24)),s.Y(78-i*2)-26,s.X(d*(118+i*22)),s.Y(56)-6+10*i,'cut',14,k1*.9)
         x.text('Water pushes back',s.X(0),230,64,'#bfe0ff',sg(t,b[1]+.1)*(1-sg(t,b[2]-.1)),'c','b',sh=1); x.text('and props up the banks',s.X(0),290,44,'txt',sg(t,fr(q,1,.45))*(1-sg(t,b[2]-.1)),'c','b',sh=1)
         k2=sg(t,b[2]-.1,.4)
@@ -220,12 +220,12 @@ def water(x,t,q,D):
     a=on(t,q,4,5)
     if a>0:
         def f():
-            cam=K3(t,(b[4]-.2,0,120,30,18,8,420,960,520),(b[5]+.4,0,120,30,10,7.5,390,960,520)); y0=330-(t-b[4])*24; culebra(x,cam,t,274,BOT,.85,LV,ships=()); crane3(x,cam,4,y0,LV); k=sg(t,b[4]+.2); big(x,'JANUARY 7, 1914',120,270,110,'steel',k); x.text('First trip all the way through',126,328,46,'txt',sg(t,b[4]+.9),'l','b',sh=1); p=cam.p1(4,y0-10,LV+18); x.lab(p[0],p[1],p[0]+230,p[1]-90,'Old French crane boat',sg(t,fr(q,4,.25)),size=48)
+            cam=K3(t,(b[4]-.2,0,120,30,18,8,420,960,520),(b[5]+.4,0,120,30,10,7.5,390,960,520)); y0=215-(t-b[4])*13; culebra(x,cam,t,274,BOT,.85,LV,ships=()); crane3(x,cam,4,y0,LV); k=sg(t,b[4]+.2); big(x,'JANUARY 7, 1914',120,270,110,'steel',k); x.text('First trip all the way through',126,328,46,'txt',sg(t,b[4]+.9),'l','b',sh=1); p=cam.p1(4,y0-10,LV+18); x.lab(p[0],p[1],p[0]+230,p[1]-90,'Old French crane boat',sg(t,fr(q,4,.25)),size=48)
         page(x,a,f,None)
     a=on(t,q,5,6)
     if a>0:
         def f():
-            cam=K3(t,(b[5]-.2,560,-20,18,-36,11,420,1080,520),(b[6]+.4,600,-20,18,-24,10,400,1080,520)); backdrop(x,cam); X=CP*1.25+(t-b[5])*10; locks(x,cam,t,near=(1,1,1),far=(1,0,1),ships=(('n',X,None,dict(kind='old',Ln=150,B=9)),),go={('n',2):1.,('n',1):0.},mules=((X+90,-YO-3),(X-70,-YO-3),(X+90,-CW+2),(X-70,-CW+2)))
+            cam=K3(t,(b[5]-.2,440,-20,14,-40,15,290,900,600),(b[6]+.4,470,-20,14,-30,14,280,900,600)); backdrop(x,cam); X=CP*1.25+(t-b[5])*10; locks(x,cam,t,near=(1,1,1),far=(1,0,1),ships=(('n',X,None,dict(kind='old',Ln=150,B=9)),),go={('n',2):1.,('n',1):0.},mules=((X+90,-YO-3),(X-70,-YO-3),(X+90,-CW+2),(X-70,-CW+2)))
             k=sg(t,b[5]+.2); big(x,'AUGUST 15, 1914',120,270,110,'steel',k); x.text('SS Ancon makes the official trip',126,328,46,'txt',sg(t,b[5]+.9),'l','b',sh=1); paper(x,1060,170,560,330,['WAR IN EUROPE'],'AUGUST 1914',sg(t,fr(q,5,.45),.35),.05)
         page(x,a,f,None)
     a=on(t,q,6)
@@ -233,7 +233,7 @@ def water(x,t,q,D):
         def f():
             sl=ss((t-fr(q,6,.30))/2.6); cam=K3(t,(b[6]-.2,20,150,40,14,9,470,960,520),(D,30,130,40,8,8.5,430,960,520)); culebra(x,cam,t,240,BOT,.85,LV,slip=1.35*sl,side=1,ships=((-4,520,dict(d=-1,kind='old',Ln=130,B=8)),)); k=sg(t,b[6]+.3); big(x,'1915',120,280,150,'steel',k); k=sg(t,fr(q,6,.62)); big(x,'CLOSED',W/2+350,330,170,'cut',k,'c'); x.text('for months',W/2+350,392,50,'txt',k,'c','b',sh=1)
         page(x,a,f,None)
-    gauge2(x,'cut',1-win(t,b[3]-.1,b[4]+.3,.3)*.999)
+    gauge2(x,'gatun' if b[5]<=t<b[6] else 'cut',1-win(t,b[3]-.1,b[4]+.3,.3)*.999)
 def crane3(x,cam,X,Y,z):
     """low barge with a crane"""
     L=[]
@@ -247,14 +247,17 @@ def trip(x,t,q,D):
     b=[c[0] for c in q]; c=x.c; e=[c_[1] for c_ in q]
     if t<b[4]+.35:
         # camera window on the long profile, and the ship's way through it
-        W0=PchipInterpolator([0,b[1]-.3,b[1]+1.4,b[2]-.3,b[2]+1.2,b[3]-.4,b[3]+.9,fr(q,3,.38),fr(q,3,.62),b[4]+1],[0,0,5.6,5.8,8,20,28,33,38.6,39.2]); W1=PchipInterpolator([0,b[1]-.3,b[1]+1.4,b[2]-.3,b[2]+1.2,b[3]-.4,b[3]+.9,fr(q,3,.38),fr(q,3,.62),b[4]+1],[50,50,9.,9.2,20,32,42,45,46.4,47]); m0,m1=float(W0(t)),float(W1(t)); vz=float(np.interp(m1-m0,[3.4,14,50],[3.2,2.7,2.1])); p=Prof(m0,m1,0,W,float(np.interp(m1-m0,[3.4,14,50],[700,690,640])),vz)
+        W0=PchipInterpolator([0,b[1]-.3,b[1]+1.4,b[2]-.3,b[2]+1.2,b[3]-.4,b[3]+.9,fr(q,3,.36),fr(q,3,.62),b[4]+1],[0,0,5.6,5.8,8,20,28,39.5,39.7,39.9]); W1=PchipInterpolator([0,b[1]-.3,b[1]+1.4,b[2]-.3,b[2]+1.2,b[3]-.4,b[3]+.9,fr(q,3,.36),fr(q,3,.62),b[4]+1],[50,50,9.,9.2,20,32,42,44.3,44.5,44.7]); m0,m1=float(W0(t)),float(W1(t)); vz=float(np.interp(m1-m0,[3.4,14,50],[3.2,2.7,2.1])); p=Prof(m0,m1,0,W,float(np.interp(m1-m0,[3.4,14,50],[700,690,640])),vz)
         L=(GL[1]-GL[0])/3; T1=b[1]+1.4; T2=b[2]+.2; dT=(T2-T1)/3
         K_=[(0,1.2,0),(b[1]-.2,2.4,0),(b[1]+1.0,6.1,0)]
         for i in range(3): K_+=[(T1+i*dT,GL[0]+(i+.5)*L,28.3*i),(T1+(i+.62)*dT,GL[0]+(i+.5)*L+.001*(i+1),28.3*(i+1))]
-        K_+=[(T2+.1,GL[1]+.25,85),(b[2]+1.4,12.5,85),(b[3]-.3,27,85),(fr(q,3,.22),36.4,85),(fr(q,3,.36),PM+.55,85),(fr(q,3,.50),PM+.56,54),(fr(q,3,.60),MF[0]+.17,54),(fr(q,3,.68),MF[0]+.171,27),(fr(q,3,.74),MF[0]+.52,27),(fr(q,3,.82),MF[0]+.521,0),(b[4]+1,45.5,0)]
-        kt=[k[0] for k in K_]; m=float(np.interp(t,kt,[k[1] for k in K_])); v=float(np.interp(t,kt,[k[2] for k in K_])); paint(x,sky('dusk')); longprof(x,t,p,ghost=.8,trees=1.); px=p.X(1)-p.X(0); Ls=max(.24,min(2.4,150/px)) if px<200 else .27; ship2(x,p.X(m),p.Y(v),px*Ls)
+        K_+=[(T2+.1,GL[1]+.25,85),(b[2]+1.4,12.5,85),(b[3]-.3,27,85),(fr(q,3,.22),36.4,85),(fr(q,3,.36),PM+.38,85),(fr(q,3,.48),PM+.381,54),(fr(q,3,.60),MF[0]+.17,54),(fr(q,3,.68),MF[0]+.171,27),(fr(q,3,.74),MF[0]+.52,27),(fr(q,3,.82),MF[0]+.521,0),(b[4]+1,44.5,0)]
+        kt=[k[0] for k in K_]; m=float(np.interp(t,kt,[k[1] for k in K_])); v=float(np.interp(t,kt,[k[2] for k in K_])); gi=-1 if m<GL[0] else min(3,int((m-GL[0])/L)); glv=[v if i==gi else 28.33*i if i>gi and t>b[1]-.5 else 28.33*(i+1) for i in range(3)]; md=(MF[0]+MF[1])/2; pmlv=v if PM<m<PM+.8 else 85 if m<=PM else 54; mfl=(v if MF[0]<m<md else 54 if m<=MF[0] else 27,v if md<=m<MF[1] else 27 if m<md else 0)
+        paint(x,sky('dusk')); longprof(x,t,p,ghost=.8,trees=1.,glv=glv,pmlv=pmlv,mflv=mfl); px=p.X(1)-p.X(0)
+        if px>250:      # lock walls behind the water
+            for m0_,m1_,lo_,hi_ in [(GL[0]+i*L,GL[0]+(i+1)*L,glv[i],28.33*(i+1)+15) for i in range(3)]+[(PM,PM+.8,pmlv,100),(MF[0],md,mfl[0],68),(md,MF[1],mfl[1],41)]: x.rect(p.X(m0_),p.Y(hi_),p.X(m1_)-p.X(m0_),p.Y(lo_)-p.Y(hi_),'#8f887b'); x.rect(p.X(m0_),p.Y(hi_),p.X(m1_)-p.X(m0_),8,'#cfc4b1'); Ls=max(.24,min(2.4,150/px)) if px<200 else .30; ship2(x,p.X(m),p.Y(v),px*Ls)
         if m0>4 and m1<12:   # mules
-            for d in(-1,1): X=p.X(m)+d*px*.17; Yt=p.Y(28.3*min(3,max(1,int((m-GL[0])/L)+1))+16) if m>GL[0] else p.Y(40); x.rect(X-26,Yt-18,52,18,'#8a9ba3',1,r=3); x.rect(X-26,Yt-32,18,14,'steel'); x.rect(X+8,Yt-32,18,14,'steel'); x.line(X,Yt-10,p.X(m)+d*px*.10,p.Y(v)-px*.02,'#e9eef0',3)
+            for d in(-1,1): X=p.X(m)+d*px*.17; Yt=p.Y(28.33*min(3,max(1,int((m-GL[0])/L)+1))+15); x.rect(X-26,Yt-18,52,18,'#8a9ba3',1,r=3); x.rect(X-26,Yt-32,18,14,'steel'); x.rect(X+8,Yt-32,18,14,'steel'); x.line(X,Yt-10,p.X(m)+d*px*.10,p.Y(v)-px*.02,'#e9eef0',3)
             x.text('Mules',p.X(m)+px*.17+60,p.Y(28.3*min(3,max(1,int((m-GL[0])/L)+1))+16)-34,48,'steel',win(t,fr(q,1,.45),b[2],.3),'l','b',sh=1); big(x,'+28 ft each',120,290,110,'#bfe0ff',win(t,fr(q,1,.14),b[2]+.2,.4)) 
         k=win(t,b[0]-.3,b[1]+.3,.5)
         for mm,s_ in((7.2,'Gatun'),(19,'Gatun Lake'),(35.4,'Culebra Cut'),(43.6,'Two more locks')): x.text(s_,p.X(mm)+(20 if mm<9 else 0),p.Y(85)-150 if mm!=35.4 else p.Y(330)-60 if p.Y(330)>190 else 200,42,'txt',k*sg(t,.8+mm*.03),'c','b',sh=1)
@@ -290,7 +293,7 @@ def years(x,t,q,D):
     a=on(t,q,2,3)
     if a>0:
         def f():
-            u=t-b[2]; pr=u/(b[3]-b[2])*24; bld=lambda i,key: 0 if i<0 or i>=27 else ss(cl(pr+{'c':0,'n':-3.,'f':-1.5}[key]-i*.78)); cam=K3(t,(b[2]-.2,430,-10,0,-40,19,560,960,520),(b[3]+.4,520,-10,0,-28,18,540,960,520)); backdrop(x,cam); locks(x,cam,t,dry=True,build=bld,gates=0,house=False)
+            u=t-b[2]; pr=u/(b[3]-b[2])*24; bld=lambda i,key: 0 if i<0 or i>=27 else ss(cl(pr+{'c':0,'n':-3.,'f':-1.5}[key]-i*.78)); cam=K3(t,(b[2]-.2,430,-10,0,-44,19,420,960,560),(b[3]+.4,540,-10,0,-30,18,400,960,560)); backdrop(x,cam); locks(x,cam,t,dry=True,build=bld,gates=0,house=False)
         page(x,a,f,None)
     a=on(t,q,3,4)
     if a>0:

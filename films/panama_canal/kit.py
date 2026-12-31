@@ -61,7 +61,7 @@ class Prof:
     def __init__(s,m0=0.,m1=50.,X0=0.,X1=W,Y0=640.,vz=1.05): s.m0,s.m1,s.X0,s.X1,s.Y0,s.vz=m0,m1,X0,X1,Y0,vz
     def X(s,m): return s.X0+(m-s.m0)/(s.m1-s.m0)*(s.X1-s.X0)
     def Y(s,f): return s.Y0-f*s.vz
-def longprof(x,t,p,dig=1.,fill=1.,a=1.,ghost=0.,sealevel=0.,steps=1.,trees=0.,lk=85.,dam=1.,ditch=0.,sky_=True,seaf=1.):
+def longprof(x,t,p,dig=1.,fill=1.,a=1.,ghost=0.,sealevel=0.,steps=1.,trees=0.,lk=85.,dam=1.,ditch=0.,sky_=True,seaf=1.,glv=None,pmlv=None,mflv=None):
     """dig: 0 to 1 the cut; fill: the lake; ditch: a trench at sea level all the way"""
     c=x.c; ms=np.linspace(p.m0-1,p.m1+1,520); hz=p.X(1)-p.X(0)
     g=np.array([max(float(v),0) if 5.2<m<44.8 else mix(-46,float(v),0) if m<4.2 or m>46.4 else mix(-46,8,cl((m-4.2)) if m<20 else cl(46.4-m)/1.6) for m,v in zip(ms,hills_(ms))]); h=g.copy()
@@ -82,12 +82,12 @@ def longprof(x,t,p,dig=1.,fill=1.,a=1.,ghost=0.,sealevel=0.,steps=1.,trees=0.,lk
         if X1>X0: wat(x,X0,p.Y(L),X1-X0,max(2,(L+20)*p.vz),t,a)
         if steps>.5:
             for i in range(3):
-                m0=GL[0]+i*(GL[1]-GL[0])/3; m1=m0+(GL[1]-GL[0])/3; wat(x,p.X(m0),p.Y(lk*fill*(i+1)/3),p.X(m1)-p.X(m0),60*p.vz,t,a,1.5)
-            wat(x,p.X(PM),p.Y(54*fill),p.X(MF[0])-p.X(PM),60*p.vz,t,a,1.5); m=(MF[0]+MF[1])/2; wat(x,p.X(MF[0]),p.Y(54*fill),p.X(m)-p.X(MF[0]),70*p.vz,t,a,1.5); wat(x,p.X(m),p.Y(27*fill),p.X(MF[1])-p.X(m),70*p.vz,t,a,1.5)
+                m0=GL[0]+i*(GL[1]-GL[0])/3; m1=m0+(GL[1]-GL[0])/3; wat(x,p.X(m0),p.Y(glv[i] if glv else lk*fill*(i+1)/3),p.X(m1)-p.X(m0),60*p.vz,t,a,1.5)
+            wat(x,p.X(PM),p.Y((85 if pmlv is None else pmlv)*fill),p.X(PM+.8)-p.X(PM),90*p.vz,t,a,1.5); wat(x,p.X(PM+.8),p.Y(54*fill),p.X(MF[0])-p.X(PM+.8),60*p.vz,t,a,1.5); ml=mflv or (54,27); m=(MF[0]+MF[1])/2; wat(x,p.X(MF[0]),p.Y(ml[0]*fill),p.X(m)-p.X(MF[0]),70*p.vz,t,a,1.5); wat(x,p.X(m),p.Y(ml[1]*fill),p.X(MF[1])-p.X(m),70*p.vz,t,a,1.5)
     T=[(p.X(m),p.Y(v)) for m,v in zip(ms,h)]; x.poly(T+B,'soil',a); G=[(X,max(Y+36*p.vz,p.Y(-60))) for X,Y in T]; x.poly(G+B,'#6b4f3c',a); x.poly([(X,Y+110*p.vz) for X,Y in G]+B,'deep',a); x.poly(T,None,stroke='#f3d9a8',w=3,close=False,sa=a)
     if steps>.5:       # lock gates and walls
-        for m in [GL[0]+i*(GL[1]-GL[0])/3 for i in range(4)]+[PM,MF[0],(MF[0]+MF[1])/2,MF[1]]:
-            up=85 if PM-.1<m<PM+.1 or m>=GL[1]-.01 and m<20 else 54 if abs(m-MF[0])<.01 else 27 if m>42 and m<MF[1]-.01 or m<=GL[0]+.01 or m>=MF[1]-.01 else 57; f0=float(np.interp(m,ms,h)); w=max(3,.05*hz); x.rect(p.X(m)-w/2,p.Y(up+9),w,max(3,(up+9-f0)*p.vz),'steel',a*steps)
+        for m in [GL[0]+i*(GL[1]-GL[0])/3 for i in range(4)]+[PM,PM+.8,MF[0],(MF[0]+MF[1])/2,MF[1]]:
+            up=85 if PM-.1<m<PM+.9 or m>=GL[1]-.01 and m<20 else 54 if abs(m-MF[0])<.01 else 27 if m>42 and m<MF[1]-.01 or m<=GL[0]+.01 or m>=MF[1]-.01 else 57; f0=float(np.interp(m,ms,h)); w=max(3,.05*hz); x.rect(p.X(m)-w/2,p.Y(up+9),w,max(3,(up+9-f0)*p.vz),'steel',a*steps)
     if trees>0:
         r=np.random.default_rng(5)
         for i in range(60):
