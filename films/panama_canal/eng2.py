@@ -228,7 +228,7 @@ while len(LTREES)<620:
     if n_<.15 and Y<560: continue
     if X>1080 and Y<130+ (X-1080)*.35: continue
     i_=int(X//CP) if X>=0 else -1; LTREES.append((X,s_*Y,(top_(min(i_,2))-1.4) if i_>=0 else 2.2,float(_tr.uniform(7,15)),float(_tr.random())))
-def jungle(x,cam,T,kind='dusk',a=1.):
+def jungle(x,cam,T,kind='dusk',a=1.,hz_=(400,3200,.55)):
     """tree crowns"""
     if not T: return
     Q=np.array([(q[0],q[1],q[2]) for q in T]); d=dep(cam,Q); p=cam.pj(Q); hz=hx(HZ[kind])
@@ -236,7 +236,7 @@ def jungle(x,cam,T,kind='dusk',a=1.):
         if d[i]<25: continue
         X,Y=p[i]; s=cam.f/d[i]; r=T[i][3]*s
         if X<-r or X>W+r or Y<-r or Y-2*r>H or r<.6 or d[i]<60: continue
-        c0=mixc(hx('#36553c'),hx('#5f7f48'),T[i][4]) if kind!='night' else hx('#142a2c'); c0=mixc(c0,hz,.55*cl((d[i]-400)/3200)); v=getattr(cam,'vz',1.); x.circ(X,Y-r*.7*v,r*.95,mixc(c0,(0,0,0),.28),a); 
+        c0=mixc(hx('#36553c'),hx('#5f7f48'),T[i][4]) if kind!='night' else hx('#142a2c'); c0=mixc(c0,hz,hz_[2]*cl((d[i]-hz_[0])/hz_[1])); v=getattr(cam,'vz',1.); x.circ(X,Y-r*.7*v,r*.95,mixc(c0,(0,0,0),.28),a); 
         if r>2.4: x.circ(X-r*.22,Y-r*.95*v,r*.70,c0,a); x.circ(X-r*.38,Y-r*1.2*v,r*.36,mixc(c0,hx('#ffe3b0'),.22 if kind!='night' else .03),a)
 def apron(x,cam,s,lo,kind):
     """concrete strip with rails and lamps next to the wall"""
@@ -340,7 +340,7 @@ def cutz(x_,y,hw,floor=BOT,ter=0.,sh=0.):
     if ter>0: st=(GR-floor)/6.; u=(z-floor)/st; fr=u-np.floor(u); z=np.where(d>HB,mixv(z,floor+(np.floor(u)+np.clip((fr-.62)/.38,0,1))*st,ter),z)
     return z
 def mixv(a,b,k): return a+(b-a)*k
-_cx=np.unique(np.concatenate([np.arange(-300,301,20),np.arange(-1300,-300,100),np.arange(400,1301,100),[-HB,HB,0]])).astype(float); _cy=np.array([0,45,95,150,210,275,345,420,500,590,690,810,950,1120,1330,1600,1950,2400,3000,3800],float)
+_cx=np.unique(np.concatenate([np.arange(-300,301,10),np.arange(-1300,-300,100),np.arange(400,1301,100),[-HB,HB,0]])).astype(float); _cy=np.array([0,45,95,150,210,275,345,420,500,590,690,810,950,1120,1330,1600,1950,2400,3000,3800],float)
 _CX,_CY=np.meshgrid(_cx,_cy,indexing='ij'); _G0=ground0(_CX,_CY); _NS=np.random.default_rng(4).random(_CX.shape)
 def surfz(hw,floor,ter,slip=0.,side=1,sh=0.,heave=0.):
     Z=np.minimum(_G0,cutz(_CX,_CY,hw,floor,ter,sh)) if hw>0 else _G0.copy()
@@ -493,7 +493,7 @@ def valley(x,cam,t=0.,dam=1.,lvl=0.,kind='dusk',flood=0.,sea=True,ditch=0.,back=
     j0=int(np.argmax(_vy>=0))
     lt=[q for q in VT if q[2]>L+6]; far_=[q for q in lt if q[1]>=0]; nr_=[q for q in lt if q[1]<0 or False]
     terrain(x,cam,_VX[:,j0:],_VY[:,j0:],Z[:,j0:],_V0[:,j0:]*0+1e9 if False else Z[:,j0:]+np.where(damz(_VX,_VY,dam)[:,j0:]>_V0[:,j0:],9,0),L if lvl>.02 else -1e9,kind,haze=15000.,green='#587a4a',earth='#b58a5c',noise=_VN[:,j0:])
-    jungle(x,cam,far_,kind)
+    jungle(x,cam,far_,kind,1.,(2500,9000,.6))
     if lvl<=.35:
         y=np.linspace(0 if dam<.2 else 480,7000,90); Q=[(float(river(v)),v,max(8.,float(valley0(river(v),v))+4)) for v in y]
         if lvl<=.02 or True:
@@ -502,7 +502,7 @@ def valley(x,cam,t=0.,dam=1.,lvl=0.,kind='dusk',flood=0.,sea=True,ditch=0.,back=
                 for a_,b_ in list(zip(q,q[1:]))[::-1]:
                     d=float(dep(cam,((a_+b_)/2)[None])[0]); p,r=cam.pj(a_),cam.pj(b_); x.line(p[0],p[1],r[0],r[1],'#4fa4e6',max(1.6,(60+70*flood)*cam.f/d*.55),.95)
     terrain(x,cam,_VX[:,:j0+1],_VY[:,:j0+1],Z[:,:j0+1],Z[:,:j0+1]+np.where(damz(_VX,_VY,dam)[:,:j0+1]>_V0[:,:j0+1],9,0),-1e9,kind,haze=15000.,green='#587a4a',earth='#b58a5c',noise=_VN[:,:j0+1])
-    jungle(x,cam,nr_,kind)
+    jungle(x,cam,nr_,kind,1.,(2500,9000,.6))
     y=np.linspace(-430 if dam>.2 else 0,-2600,30); q=np.array([(float(river(v)),v,12.) for v in y]); q=q[dep(cam,q)>20]
     if len(q)>2:
         for a_,b_ in zip(q,q[1:]): d=float(dep(cam,((a_+b_)/2)[None])[0]); p,r=cam.pj(a_),cam.pj(b_); x.line(p[0],p[1],r[0],r[1],'#4fa4e6',max(1.6,(60+70*flood)*cam.f/d*.55),.95)

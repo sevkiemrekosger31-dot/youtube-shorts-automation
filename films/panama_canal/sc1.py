@@ -21,7 +21,7 @@ def intro(x,t,q,D):
     a=on(t,q,2,3)
     if a>0:
         def f():
-            s=Sec(560,790,6.0); sl=ss((t-fr(q,2,.30))/3.4); paint(x,sky('dusk')); xs,z=sect(x,s,150,BOT+6,1.,slip=sl*1.25,side=1,t=t)
+            s=Sec(560,850,5.2); sl=ss((t-fr(q,2,.30))/3.4); paint(x,sky('dusk')); xs,z=sect(x,s,150,BOT+6,1.,slip=sl*1.25,side=1,t=t)
             zz=lambda X:float(np.interp(X,xs,z))
             for i,(X,n,v) in enumerate(((-128,5,2),(-86,6,-3),(10,7,2.4))): Y=s.Y(zz(X)); rail(x,s.X(X-34),s.X(X+34),Y,3.2) if False else None
             f0=prof(np.array([0.]),150,BOT+6,1.)[0]
@@ -256,7 +256,7 @@ def lake(x,t,q,D):
         flat(x); m1=fr(q,0,.30); m2=fr(q,0,.68); p=Prof(20,50,0,W,690,1.0); k=ss((t-m2)/1.8); wat(x,p.X(45.2),p.Y(0),W-p.X(45.2),120,t)
         lv=mix(0,85,k); X=p.X(24); 
         aa=1-sg(t,m2-.1); xx=p.X(36.7); x.arrow(xx,p.Y(300),xx,p.Y(60),'cut',22,sg(t,m1)*aa); x.line(xx-70,p.Y(200),xx+70,p.Y(60),'cut',14,sg(t,fr(q,0,.38),.3)*0); x.text('Mountain down?',xx+60,p.Y(330),54,'cut',sg(t,m1)*aa,'l','b',sh=1)
-        wat(x,0,p.Y(lv),p.X(30.4),(lv+60)*p.vz,t); x.rect(0,p.Y(-50),W,60,'soil'); x.rect(0,p.Y(-50)+34,W,H,'#6b4f3c'); x.line(0,p.Y(-50),W,p.Y(-50),'#f3d9a8',3); longprof_land(x,p); 
+        wat(x,0,p.Y(lv),p.X(30.4),(lv+60)*p.vz,t); x.rect(0,p.Y(-50),W,60,'soil'); x.rect(0,p.Y(-50)+34,W,H,'#6b4f3c'); x.rect(0,p.Y(-60)+110*p.vz,W,H,'deep'); x.line(0,p.Y(-50),W,p.Y(-50),'#f3d9a8',3); longprof_land(x,p); 
         ship2(x,X,p.Y(lv),230); x.arrow(X+170,p.Y(0),X+170,p.Y(80),'good',18,sg(t,m2)); x.text('Ships up!',X-60,p.Y(190),64,'good',sg(t,m2),'c','b',sh=1); note(x,'Schematic, heights exaggerated')
     a=on(t,q,1,3)
     if a>0:
