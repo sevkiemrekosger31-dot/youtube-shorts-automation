@@ -1,0 +1,36 @@
+name: KarmaVibe - set covers again
+# Runs only when covers_again.json changes on main. Sets the covers of the listed videos, nothing else.
+on:
+  push:
+    branches: [main]
+    paths: [covers_again.json]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: karmavibe-covers-again
+  cancel-in-progress: false
+jobs:
+  covers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install the cover tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core librsvg2-bin
+          python -m pip install -q google-api-python-client google-auth google-auth-httplib2
+      - name: Set the covers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python cover_later.py again

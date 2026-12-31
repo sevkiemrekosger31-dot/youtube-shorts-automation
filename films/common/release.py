@@ -8,6 +8,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+import spacing
+
 TZ = ZoneInfo('America/New_York')
 HOUR = 14          # 2 pm New York, between the two daily Shorts
 EVERY = 3          # days
@@ -41,16 +44,17 @@ def due(rows):
     return max(days) + timedelta(days=EVERY) if days else None
 
 
-def decide(rows, queue, now, wanted='', manual=False):
+def decide(rows, queue, now, wanted='', manual=False, shorts=()):
     """Return (film, day, reason). film is '' when nothing should be published now."""
     done = {r['film'] for r in rows}
-    left = [f for f in queue if f not in done]
+    left, free = spacing.order([f for f in queue if f not in done], str, spacing.seen(shorts, rows), now.astimezone(TZ).date())
     local = now.astimezone(TZ)
     if wanted:
         if wanted not in queue: return '', '', 'Unknown film ' + wanted
         if wanted in done: return '', '', 'Already in the log. Check YouTube Studio before any retry.'
         return wanted, str(local.date()), 'Requested by hand'
     if not left: return '', '', 'The queue is empty. Add the next film.'
+    if not free: print('::warning::Every film left in the queue shows a structure from the last 30 days. Add a new one.')
     if manual: return left[0], str(local.date()), 'Started by hand'
     d = due(rows)
     if d is None: return '', '', 'The first film is started by hand'
@@ -69,7 +73,8 @@ def delivery(day, now, manual=False):
 def main():
     rows, _ = read(); queue = json.loads((ROOT / 'films/queue.json').read_text())
     manual = os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
-    film, day, why = decide(rows, queue, datetime.now(timezone.utc), os.environ.get('WANTED', '').strip(), manual)
+    film, day, why = decide(rows, queue, datetime.now(timezone.utc), os.environ.get('WANTED', '').strip(), manual,
+                            json.loads((ROOT / '.karmavibe/history.json').read_text()))
     left = [f for f in queue if f not in {r['film'] for r in rows}]
     print(film or 'nothing', day, why, '| still in the queue:', len(left))
     if len(left) <= 2: print(f'::warning::Only {len(left)} long films left in the queue')

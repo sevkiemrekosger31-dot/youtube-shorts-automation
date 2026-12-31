@@ -8,6 +8,7 @@ from plan import write
 from reviewed import BUILDERS, story, backup as standby
 from sequence import generate, SequenceError, tokens
 from director import JOIN, structure
+import spacing
 from datetime import date
 S=requests.Session()
 S.headers.update({'User-Agent':'KarmaVibeEducationalShorts/1.0 (https://github.com/sevkiemrekosger31-dot/youtube-shorts-automation)'})
@@ -23,12 +24,11 @@ BANK=Path(__file__).resolve().with_name('short_topics.json')
 
 def topics(h):
     """Unused small angles from the bank, best first. An angle is used up once its theme is in the ledger,
-    so one structure can come back with another surprise, but never within five Shorts."""
+    so one structure can come back with another surprise, but only after 30 days."""
     rows=[dict(t,theme=t['structure']+JOIN+t['angle']) for t in json.loads(BANK.read_text(encoding='utf-8'))]
     used={r.get('theme') for r in h}
-    recent={structure(r.get('theme')) for r in [r for r in h if r.get('theme')][-5:]}
     fresh=[t for t in rows if t['theme'] not in used]
-    fresh.sort(key=lambda t:t['structure'] in recent)
+    fresh=spacing.order(fresh,lambda t:t['structure'],spacing.seen(h,spacing.film_log()))[0]
     # A second check of the same slot starts one or two places later, so a weak topic cannot block it.
     run=os.environ.get('GITHUB_RUN_ID','')
     turn=int(run)%3 if run.isdigit() and len(fresh)>3 else 0

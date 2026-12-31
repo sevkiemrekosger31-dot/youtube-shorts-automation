@@ -14,6 +14,7 @@ from pathlib import Path
 
 from director import JOIN, structure as base
 from sequence import check_release, validate
+import spacing
 
 ROOT = Path(__file__).resolve().parent
 BANK = {t['id']: t for t in json.loads((ROOT/'short_topics.json').read_text(encoding='utf-8'))}
@@ -46,11 +47,10 @@ def topic(id, title, plot, view, sources, tags, script, takes, risk, links, focu
 
 
 def ready(history):
-    """Unused Shorts, best first. The same structure waits until five others have been published."""
+    """Unused Shorts, best first. The same structure waits 30 days, counting the long films too."""
     used = {r.get('theme') for r in history}
-    recent = {base(r.get('theme')) for r in [r for r in history if r.get('theme')][-5:]}
     fresh = [t for t in SHORTS if t not in used]
-    return sorted(fresh, key=lambda t: base(t) in recent)
+    return spacing.order(fresh, base, spacing.seen(history, spacing.film_log()))[0]
 
 
 def short(theme):

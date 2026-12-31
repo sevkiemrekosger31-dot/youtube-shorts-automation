@@ -58,6 +58,6 @@ jobs:
           if-no-files-found: error
       - name: Test schedule, ledger, editing, motion and rendering
         run: |
-          python -m unittest test_recovery test_detail test_workflow test_clock test_screen test_voice test_cutaway
+          python -m unittest test_recovery test_detail test_workflow test_clock test_screen test_voice test_cutaway test_spacing test_cover_later
           python test_sections.py
           python test_studio.py
