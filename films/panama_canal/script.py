@@ -1,0 +1,132 @@
+# (id, chapter title, [ (caption text, spoken form or None, pause after in seconds) ])
+# Line counts and order match the scene code: q[i] is the i-th line of a chapter.
+S=[
+("intro",None,[
+ ("In Panama, ocean-going ships sail across a mountain range, 85 feet above the sea.","In Panama, ocean-going ships sail across a mountain range, eighty-five feet above the sea.",.45),
+ ("To make that possible, people had to dig through a mountain. And the mountain kept moving back in.",None,.45),
+ ("In one year alone, landslides buried or wrecked 200 miles of railroad track.","In one year alone, landslides buried or wrecked two hundred miles of railroad track.",.45),
+ ("An earlier try had already failed, and an estimated 20,000 people had died.","An earlier try had already failed, and an estimated twenty thousand people had died.",.6),
+ ("So what went wrong the first time? How do you stop a mountain of mud? And how does a ship end up on a lake in the hills?",None,.6),
+ ("Today, we're slicing the Panama Canal open, from one ocean to the other.",None,3.2)]),
+("french","One long ditch",[
+ ("The French tried first, in the early 1880s. Their leader was Ferdinand de Lesseps, the man behind the Suez Canal.","The French tried first, in the early eighteen eighties. Their leader was Ferdinand de Lesseps, the man behind the Suez Canal.",.4),
+ ("His plan sounded simple. One long ditch at sea level, from ocean to ocean. No locks.",None,.45),
+ ("But Suez is flat desert. Here, even the lowest pass through the hills was more than 300 feet high.","But Suez is flat desert. Here, even the lowest pass through the hills was more than three hundred feet high.",.45),
+ ("They dug out more than 75 million cubic yards. And the hills kept sliding back in.","They dug out more than seventy-five million cubic yards. And the hills kept sliding back in.",.45),
+ ("Then came the fever. In the hospitals, the bed legs stood in trays of water, to keep insects away.",None,.4),
+ ("That's exactly where mosquitoes breed. And back then, nobody had proved that mosquitoes carry yellow fever.",None,.45),
+ ("In 1889, the company collapsed.","In eighteen eighty-nine, the company collapsed.",.9)]),
+("fever","The first enemy is tiny",[
+ ("In 1904, the United States took over. It paid 40 million dollars for what the French had left.","In nineteen oh four, the United States took over. It paid forty million dollars for what the French had left.",.4),
+ ("Panama had just declared independence from Colombia, and a treaty gave the Americans a zone for the canal.",None,.45),
+ ("Then, in 1905, yellow fever came back. About 500 American workers fled.","Then, in nineteen oh five, yellow fever came back. About five hundred American workers fled.",.45),
+ ("But by now, Army doctors had proved that a mosquito spreads it. And one of them, William Gorgas, knew how to fight it.",None,.4),
+ ("Its larvae live in still water, and come up to breathe. Put a thin film of oil on top, and they can't.",None,.45),
+ ("So 4,000 people went house to house. They sealed cracks, smoked out rooms, and oiled the water.","So four thousand people went house to house. They sealed cracks, smoked out rooms, and oiled the water.",.45),
+ ("That November, Panama City reported its last case.",None,.9)]),
+("river","The river in the way",[
+ ("The new chief engineer was a railroad man, John Stevens. And he all but stopped the digging.",None,.45),
+ ("First, he built towns for the workers, and rebuilt the railroad. All that dirt has to go somewhere.",None,.45),
+ ("Then he looked at the Chagres River. It runs right across the route.",None,.4),
+ ("In a big flood, by our math, it carries more than a million gallons every second.",None,.45),
+ ("Dig a ditch down to sea level, and that whole river falls into it.",None,.45),
+ ("In 1906, a board of experts still voted for sea level, eight to five.","In nineteen oh six, a board of experts still voted for sea level, eight to five.",.4),
+ ("Stevens fought it in Washington. And the Senate went the other way, 36 to 31.","Stevens fought it in Washington. And the Senate went the other way, thirty-six to thirty-one.",.9)]),
+("lake","Don't dig down. Float over.",[
+ ("So here's the new plan. Don't bring the mountain down to the ships. Bring the ships up.",None,.45),
+ ("Block the river near the Atlantic, and its valley fills up like a bathtub.",None,.4),
+ ("You get a lake, 85 feet above the sea, right where the ships need to go.","You get a lake, eighty-five feet above the sea, right where the ships need to go.",.45),
+ ("Ships climb up to it in three steps, sail across, and climb down on the other side.",None,.45),
+ ("The river isn't the enemy anymore. It keeps the lake full.",None,.4),
+ ("And in the mountains, the ditch can stop 40 feet above the sea, instead of far below it.","And in the mountains, the ditch can stop forty feet above the sea, instead of far below it.",.45),
+ ("But now a pile of dirt has to hold back 164 square miles of water.","But now a pile of dirt has to hold back a hundred and sixty-four square miles of water.",.9)]),
+("dam","A dam you'd mistake for a hill",[
+ ("This is Gatun Dam. Cut it open, and it hardly looks like a dam at all.",None,.4),
+ ("It's about half a mile thick at the bottom, and only a hundred feet at the top.",None,.45),
+ ("Why so wide? Because of what's under it. Old river gorges, filled with mud, down to 200 feet and more.","Why so wide? Because of what's under it. Old river gorges, filled with mud, down to two hundred feet and more.",.45),
+ ("Water always looks for a way under. Make that way long enough, and it hardly gets through.",None,.45),
+ ("First, they piled up two long ridges of rock and earth.",None,.35),
+ ("Then they pumped mud and clay into the middle. The water ran off, and the finest clay plugged every gap.",None,.45),
+ ("In 1908, some of the rock sank out of sight. One reporter cabled home that the whole dam had failed.","In nineteen oh eight, some of the rock sank out of sight. One reporter cabled home that the whole dam had failed.",.4),
+ ("It hadn't. The slide was about 200 feet wide, on a dam almost a mile and a half long.","It hadn't. The slide was about two hundred feet wide, on a dam almost a mile and a half long.",.9)]),
+("walls","Walls that hold with weight",[
+ ("Next to the dam, they built the steps. Concrete chambers, 1,000 feet long and 110 feet wide.","Next to the dam, they built the steps. Concrete chambers, a thousand feet long, and a hundred and ten feet wide.",.4),
+ ("Slice through one side wall. At the top, it's eight feet thick. At the floor, up to fifty.",None,.45),
+ ("That's because of what's behind it. Drain the chamber, and all that wet earth wants to fall in.",None,.4),
+ ("There's no trick to it. The wall is just too heavy to tip over.",None,.45),
+ ("They poured it in blocks, 36 feet long, in steel molds that rolled along on rails.","They poured it in blocks, thirty-six feet long, in steel molds that rolled along on rails.",.45),
+ ("At Gatun, the concrete flew in. Buckets of almost six tons, racing along cables, from tower to tower.",None,.45),
+ ("Two million cubic yards of it. And inside the walls, they left tunnels, eighteen feet across.",None,.45),
+ ("That's how the water gets in. No pumps. It just runs downhill from the lake.",None,.9)]),
+("gates","Doors that float",[
+ ("Now you need doors that can hold back a lake.",None,.35),
+ ("Each one is 65 feet wide, seven feet thick, and up to 82 feet tall. The heaviest weigh 730 tons.","Each one is sixty-five feet wide, seven feet thick, and up to eighty-two feet tall. The heaviest weigh seven hundred and thirty tons.",.45),
+ ("And yet, they swing open in about two minutes.",None,.4),
+ ("Cut one open, and you'll see why. The bottom half is hollow and watertight, like a ship. So the water helps carry it.",None,.45),
+ ("They were built like ships, too. Steel plates on a steel frame, and six million rivets for all 92 doors.","They were built like ships, too. Steel plates on a steel frame, and six million rivets for all ninety-two doors.",.45),
+ ("Two doors close in a wide V, pointing at the high water. The harder it pushes, the tighter they shut.",None,.45),
+ ("And if a ship comes in too fast? An iron chain across the lock could stop 10,000 tons in about seventy feet.","And if a ship comes in too fast? An iron chain across the lock could stop ten thousand tons in about seventy feet.",.9)]),
+("cut","Nine miles through the mountains",[
+ ("But the hardest part was still ahead. The same hills that beat the French.",None,.4),
+ ("It's called the Culebra Cut. Nine miles, straight through the Continental Divide.",None,.45),
+ ("Every day, crews set off about 600 holes packed with dynamite.","Every day, crews set off about six hundred holes packed with dynamite.",.4),
+ ("Then the steam shovels moved in, up to 43 at once. One bite was more than eight tons.","Then the steam shovels moved in, up to forty-three at once. One bite was more than eight tons.",.45),
+ ("They worked on giant stairs, and every stair had its own railroad track.",None,.45),
+ ("Here's the clever part. They kept the floor highest in the middle. So full trains rolled downhill, both ways. Only empty ones had to climb.",None,.45),
+ ("At the dump, a cable dragged a steel plow along the whole train. Twenty cars, empty in ten minutes.",None,.45),
+ ("About 160 loaded trains left the cut every day.","About a hundred and sixty loaded trains left the cut every day.",.9)]),
+("slides","The mountain that walked",[
+ ("And then, in October 1907, a hillside started to move.","And then, in October, nineteen oh seven, a hillside started to move.",.4),
+ ("Half a million cubic yards of it. Fourteen feet a day, like a glacier made of mud.",None,.45),
+ ("Look inside the hill. Hard, heavy rock on top. Soft clay below. And rain turns that clay to mud.",None,.45),
+ ("Before, the clay had nowhere to go. But now there was a hole next to it.",None,.45),
+ ("So the more they dug at the bottom, the more came down from above.",None,.45),
+ ("Then it got stranger. The hills pressed down so hard that the floor of the cut came up. In places, by 18 feet.","Then it got stranger. The hills pressed down so hard that the floor of the cut came up. In places, by eighteen feet.",.45),
+ ("The engineer in charge, David Gaillard, said the ground once lifted him six feet in five minutes.",None,.9)]),
+("again","Dig it out again",[
+ ("You can't hold up a hill like that. So they took the weight off.",None,.4),
+ ("The shovels climbed the banks, and dug from the top down, until the slopes were flat enough to stay.",None,.45),
+ ("On paper, the cut was 670 feet wide at the top. In one place, it ended up 1,800.","On paper, the cut was six hundred and seventy feet wide at the top. In one place, it ended up eighteen hundred.",.45),
+ ("The Americans took about a hundred million cubic yards out of here. Around a quarter of that was slides.",None,.45),
+ ("In May 1913, two steam shovels, digging toward each other, met at the bottom.","In May, nineteen thirteen, two steam shovels, digging toward each other, met at the bottom.",.45),
+ ("Gaillard never saw a ship go through. He died that December, reportedly of a brain tumor.",None,.9)]),
+("people","Gold and silver",[
+ ("At times, more than 40,000 people worked here. Most came from the West Indies, from islands like Barbados and Jamaica.","At times, more than forty thousand people worked here. Most came from the West Indies, from islands like Barbados and Jamaica.",.45),
+ ("There were two payrolls. White Americans were paid in gold. Almost everyone else was paid in silver.",None,.45),
+ ("On the silver side, 72 men could share one barracks, fifty feet by thirty, in bunks stacked three high.","On the silver side, seventy-two men could share one barracks, fifty feet by thirty, in bunks stacked three high.",.45),
+ ("In December 1908, 22 tons of dynamite went off too early. Twenty-six people were killed.","In December, nineteen oh eight, twenty-two tons of dynamite went off too early. Twenty-six people were killed.",.5),
+ ("Hospital records count 5,609 deaths in the American years, from disease and accidents. Most of the dead were West Indian.","Hospital records count five thousand, six hundred and nine deaths in the American years, from disease and accidents. Most of the dead were West Indian.",.5),
+ ("Many historians think the real number was much higher.",None,1.1)]),
+("water","Let the water in",[
+ ("The slides still weren't over. So chief engineer George Goethals did something that sounds crazy. He flooded the cut.",None,.45),
+ ("Because water pushes back. It leans on the foot of the hills, and helps hold them up.",None,.45),
+ ("And from now on, floating dredges could dig out the mud.",None,.4),
+ ("On October 10, 1913, President Wilson pressed a button in Washington. In Panama, dynamite blew open the last dike.","On October tenth, nineteen thirteen, President Wilson pressed a button in Washington. In Panama, dynamite blew open the last dike.",.45),
+ ("Three months later, an old French crane boat became the first vessel to go all the way through.",None,.45),
+ ("The canal opened on August 15, 1914. But World War One had just begun, and the big party was canceled.","The canal opened on August fifteenth, nineteen fourteen. But World War One had just begun, and the big party was canceled.",.45),
+ ("And a year later, the mountain came back. A slide blocked the canal for months.",None,.9)]),
+("trip","One trip, ocean to ocean",[
+ ("Now let's cut the whole canal open from the side, and take a ship through.",None,.4),
+ ("Three steps up at Gatun, about 28 feet each. Small locomotives on the walls keep the ship in line. They're called mules.","Three steps up at Gatun, about twenty-eight feet each. Small locomotives on the walls keep the ship in line. They're called mules.",.45),
+ ("Then you're on the lake. Down there, under the ship, is a drowned forest.",None,.45),
+ ("Then the cut. Then one step down, and two more. And you're in the Pacific.",None,.45),
+ ("Each trip lets about 52 million gallons of fresh water run out to sea. Only rain can put it back.","Each trip lets about fifty-two million gallons of fresh water run out to sea. Only rain can put it back.",.45),
+ ("In the drought of 2023, the canal went from about 36 ships a day down to 22.","In the drought of twenty twenty-three, the canal went from about thirty-six ships a day down to twenty-two.",.9)]),
+("years","Ten years, two oceans",[
+ ("Now let's put it all together, fast.",None,.3),
+ ("1904. The Americans take over.","Nineteen oh four. The Americans take over.",.3),
+ ("August 1909. The first concrete goes in at Gatun.","August, nineteen oh nine. The first concrete goes in at Gatun.",.3),
+ ("June 1913. The last gate in the dam closes, and the lake rises.","June, nineteen thirteen. The last gate in the dam closes, and the lake rises.",.35),
+ ("August 1914. The canal opens. The cost was about 375 million dollars, less than the estimate from 1907.","August, nineteen fourteen. The canal opens. The cost was about three hundred and seventy-five million dollars, less than the estimate from nineteen oh seven.",.4),
+ ("In December 1999, Panama took over. Today, more than 13,000 ships a year make the trip.","In December, nineteen ninety-nine, Panama took over. Today, more than thirteen thousand ships a year make the trip.",.8)]),
+("ending",None,[
+ ("In the end, nobody really beat the mountain, or the river.",None,.4),
+ ("They gave the hills room to lie down. And they turned the river into a road.",None,.4),
+ ("And ever since, ships have been crossing a continent, floating on rain.",None,.7),
+ ("So what should we cut open next? Tell me in the comments.",None,6.0)]),
+]
+if __name__=="__main__":
+    n=b=0
+    for i,t,l in S:
+        w=sum(len((s or a).split()) for a,s,_ in l); n+=w; b+=sum(len((s or a).encode()) for a,s,_ in l)+len(l)-1; print(i,t,len(l),w,[len(a.split()) for a,_,_ in l])
+    print("words",n,"bytes",b)

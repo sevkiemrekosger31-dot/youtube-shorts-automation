@@ -75,7 +75,7 @@ In this order. Leave out what `films/` already holds. Since 29 December 2026 the
 "how it was built": bridges, dams, churches, canals, tunnels, huge metros and landmarks that most people in the USA, Britain or
 Europe know by name, plus the giants of China. Never the same kind or the same country twice in a row. After the list ends, pick more of these.
 
-Panama Canal · Brooklyn Bridge · Channel Tunnel · Statue of Liberty · Sagrada Familia · Grand Coulee Dam · London Underground ·
+Brooklyn Bridge · Channel Tunnel · Statue of Liberty · Sagrada Familia · Grand Coulee Dam · London Underground ·
 Gateway Arch · Suez Canal · New York City Subway · Eiffel Tower · Mackinac Bridge · Notre-Dame and its rebuilding · Huajiang Canyon Bridge ·
 Thames Barrier · Empire State Building · Gotthard Base Tunnel · Tower Bridge · Holland Tunnel · Millau Viaduct · Sydney Opera House ·
 One World Trade Center · Akashi Kaikyo Bridge · Taipei 101 · Petronas Towers · Willis Tower · Itaipu Dam · International Space Station
