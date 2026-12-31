@@ -43,7 +43,7 @@ jobs:
         id: changed
         run: |
           git fetch -q origin main
-          list=$(git diff --name-only --diff-filter=AM origin/main...HEAD -- 'drawn/*.py' 'films/*/film.py' | grep -v '^drawn/.*_' | head -30 | python3 -c "import json,sys; print(json.dumps(sys.stdin.read().split()))")
+          list=$(git diff --name-only --diff-filter=AM origin/main...HEAD -- 'drawn/*.py' 'films/*/film.py' | grep -v '^drawn/.*_\|^films/common/' | head -30 | python3 -c "import json,sys; print(json.dumps(sys.stdin.read().split()))")
           echo "episodes=$list" >> "$GITHUB_OUTPUT"
           echo "$list"
 
