@@ -31,7 +31,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends ffmpeg libcairo2 fonts-dejavu-core libegl1 libgl1-mesa-dri libsndfile1
-          python -m pip install -q -c requirements.txt requests beautifulsoup4 numpy scipy pillow moderngl cairocffi shapely opencv-python-headless google-api-python-client google-auth google-auth-httplib2
+          python -m pip install -q -c requirements.txt requests beautifulsoup4 numpy scipy pillow moderngl cairocffi shapely opencv-python-headless google-api-python-client google-auth google-auth-httplib2 sherpa-onnx soundfile
       - name: Render sample shots with a simulated narration clock
         run: |
           python - <<'PY'
@@ -58,6 +58,6 @@ jobs:
           if-no-files-found: error
       - name: Test schedule, ledger, editing, motion and rendering
         run: |
-          python -m unittest test_recovery test_detail test_workflow test_clock test_screen test_voice test_cutaway test_spacing test_cover_later
+          python -m unittest test_recovery test_detail test_workflow test_clock test_screen test_voice test_cutaway test_spacing test_cover_later test_hand
           python test_sections.py
           python test_studio.py

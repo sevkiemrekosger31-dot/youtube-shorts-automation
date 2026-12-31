@@ -18,7 +18,7 @@ def description(d):
  film=d.get('film') or ''
  # Only a YouTube link of our own long films, never free text from a draft.
  film=['','Full film: '+film] if re.fullmatch(r'https://youtu\.be/[A-Za-z0-9_-]{11}',film) else []
- parts=[episode_intro(d)]+film+['','Sources:']+d['sources']+d.get('credits',[])+['Original educational short by KarmaVibe. AI-generated narration. Includes illustrative reconstructions.','#KarmaVibe #Engineering #Shorts']
+ parts=[d['plot'] if d.get('drawn') else episode_intro(d)]+film+['','Sources:']+d['sources']+d.get('credits',[])+['Original educational short by KarmaVibe. AI-generated narration. Includes illustrative reconstructions.','#KarmaVibe #Engineering #Shorts']
  text='\n'.join(parts)
  if len(text.encode('utf-8'))>5000:raise ValueError('Description exceeds upload limit')
  return text
@@ -39,7 +39,7 @@ def main():
  if sys.argv[1]!='publish' or os.environ.get('PUBLISH')!='true' or os.environ.get('GITHUB_REF')!='refs/heads/main':raise RuntimeError('Upload not authorized for this run')
  d=json.loads(Path('episode.json').read_text())
  from sequence import check_release
- check_release(d)
+ if not d.get('drawn'):check_release(d)
  meta=prepare(d,os.environ['YOUTUBE_PRIVACY'].strip().lower())
  expected=meta['snippet']['description']
  if Path('description.txt').read_text(encoding='utf-8')!=expected:raise RuntimeError('Description changed after preview')

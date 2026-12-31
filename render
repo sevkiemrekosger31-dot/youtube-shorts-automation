@@ -1,4 +1,6 @@
 set -euo pipefail
+# A hand-drawn Short is already finished and checked by kit/film.py.
+if [ -f drawn-cover.jpg ]; then exit 0; fi
 # The clock knows the length and the frame rate. Film-style episodes are drawn by cutaway.py, older 3D ones by theatre.py.
 read -r frames fps program pixels < <(python - <<'PY'
 import json

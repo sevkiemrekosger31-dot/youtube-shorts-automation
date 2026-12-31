@@ -35,9 +35,11 @@ def plan():
    if env.get('PUBLISH')=='true' and any(v.get('theme')==d['theme'] for v in history):
     raise RuntimeError('This episode is already in the publication record')
   elif '--standby' in sys.argv[2:]:d=standby(history)
-  elif not any(v.get('theme')=='Panama Canal' for v in history):d=panama()
-  else:d=episode(history)
-  check_release(d)
+  else:
+   import hand
+   d=hand.episode(history)            # the hand-drawn ones come first, the old template only fills a gap
+   if d is None:d=panama() if not any(v.get('theme')=='Panama Canal' for v in history) else episode(history)
+  if not d.get('drawn'):check_release(d)
  from director import REVISION
  d['revision']=REVISION
  d['beats']=d['scenes']
@@ -66,11 +68,32 @@ def order(today=None):
  mine=env.get('FISH_API_KEY','').strip() and env.get('FISH_VOICE_ID','').strip()
  spare=env.get('OPENAI_API_KEY','').strip() and (today or date.today())<OPENAI_ENDS
  line=(['fish-timed'] if mine else [])+(['openai'] if spare else [])+(['fish-plain'] if mine else [])
- return line[:VOICE_REQUESTS]
+ # The free local narrator first, since 31 December 2026: one voice for the whole channel. Paid ones only if it fails.
+ return ['local']+line[:VOICE_REQUESTS]
+
+
+def local(text):
+ """KarmaVibe's own narrator, sentence by sentence, each one listened to again. Free."""
+ import io
+ import soundfile
+ from kit import voice as narrator
+ parts=[];words=[];at=0.
+ for sentence in re.findall(r'[^.!?]+[.!?]+["\u201d]?|[^.!?]+$',text):
+  sentence=sentence.strip()
+  if not sentence:continue
+  x=narrator.line(sentence,'voice-local')
+  length=len(x)/narrator.RATE
+  said=sentence.split();weight=[len(w)+2 for w in said];t=at
+  for w,k in zip(said,weight):
+   step=length*k/sum(weight);words.append([round(t,3),round(t+step*.95,3),w]);t+=step
+  parts+=[x,np.zeros(int(.24*narrator.RATE),np.float32)];at+=length+.24
+ out=io.BytesIO();soundfile.write(out,np.concatenate(parts),narrator.RATE,format='WAV')
+ return out.getvalue(),words
 
 
 def narrate(name,text):
- """One paid request. Returns audio bytes and word times, or None instead of the times."""
+ """One take. Returns audio bytes and word times, or None instead of the times."""
+ if name=='local':return local(text)
  if name=='fish-timed':
   client=fish()
   audio,heard=client.request(text,env['FISH_VOICE_ID'].strip(),env['FISH_API_KEY'].strip())
@@ -106,7 +129,7 @@ def voice(d):
    print(f'Narration {n}/{VOICE_REQUESTS} {name} failed:',type(e).__name__,str(e)[:80] if isinstance(e,RuntimeError) else '',flush=True)
    continue
   rate,y=wavfile.read('voice.wav')
-  usd=size*FISH_USD if name!='openai' else len(y)/rate/60*OPENAI_USD
+  usd=0. if name=='local' else size*FISH_USD if name!='openai' else len(y)/rate/60*OPENAI_USD
   print(f'Narration {n}/{VOICE_REQUESTS} {name}: {size} bytes, {len(y)/rate:.1f} s, about {usd:.3f} USD, word times '+('included' if heard else 'from local alignment'),flush=True)
   if heard:write(heard,'voice.json')
   break
@@ -287,10 +310,17 @@ if __name__=='__main__':
   plan()
   from vault import ready
   left=len(ready(read()+[json.load(open('episode.json'))]))
-  print(f'{"::warning::" if left<7 else ""}{left} prepared Shorts left after this one',flush=True)
+  print(f'{"::warning::" if left<7 else ""}{left} old template Shorts left after this one',flush=True)
+  hands=json.load(open('episode.json')).get('waiting',0)
+  print(f'{"::warning::" if hands<8 else ""}{hands} hand-drawn Shorts left after this one',flush=True)
  elif sys.argv[1]=='test':sound(pilot,True)
  else:
   data=json.load(open('episode.json'))
-  if sys.argv[1]=='voice':voice(data)
+  if data.get('drawn'):
+   if sys.argv[1]=='voice':print('Hand-drawn: the free local narrator speaks it in the next step.')
+   else:
+    import hand
+    hand.make(data)
+  elif sys.argv[1]=='voice':voice(data)
   else:sound(data,sys.argv[1]=='draft')
 

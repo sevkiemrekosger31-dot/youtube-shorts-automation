@@ -32,7 +32,8 @@ def remember(stage):
  if stage=='reserved':
   require(not any(v['slot']==s for v in h),'Already reserved')
   d=json.loads(Path('episode.json').read_text())
-  h.append(dict(series='kv-doc',slot=s,run=env['GITHUB_RUN_ID'],theme=d.get('theme'),title=d['title'],plot=d['plot'],last=d['beats'][-1][-1],opening=d['beats'][0][-1],status=stage))
+  h.append(dict(series='kv-doc',slot=s,run=env['GITHUB_RUN_ID'],theme=d.get('theme'),title=d['title'],plot=d['plot'],last=d['beats'][-1][-1],opening=d['beats'][0][-1],status=stage,
+   **{k:d[k] for k in ('drawn','world','telling','kind','country','opening_shape','ending_kind') if k in d}))
  else:
   require(h[-1]['slot']==s and h[-1]['status']=='reserved','Missing reservation')
   h[-1].update(json.loads(Path('receipt.json').read_text()),status=stage)

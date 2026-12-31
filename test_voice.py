@@ -52,6 +52,7 @@ class Voice(unittest.TestCase):
         self.log = self.enterContext(contextlib.redirect_stdout(StringIO()))
         self.enterContext(contextlib.chdir(self.enterContext(tempfile.TemporaryDirectory())))
         self.enterContext(patch.dict(os.environ, KEYS))
+        self.local = self.enterContext(patch.object(film, 'local', side_effect=RuntimeError('no model here')))
         self.d = vault.short('Hoover Dam · thick at the bottom')
 
     def run_voice(self, replies, today=BEFORE):
@@ -64,13 +65,23 @@ class Voice(unittest.TestCase):
         return post
 
     def test_order(self):
-        self.assertEqual(film.order(BEFORE), ['fish-timed', 'openai'])
-        self.assertEqual(film.order(AFTER), ['fish-timed', 'fish-plain'])
+        self.assertEqual(film.order(BEFORE), ['local'] + ['fish-timed', 'openai'])
+        self.assertEqual(film.order(AFTER), ['local'] + ['fish-timed', 'fish-plain'])
         with patch.dict(os.environ, FISH_API_KEY=''):
-            self.assertEqual(film.order(BEFORE), ['openai'])
-            self.assertEqual(film.order(AFTER), [])
+            self.assertEqual(film.order(BEFORE), ['local'] + ['openai'])
+            self.assertEqual(film.order(AFTER), ['local'])
         with patch.dict(os.environ, OPENAI_API_KEY=''):
-            self.assertEqual(film.order(BEFORE), ['fish-timed', 'fish-plain'])
+            self.assertEqual(film.order(BEFORE), ['local'] + ['fish-timed', 'fish-plain'])
+
+    def test_the_free_narrator_comes_first(self):
+        words = words_of(self.d)
+        self.local.side_effect = None
+        self.local.return_value = tone(50), [[i*50/len(words), (i+.8)*50/len(words), w] for i, w in enumerate(words)]
+        self.assertEqual(self.run_voice([]).call_count, 0)
+        self.assertIn('about 0.000 USD', self.log.getvalue())
+        with patch.dict('sys.modules', {'faster_whisper': None}):
+            film.sound(self.d)
+        self.assertEqual(json.loads(Path('clock.json').read_text())['words'], words)
 
     def test_fish_with_word_times_needs_no_local_alignment(self):
         post = self.run_voice([timed(self.d)])

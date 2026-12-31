@@ -1,4 +1,6 @@
 set -euo pipefail
+# A hand-drawn Short is already finished and checked by kit/film.py.
+if [ -f drawn-cover.jpg ]; then exit 0; fi
 ffmpeg -loglevel error -y -i picture.mp4 -i mix.wav -c:v copy -c:a aac -b:a 160k -ar 44100 -movflags +faststart short.mp4
 ffprobe -v error -show_entries stream=codec_name,duration,nb_frames,width,height -of json short.mp4 > report.json
 python - <<'PY'
