@@ -38,7 +38,7 @@ def request(text, voice, api_key):
                       json=body, timeout=(20, 300), stream=True)
     if not r.ok:
         # The service says why in a short message, for example that the balance is used up. Never print more than that.
-        try: why = re.sub(r'[^\w .,:-]', ' ', str(r.json().get('message') or ''))[:90]
+        try: why = re.sub(r'[^\w .,:-]', ' ', str(r.json().get('message') or ''))[:400]
         except Exception: why = ''
         raise RuntimeError(f'Narration HTTP {r.status_code} {why}'.strip())
     audio, chunks = b'', {}
@@ -81,7 +81,7 @@ def record(script, folder):
             try:
                 audio, words = request(text, voice, api_key); break
             except Exception as exc:
-                print('::warning::' + sid, 'attempt', attempt + 1, type(exc).__name__, str(exc)[:120], flush=True)
+                print('::warning::' + sid, 'attempt', attempt + 1, type(exc).__name__, str(exc)[:460], flush=True)
                 if attempt:
                     raise RuntimeError('Narration service unavailable') from None
                 time.sleep(12)
