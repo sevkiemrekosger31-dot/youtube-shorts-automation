@@ -46,7 +46,7 @@ def dam(x,t,q,D):
         if aa>0: # the grass hill before the slice
             P_=[(X(u),Y(f)) for u,f in DAMP]; w0=X(mix(1500,-1500,1-aa)) ; c.save(); c.rectangle(-10,0,w0+10,H); c.clip(); x.poly([(0,Y(15)),*P_,(W,Y(15)),(W,H),(0,H)],'#5f7a4d'); wat(x,-10,Y(85),X(-200)+10,70*.6,t); x.poly([(-10,Y(15)),(X(-1300),Y(15)),(X(-200),Y(85)),(X(-200),H),(-10,H)],'#5f7a4d'); wat(x,-10,Y(85),X(-240)+10,44,t); c.restore(); x.line(w0,240,w0,880,'cut',6,1)
         damtrees(x,X,Y,.60); [human(x,X(u),Y(105),12,helmet=False) for u in(-20,0,26)]; ship2(x,X(-1050),Y(85),84)
-        x.text('Lake',120,Y(85)-26,44,'#bfe0ff',1,'l','b',sh=1); x.text('Gatun Dam',X(0),Y(105)-150,64,'txt',sg(t,1.4)*(1-sg(t,b[1]-.1)),'c','b',sh=1); x.text('drawn in its real proportions',X(0),Y(105)-104,38,'mut',sg(t,1.9)*(1-sg(t,b[1]-.1)),'c','sb',sh=1)
+        x.text('Lake',120,Y(85)-26,44,'#bfe0ff',1,'l','b',sh=1); x.text('Gatun Dam',X(0),Y(105)-150,64,'txt',sg(t,b[0]+2.2)*(1-sg(t,b[1]-.1)),'c','b',sh=1); x.text('drawn in its real proportions',X(0),Y(105)-104,38,'mut',sg(t,b[0]+2.6)*(1-sg(t,b[1]-.1)),'c','sb',sh=1)
         g=sg(t,fr(q,1,.10),1.2); x.dim(X(-1300),Y(15)+70,X(1300),Y(15)+70,'about half a mile',g,size=64,off=-74); g=sg(t,fr(q,1,.62),.6); x.dim(X(-50),Y(105)-34,X(50),Y(105)-34,'',g); big(x,'100 ft',X(0),Y(105)-70,72,'txt',sg(g,.4,.5),'c')
     a=on(t,q,2,4)
     if a>0:
@@ -253,7 +253,7 @@ def gates(x,t,q,D):
     a=on(t,q,3,4)
     if a>0:
         def f():
-            s=7.0; X,Y=300,840; k=ss((t-b[3]-.2)/2.0); lv=46*s; x.rect(0,Y,W,H,'#6b5140'); wat(x,0,Y-lv,W,lv,t,.75); leaf(x,X,Y,s,1,k); x.line(X,Y,X+65*s,Y,'#f3d9a8',4); kk=sg(t,fr(q,3,.42)); x.lab(X+55*s,Y-22*s,900,Y-34*s,'Sealed, full of air',kk,sub='like the hull of a ship',size=54); x.lab(X+55*s,Y-62*s,900,Y-66*s,'Open steel frame',sg(t,fr(q,3,.30)),size=54,col='steel')
+            s=7.0; X,Y=300,840; k=ss((t-b[3]-.2)/2.0); lv=46*s; x.rect(0,Y,W,H,'#6b5140'); wat(x,0,Y-lv,W,lv,t,.75); leaf(x,X,Y,s,1,k); x.line(X,Y,X+65*s,Y,'#f3d9a8',4); kk=sg(t,fr(q,3,.42)); x.lab(X+55*s,Y-22*s,900,Y-34*s,'Sealed, full of air',kk,sub='like the hull of a ship',size=54); x.lab(X+55*s,Y-62*s,900,Y-66*s,'Steel frame',sg(t,fr(q,3,.30)),size=54,col='steel')
             g=sg(t,fr(q,3,.80),.4)
             for i in range(5): u=X+65*s*(i+.5)/5; x.arrow(u,Y-2*s+0,u,Y-20*s-10*math.sin(t*4+i),'good',17,g)
             x.text('The water pushes up',900,Y-10*s,54,'good',g,'l','b',sh=1)
@@ -262,7 +262,7 @@ def gates(x,t,q,D):
     if a>0:
         def f():
             u=t-b[4]; X,Y,w,h=-40,150,1180,724; x.rect(X,Y,w,h,'#5d6a70'); [x.rect(X+i*300-6,Y,12,h,'#48545a') for i in range(1,4)]; [x.rect(X,Y+i*236-2,w,12,'#48545a') for i in range(1,3)]
-            n=ss((t-fr(q,4,.30))/2.6)*180; k=0
+            n=ss((t-fr(q,4,.30))/2.6)*200; k=0
             for i in range(12):
                 for j in range(15):
                     px,py=X+70+j*76,Y+36+i*59

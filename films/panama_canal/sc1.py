@@ -46,7 +46,7 @@ def intro(x,t,q,D):
     a=on(t,q,4)
     if a>0:
         def f():
-            u=t-b[5]-.4; op=ss(u/3.0); X0=mix(-1,CP*.62,op); cam=K3(t,(b[4]-.2,430,0,20,-52,15,560,1300,560),(b[5]-.1,520,0,20,-38,13,520,1340,560),(b[5]+2.2,330,0,10,46,17,520,1300,560),(b[5]+4.2,330,0,8,62,15,440,1330,540),(D,330,0,8,68,14,430,1330,540)); backdrop(x,cam)
+            u=t-b[5]-1.5; op=ss(u/2.5); X0=mix(-1,CP*.62,op); cam=K3(t,(b[4]-.2,430,0,20,-52,15,560,1300,560),(b[5]-.1,520,0,20,-38,13,520,1340,560),(b[5]+2.2,330,0,10,46,17,520,1300,560),(b[5]+4.2,330,0,8,62,15,440,1330,540),(D,330,0,8,68,14,430,1330,540)); backdrop(x,cam)
             locks(x,cam,t,near=(.0,.55+.45*math.sin(t*.4)**2,1),far=(1,1,.4),ships=(('n',CP*1.52,None,{}),('f',CP*.98 if False else CP*2.5,None,dict(d=-1))),xcut=X0 if u>0 else None,mules=((CP*1.2,-YO-3),(CP*1.8,-YO-3),(CP*1.2,-CW+2),(CP*1.8,-CW+2)))
             if 0<op<1:
                 P0=[cam.p1(X0,s*(YO+42),z) for s,z in((-1,-22),(1,-22),(1,34),(-1,34))]; x.poly(P0,None,stroke='cut',w=5,sa=win(op,0,1,.12))
@@ -74,7 +74,7 @@ def french(x,t,q,D):
     # map and the man
     if t<b[1]+.35:
         isth(x,t,1,riv=0,route=ss((t-fr(q,0,.30))/2.2),names=1); card(x,1180,250,'IN CHARGE','Ferdinand de Lesseps','The man behind the Suez Canal',sg(t,fr(q,0,.45),.5)) if False else None
-        k=sg(t,fr(q,0,.42),.5); panel(x,1090,170,560,170,.88,k); card(x,1125,238,'IN CHARGE','Ferdinand de Lesseps','The man behind the Suez Canal',k,46); x.text('Early 1880s',120,250,0.1,'txt',0); big(x,'1880s',120,720,150,'steel',sg(t,.6)); x.text('The French begin',126,780,46,'txt',sg(t,.9),'l','b',sh=1); note(x,'Schematic map')
+        k=sg(t,fr(q,0,.42),.5); panel(x,1090,170,560,170,.88,k); card(x,1125,238,'IN CHARGE','Ferdinand de Lesseps','The man behind the Suez Canal',k,46); x.text('Early 1880s',120,250,0.1,'txt',0); big(x,'1880s',120,720,150,'steel',sg(t,2.3)); x.text('The French begin',126,780,46,'txt',sg(t,2.6),'l','b',sh=1); note(x,'Schematic map')
     a=on(t,q,1,2)
     if a>0:
         def f():
@@ -128,7 +128,7 @@ def fever(x,t,q,D):
     b=[c[0] for c in q]; c=x.c
     if t<b[2]+.35:
         k=sg(t,b[1]-.1,.6); isth(x,t,1,route=1,zone=k*ss((t-fr(q,1,.45))/1.2),riv=0); aa=1-k
-        panel(x,100,560,640,230,.88,max(aa*sg(t,.5),0)); big(x,'1904',130,680,120,'steel',aa*sg(t,.5)); x.text('The United States takes over',134,740,40,'txt',aa*sg(t,.8),'l','b',sh=1)
+        panel(x,100,560,640,230,.88,max(aa*sg(t,2.3),0)); big(x,'1904',130,680,120,'steel',aa*sg(t,2.3)); x.text('The United States takes over',134,740,40,'txt',aa*sg(t,2.5),'l','b',sh=1)
         g=aa*sg(t,fr(q,0,.45)); panel(x,1130,170,520,190,.88,g); big(x,'$40 MILLION',1160,270,100,'good',g); x.text('for what the French had left',1162,324,36,'txt',g,'l','sb',sh=1)
         k2=k*sg(t,b[1]+.2); 
         if k2>0: x.text('PANAMA',1250,330,74,'txt',k2,'c','an',sh=1); x.text('COLOMBIA',1725,300,0.1,'mut',0); x.arrow(1500,250,1690,222,'mut',8,k2); x.text('Colombia',1660,176,40,'mut',k2,'r','sb',sh=1)

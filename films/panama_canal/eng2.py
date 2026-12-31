@@ -234,10 +234,9 @@ def jungle(x,cam,T,kind='dusk',a=1.,hz_=(400,3200,.55)):
     Q=np.array([(q[0],q[1],q[2]) for q in T]); d=dep(cam,Q); p=cam.pj(Q); hz=hx(HZ[kind])
     for i in np.argsort(-d):
         if d[i]<25: continue
-        X,Y=p[i]; s=cam.f/d[i]; r=T[i][3]*s
+        X,Y=p[i]; s=cam.f/d[i]; r=T[i][3]*s*(ss((d[i]-110)/140) if d[i]<250 else 1)
         if X<-r or X>W+r or Y<-r or Y-2*r>H or r<.6 or d[i]<60: continue
-        al=a*cl((135-r)/50.)
-        if al<=0: continue
+        al=a
         c0=mixc(hx('#36553c'),hx('#5f7f48'),T[i][4]) if kind!='night' else hx('#142a2c'); c0=mixc(c0,hz,hz_[2]*cl((d[i]-hz_[0])/hz_[1])); v=getattr(cam,'vz',1.); x.circ(X,Y-r*.7*v,r*.95,mixc(c0,(0,0,0),.28),al); 
         if r>2.4: x.circ(X-r*.22,Y-r*.95*v,r*.70,c0,al); x.circ(X-r*.38,Y-r*1.2*v,r*.36,mixc(c0,hx('#ffe3b0'),.22 if kind!='night' else .03),al)
 def apron(x,cam,s,lo,kind):
@@ -399,7 +398,7 @@ FX=np.unique(np.concatenate([np.arange(-420,421,6),np.linspace(-6000,-420,24),np
 def cutface2(x,cam,hw,floor,ter,lvl,slip,side,cap=1.,a=1.):
     xs=FX; z=prof(xs,hw,floor,ter,slip,side); D=dep(cam,np.stack([xs,0*xs,z],1)); k=D>10; xs,z=xs[k],z[k]
     if len(xs)<2: return
-    f=lambda zz:cam.pj(np.stack([xs,0*xs,zz],1)); T=f(z); lo=np.full(len(xs),-700.); B=f(lo); x.poly(np.concatenate([T,B[::-1]]),'deep',a)
+    f=lambda zz:cam.pj(np.stack([xs,0*xs,zz],1)); T=f(z); x.poly(np.concatenate([T,f(np.interp(xs,_cx,prof(_cx,hw,floor,ter,slip,side)))[::-1]]),'#a8794f',a); lo=np.full(len(xs),-700.); B=f(lo); x.poly(np.concatenate([T,B[::-1]]),'deep',a)
     cz=np.minimum(z,np.maximum(floor-34,z*0-22.)); x.poly(np.concatenate([T,f(cz)[::-1]]),'clay',a)
     r=np.random.default_rng(6); s=cam.sc((0,0,40))
     for i in range(150):
