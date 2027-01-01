@@ -593,13 +593,18 @@
     "plot": "In the 1960s a new dam was about to drown Abu Simbel, a temple cut into a cliff on the Nile more than 3,000 years ago. So it was sawn into more than a thousand blocks, carried up the hill and put back together under a hollow, man-made mountain. Only one thing had to stay exactly the same: twice a year, the sunrise has to reach the last room.",
     "last": "One day late.",
     "opening": "First, they sawed a king into pieces.",
-    "status": "reserved",
+    "status": "scheduled",
     "drawn": "abu-simbel-sawn-apart",
     "world": "desert noon",
     "telling": "taken apart",
     "kind": "temple",
     "country": "egypt",
     "opening_shape": "action",
-    "ending_kind": "quiet number"
+    "ending_kind": "quiet number",
+    "video_id": "3UDBqGlEOLA",
+    "privacy": "private",
+    "publish_at": "2027-01-02T13:00:00Z",
+    "confirmed": true,
+    "description_confirmed": true
   }
 ]
