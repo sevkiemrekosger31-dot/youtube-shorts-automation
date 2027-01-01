@@ -190,3 +190,35 @@ S = Script(ROWS)
 LINES = S.lines
 CHAPTERS = {0: 'September 4, 2018', 7: 'The airport nobody could sleep next to', 16: 'Wetter than you are', 27: 'A million straws', 37: 'Three mountains go to sea',
             52: 'The wrong number', 66: 'A glider, a mile long', 79: 'Nine hundred jacks', 92: 'Before sunrise', 100: '1:38 p.m.', 109: 'Forty-five feet and counting'}
+
+
+# --- pictures ----------------------------------------------------------------------------------------
+def _shots():
+    from films.kansai_airport import part1, part2, part3, part4
+    part3.INDEX.update(S.at)
+    return part1.SHOTS + part2.SHOTS + part3.SHOTS + part4.SHOTS
+
+
+SHOTS = _shots()
+
+
+def draw(f):
+    from films.kansai_airport import press
+    i = f.i
+    fn, first = shot_of(S, SHOTS, i)
+    fn(f, first)
+    n = max(k for k in CHAPTERS if k <= i)
+    u = f.t - f.q[n][0] + .1
+    if n:
+        press.printing(f, u)
+    press.finish(f)
+    if n:
+        press.chapter(f, u, sorted(CHAPTERS).index(n) + 1, CHAPTERS[n])
+
+
+def cover(f):
+    draw(f)
+
+
+def sound(m):
+    m.score('tide')
