@@ -194,9 +194,9 @@ CHAPTERS = {0: 'September 4, 2018', 7: 'The airport nobody could sleep next to',
 
 # --- pictures ----------------------------------------------------------------------------------------
 def _shots():
-    from films.kansai_airport import part1, part2, part3, part4
+    from films.kansai_airport import part1, part2, part3, part4, part5
     part3.INDEX.update(S.at)
-    return part1.SHOTS + part2.SHOTS + part3.SHOTS + part4.SHOTS
+    return part1.SHOTS + part2.SHOTS + part3.SHOTS + part4.SHOTS + part5.SHOTS
 
 
 SHOTS = _shots()
@@ -217,8 +217,268 @@ def draw(f):
 
 
 def cover(f):
-    draw(f)
+    """The claw of the sea over a white plane that is going down with its ground."""
+    from films.kansai_airport.press import (CREAM, DEEP, GOLD, INK, PEACH, PRUS, BLUE, RED, STONE, bars, breaker, col, finish, row, splash, sun, wash)
+    from films.kansai_airport.things import band, jet
+    f.t = 2.0
+    wash(f, [(0, '#e9a877'), (.35, PEACH), (.75, CREAM), (1, CREAM)])
+    f.view(0, 0, 1)
+    with f.world() as p:
+        sun(p, 480, 90, 420)
+        row(p, -1000, 1000, -210, -700, 1.2, '#4f93ae', 16, 300, 1, lw=6)
+        with p.at(440, -262, -14):
+            body = [(-520, -60), (560, -60), (560, -560), (-520, -560)]
+            p.poly(body, '#8a5a3c', edge=INK, ew=12)
+            with p.clip(body):
+                band(p, -520, 560, -100, -560, '#8a5a3c', 'rock', 5, n=70, size=4, line=False)
+            p.box(-520, -100, 560, -52, '#3c4854', edge=INK, ew=12)
+            jet(p, 10, -56, 3.9, 1, tail=PRUS)
+        row(p, -1000, 1000, -330, -800, 2.2, BLUE, 30, 420, 1, lw=9)
+        breaker(p, -700, -470, 850, 2.0, .47, body=PRUS, seed=3)
+        row(p, -1000, 1000, -440, -900, 3.1, DEEP, 32, 380, 1, lw=9)
+    s = f.s
+    for dx, dy, tone in ((10, 14, INK), (0, 0, CREAM)):
+        for text, x, y in (('45 FEET', 1400, 262), ('DOWN', 1400, 478)):
+            s.text(text, x + dx, y + dy, 236, col(tone)[:3], 1, outline=.13, shadow=False, edge=col(INK)[:3])
+    finish(f)
 
 
 def sound(m):
-    m.score('tide')
+    """Waves, wood and iron. Three wooden clappers open every chapter, as in a Japanese theatre."""
+    at = lambda key, d=0.: m.at(S(key), d)
+    marks = sorted(CHAPTERS)
+    edge = [0.] + [m.at(n) - .25 for n in marks[1:]] + [m.seconds]
+    plan = [('tension', .8), ('lounge', .6), ('dream', .45), ('office', .6), ('earth', .9), ('clock', .7), ('dream', .8), ('machine', .65), ('tide', .35), ('tension', 1.), ('earth', .7)]
+    for (mood, energy), a, b in zip(plan, edge, edge[1:]):
+        quiet = [(at('kobe') - .5, at('near') - .1)] if mood == 'tide' else [(at('survey') - .6, at('inches'))] if mood == 'clock' else []
+        m.score(mood, a, b, energy, quiet)
+    for n in marks[1:]:
+        for k, g in ((-.02, .5), (.30, .62), (.62, .85)):
+            m.fx(m.knock(980), m.at(n) + k - .1, g, .2)
+            m.fx(m.knock(640), m.at(n) + k - .085, g * .5, -.2)
+    wind = lambda a, b, g=.35, lo=250, hi=1700: m.fx(m.rush(b - a, lo, hi), a, g)
+    sea = lambda a, b, g=.14: m.fx(m.rush(b - a, 120, 900), a, g)
+    hum = lambda a, b, g=.16, f=90: m.fx(m.rumble(b - a, f), a, g)
+    end = lambda key: m.q[S(key) + 1][0] if S(key) + 1 < len(m.q) else m.seconds
+    # the storm
+    wind(0, end('tanker'), .42)
+    for d in (1.1, 3.7):
+        m.fx(m.boom(2.2, 38), d, .9)
+        m.fx(m.rush(1.6, 500, 5000), d, .5)
+    m.fx(m.groan(1.8, 60, 40), at('hook', 2.1), .8)
+    m.fx(m.crowd(2.6), at('people'), .28)
+    m.fx(m.horn(1.2, 92), at('tanker', .1), .35)
+    m.fx(m.explosion(3.), at('tanker', 1.22), .8)
+    m.fx(m.groan(2.4, 88, 52), at('tanker', 1.4), .9)
+    m.fx(m.whoosh(.9), at('birthday', .05), .5)
+    m.fx(m.bell(2.), at('birthday', .3), .35)
+    wind(at('birthday', 1.3), end('birthday'), .3)
+    m.fx(m.rush(3., 900, 6000), at('kansai', 1.4), .42)
+    hum(at('sunk45', .6), end('sunk45'), .5, 120)
+    m.fx(m.rush(1.6, 2500, 8000), at('knew', .1), .10)
+    m.fx(m.rush(1.7, 1800, 6000), at('knew', 1.65), .16)
+    # the old airport
+    m.fx(m.rush(4., 300, 4500), at('jets', .1), .75)
+    m.fx(m.whoosh(2.6, 250, 3000, False), at('roofs', .1), .6)
+    m.fx(m.rush(3.4, 260, 3600), at('rattle', .0), .6)
+    for k in range(16):
+        m.fx(m.ping(88 + k % 3, .22), at('rattle', .3 + .15 * k), .16, (k % 5 - 2) * .3)
+    m.fx(m.crowd(2.4), at('sue'), .42)
+    for k in range(4):
+        m.fx(m.bell(1.8, 392), at('nine', 1.25 + .42 * k), .30)
+    for k in range(7):
+        m.fx(m.knock(240 + 20 * k), at('nextdoor', .45 + .52 * k), .5)
+    sea(at('beach'), end('noland'), .22)
+    m.fx(m.whoosh(1.6, 300, 2600, False), at('three', .2), .3)
+    # clay
+    m.fx(m.boom(1.8, 50), at('sixty', .1), .35)
+    sea(at('sixty'), end('clay'), .16)
+    for k in range(3):
+        m.fx(m.knock(130), at('floor', .5 + .62 * k), .55)
+    m.fx(m.rush(1.2, 300, 2500), at('clay', .0), .5)
+    m.fx(m.boom(1.4, 60), at('clay', .95), .5)
+    for k in range(9):
+        m.fx(m.tick(900 + 90 * k), at('wet', .9 + .17 * k), .22)
+    m.fx(m.ping(79), at('you', .9), .3)
+    m.fx(m.rush(1.9, 700, 5000), at('sponge', .6), .5)
+    hum(at('shrink', .3), end('shrink'), .5, 110)
+    for k in range(7):
+        m.fx(m.ping(66 + 2 * (k % 4), .7), at('slow', .5 + .42 * k), .2, (k % 3 - 1) * .5)
+    m.fx(m.whoosh(4.2, 200, 1400, False), at('deep', .05), .55)
+    m.fx(m.boom(2., 34), at('empire', .15), .6)
+    m.fx(m.groan(1.5, 70, 46), at('choice', .5), .5)
+    m.fx(m.rush(1.3, 700, 5000), at('choice', 2.1), .4)
+    # straws
+    m.fx(m.rush(3.2, 1500, 7000), at('blanket', .2), .25)
+    m.fx(m.horn(2.2, 82), at('towers', .2), .4)
+    for k in range(12):
+        m.fx(m.knock(95 + 6 * (k % 3)), at('pipe', .2 + .24 * k), .6)
+    m.fx(m.rush(1.2, 1800, 8000), at('fill', .0), .3)
+    m.fx(m.whoosh(1.4, 300, 2400), at('fill', 1.25), .45)
+    m.fx(m.knock(160), at('pizza', 1.85), .7)
+    m.fx(m.rush(1.6, 900, 5000), at('race', 1.4), .4)
+    m.fx(m.rush(1.6, 700, 4200), at('straw', 1.5), .4)
+    for k in range(22):
+        m.fx(m.tick(700 + 40 * (k % 8)), at('grid', .15 + .13 * k), .3, (k % 5 - 2) * .35)
+    for k in range(20):
+        m.fx(m.tick(1100 + 30 * k), at('million', .1 + .085 * k), .22)
+    for k in range(14):
+        m.fx(m.knock(170 + 10 * (k % 4)), at('japan', .15 + .17 * k), .3)
+    # mountains
+    sea(at('wall'), end('ring'), .26)
+    m.fx(m.groan(1.6, 72, 58), at('wall', .2), .5)
+    m.fx(m.boom(2.4, 36), at('wall', 1.5), .9)
+    m.fx(m.rumble(1.4, 200), at('blocks', .7), .7)
+    for k in range(12):
+        m.fx(m.knock(110 + 12 * (k % 4)), at('blocks', 2.1 + .15 * k), .6)
+    m.fx(m.rush(1.8, 400, 4500), at('legs', .5), .7)
+    m.fx(m.whoosh(2., 300, 2200), at('ring', .2), .35)
+    for k in (.25, .95, 1.6):
+        m.fx(m.explosion(2.2), at('dig', k), .7)
+    hum(at('dig'), end('dig'), .35)
+    m.fx(m.horn(1.8, 98), at('barges', .2), .35)
+    for k in range(14):
+        m.fx(m.tick(600 + 35 * k), at('barges', .1 + .12 * k), .25)
+    m.fx(m.clank(210), at('open', 1.85), .7)
+    m.fx(m.rumble(2.6, 260), at('open', 2.0), 1.)
+    m.fx(m.rumble(2.6, 200), at('fall', .0), .9)
+    m.fx(m.groan(1.8, 66, 44), at('even', .8), .6)
+    for k in range(6):
+        m.fx(m.ping(86, .35), at('radio', .2 + .33 * k), .22, (-1) ** k * .6)
+    m.fx(m.ping(91, .9), at('radio', 2.0), .35)
+    hum(at('belt'), end('belt'), .3, 180)
+    m.fx(m.rush(2.6, 900, 6000), at('belt', .1), .2)
+    m.fx(m.rumble(2.8, 220), at('yards', .1), .7)
+    for k in range(4):
+        m.fx(m.whoosh(.7, 400, 4000), at('earth', .9 + .62 * k), .3)
+    m.fx(m.rumble(3., 90), at('island', .1), 1.)
+    m.fx(m.rush(3., 400, 4500), at('island', .3), .5)
+    m.fx(m.boom(2.6, 32), at('island', 2.4), .8)
+    # the number
+    m.fx(m.rush(2.6, 700, 4000), at('works', 1.2), .25)
+    m.fx(m.knock(150), at('stopped', 2.1), 1.)
+    wind(at('survey', -.1), end('inches'), .16, 200, 900)
+    for k in range(4):
+        m.fx(m.tick(520), at('inches', .55 + .62 * k), .6)
+    m.fx(m.whoosh(.7, 300, 2000, False), at('plan19', .5), .4)
+    m.fx(m.whoosh(.6, 300, 3000, False), at('real27', .0), .6)
+    m.fx(m.crack(), at('real27', .85), .6)
+    m.fx(m.groan(2.6, 52, 34), at('reach', .8), .9)
+    m.fx(m.clank(520), at('lab', .3), .3)
+    m.fx(m.rumble(1.8, 120), at('lab', 1.9), .7)
+    sea(at('low'), end('low'), .4)
+    m.fx(m.rumble(2.6, 180), at('eleven', .3), .7)
+    for k in range(3):
+        m.fx(m.boom(1.6, 42), at('heavier', .75 + 1.0 * k), .9)
+    hum(at('anyway'), end('anyway'), .7)
+    for k in range(5):
+        m.fx(m.whoosh(.4, 900, 6000), at('slips', .3 + .36 * k), .3, .4)
+    m.fx(m.rush(3.0, 1500, 6000), at('longest', .5), .14)
+    m.fx(m.boom(2.6, 40), at('longest', 2.1), .6)
+    # the glider
+    for k in range(14):
+        m.fx(m.tick(760 + 50 * (k % 5)), at('piano', .1 + .15 * k), .22)
+    m.fx(m.ping(81, 1.6), at('piano', 2.3), .4)
+    wind(at('glider'), at('glider', 2.2), .22, 500, 2600)
+    m.fx(m.whoosh(2.4, 300, 3000), at('mile', .3), .35)
+    wind(at('air'), end('nozzle'), .2, 500, 3000)
+    m.fx(m.whoosh(2.2, 120, 1600, False), at('ten', .3), .6)
+    m.fx(m.boom(2.4, 36), at('ten', 2.5), .6)
+    for k in range(26):
+        m.fx(m.clank(620 + 70 * (k % 5)), at('same', .3 + .11 * k), .14, (k % 5 - 2) * .4)
+    m.fx(m.crowd(2.6), at('workers'), .4)
+    for k in range(6):
+        m.fx(m.clank(380), at('workers', .2 + .4 * k), .3, (-1) ** k * .5)
+    m.fx(m.rumble(1.8, 150), at('basement', .7), .8)
+    m.fx(m.groan(2.8, 58, 46), at('speeds', .3), .6)
+    m.fx(m.groan(1.3, 90, 130), at('bend', 1.5), .7)
+    m.fx(m.crack(), at('bend', 2.75), 1.)
+    m.fx(m.rumble(2.8, 260), at('ore', 1.2), .8)
+    m.fx(m.clank(300), at('notenough', .6), .4)
+    # jacks
+    m.fx(m.whoosh(.5, 1200, 7000, False), at('tire', .0), .25)
+    for k in range(5):
+        m.fx(m.clank(460), at('tire', .6 + .26 * k), .3)
+    m.fx(m.boom(2.6, 38), at('columns', .4), .6)
+    for k in range(5):
+        m.fx(m.ping(70 + 3 * k, .8), at('tube', .5 + .6 * k), .2)
+    for k in range(4):
+        m.fx(m.alarm(.35, 620), at('red', .95 + .5 * k), .6)
+    for k in range(9):
+        m.fx(m.knock(120 + 14 * (k % 2)), at('night', .2 + .33 * k), .5)
+    hum(at('four', 1.8), end('four'), .5, 160)
+    m.fx(m.clank(190), at('four', 1.8), .6)
+    m.fx(m.groan(1.6, 74, 92), at('gap', .3), .7)
+    m.fx(m.whoosh(1.1, 1800, 7000), at('plate', .15), .3)
+    m.fx(m.clank(250), at('plate', 1.5), .7)
+    m.fx(m.boom(1.6, 44), at('plate', 2.2), .7)
+    m.fx(m.groan(2., 110, 96), at('folds', .3), .35)
+    m.fx(m.rush(3.2, 300, 3800), at('opens', .2), .6)
+    m.fx(m.crowd(3.2), at('opens', .4), .5)
+    m.fx(m.whoosh(2.2, 200, 1400, False), at('under32', .5), .5)
+    for k in range(4):
+        m.fx(m.bell(1.4, 523), at('twenty', .15 + .775 * k), .22)
+    # the earthquake
+    m.fx(m.rumble(3.6, 60), at('quake', .8), 1.6)
+    m.fx(m.explosion(3.), at('quake', .95), .8)
+    for k in range(18):
+        m.fx(m.ping(84 + k % 4, .2), at('quake', 1.0 + .13 * k), .14, (k % 5 - 2) * .3)
+    sea(at('kobe'), end('kobe'), .10)
+    m.fx(m.bell(4., 196), at('kobe', .2), .5)
+    m.fx(m.rumble(2.2, 70), at('near', .0), .8)
+    m.fx(m.groan(2.8, 62, 78), at('sway', .0), .9)
+    for k in range(16):
+        m.fx(m.ping(92 + k % 3, .18), at('sway', .1 + .14 * k), .12, (k % 5 - 2) * .4)
+    m.fx(m.rush(2.6, 600, 5000), at('second', .5), .3)
+    m.fx(m.rumble(1.6, 90), at('faster', .1), .7)
+    m.fx(m.groan(1.2, 70, 90), at('butjack', .4), .5)
+    m.fx(m.groan(1.4, 60, 38), at('butjack', 1.9), .7)
+    sea(at('lower'), end('lower'), .35)
+    # 1:38
+    wind(at('jebi'), end('stairs'), .48)
+    m.fx(m.whoosh(1.3, 300, 5000), at('gust', .6), .9)
+    m.fx(m.rush(2.2, 500, 4200), at('gust', 1.0), .7)
+    m.fx(m.horn(1.6, 78), at('loose', .6), .5)
+    m.fx(m.explosion(3.2), at('loose', 2.48), 1.)
+    m.fx(m.groan(2.6, 84, 46), at('loose', 2.6), .9)
+    for k in range(22):
+        m.fx(m.knock(70), at('crew', .1 + .125 * k), .35, .3)
+    for k in (.2, 1.5):
+        m.fx(m.boom(2.4, 34), at('waves', k), 1.)
+        m.fx(m.rush(1.8, 400, 5000), at('waves', k), .7)
+    m.fx(m.rush(3.6, 500, 5000), at('stairs', .2), .6)
+    for k in (1.8, 2.3, 2.7, 3.0):
+        m.fx(m.crack(), at('stairs', k), .4)
+    m.fx(m.boom(2., 30), at('stairs', 3.0), .9)
+    sea(at('dark', 2.2), end('dark'), .3)
+    m.fx(m.horn(1.6, 130), at('dark', 2.4), .28)
+    m.fx(m.rush(2.8, 600, 4500), at('days17', .1), .35)
+    for k in range(17):
+        m.fx(m.tick(800 + 20 * k), at('days17', .2 + .145 * k), .28)
+    sea(at('over'), end('over'), .3)
+    m.fx(m.whoosh(1.2, 400, 3500), at('over', 1.5), .5)
+    # up again
+    for k in range(3):
+        m.fx(m.boom(1.6, 46), at('again', 1.85 + .5 * k), .8)
+    m.fx(m.rush(1.6, 300, 1800), at('nine_ft', .4), .4)
+    for k in range(13):
+        m.fx(m.knock(100 + 12 * (k % 4)), at('more', .2 + .16 * k), .55)
+    for k in range(9):
+        m.fx(m.knock(84), at('runway', 1.45 + .30 * k), .7)
+    hum(at('landing'), at('landing', 1.4), .5, 130)
+    m.fx(m.rush(2., 300, 3800), at('landing', 1.3), .7)
+    m.fx(m.whoosh(.35, 1800, 7000), at('landing', 2.65), .7)
+    m.fx(m.tick(900), at('card', 2.9), .6)
+    sea(at('study'), end('nothing'), .32)
+    m.fx(m.boom(3., 32), at('study', 3.6), .6)
+    m.fx(m.crowd(1.8), at('nobody'), .4)
+    for k in range(6):
+        m.fx(m.clank(420 + 60 * (k % 3)), at('nobody', .1 + .24 * k), .35, (-1) ** k * .5)
+    for k in range(6):
+        m.fx(m.knock(110 + 10 * (k % 2)), at('someone', .5 + .72 * k), .6)
+    m.fx(m.crowd(3.), at('passengers'), .5)
+    hum(at('bag'), end('bag'), .3, 150)
+    m.fx(m.ping(84, 1.2), at('bag', 1.2), .4)
+    sea(at('end'), m.seconds, .3)
+    m.fx(m.tick(480), at('end', 2.6), .8)
+    m.fx(m.groan(1.6, 46, 38), at('end', 2.5), .4)

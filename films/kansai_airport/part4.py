@@ -126,7 +126,7 @@ def mile(f, i):
     u = f.since(i)
     wash(f, 'day', -.02)
     go = mix(0, 260, cl(u / 3.4))
-    cam = Cam((-2990 + go, TERM + 128, 15 + 3 * u), (-1500 + go, TERM + 40, 62), 58, (W / 2, 600))
+    cam = Cam((-3330 + go, TERM + 330, 190 + 14 * u), (-1900 + go, TERM + 70, 40), 46, (W / 2, 560))
     st = Stage(f, cam)
     sun(st.p, 1500, 330, 84)
     mist(f, [(1500, 420, 620, 3, 30, 3)], CREAM, .9, 12)
@@ -221,7 +221,7 @@ def ten(f, i):
     k = ss((u - .9) / 1.9)
     z = math.exp(mix(math.log(.30), math.log(.0138), ss((u - .35) / 1.9)))
     R = 26900.
-    f.view(0, (-R + 500) * (1 - (z - .0138) / (.30 - .0138)) ** 6, z, mid=mix(560, 535, ss((u - .35) / 1.9)))
+    f.view(0, 500 - (535 - mix(520, 164, ss((u - .35) / 1.9))) / z, z, mid=535)
     wash(f, 'dawn', .12)
     with f.world() as p:
         q = p.unit
@@ -562,7 +562,7 @@ def car(p, x, y, s, flat=0., up=0., tone=RED):
 def tire(f, i):
     u = f.since(i)
     wash(f, 'dusk', -.1)
-    f.view(0, 0, 1)
+    f.view(0, -110, 1)
     up = ss((u - .5) / 1.3) + .03 * math.sin(f.t * 9) * (u < 1.8)
     with f.world() as p:
         sun(p, 520, 10, 150, '#e8633c')
@@ -814,9 +814,9 @@ def four(f, i):
             t0 = .2 + .35 * q
             jack(p, x, base - 30, 1.42, up / 1.42 * 1.0, f.t, 1)
         man(p, -740, base - 90, 560, 1, 1, helmet=OCHRE, arms=((-16, 18), (-98, -104)))
-        p.box(-620, base + 150, -500, base + 270, CREAM, edge=INK, ew=6, r=8)                     # gauge in his hand
+        p.box(-620, base + 330, -500, base + 450, CREAM, edge=INK, ew=6, r=8)                     # gauge in his hand
         a = math.radians(210 - 200 * ss((u - 1.9) / 1.8))
-        p.line([(-560, base + 196), (-560 + 44 * math.cos(a), base + 196 + 44 * math.sin(a))], RED, 8)
+        p.line([(-560, base + 376), (-560 + 44 * math.cos(a), base + 376 + 44 * math.sin(a))], RED, 8)
         for s in (-1, 1):
             yy = y + 250 + 9 * math.sin(f.t * 6)
             p.poly([(s * 250 - 22, yy), (s * 250 + 22, yy), (s * 250 + 22, yy + 60), (s * 250 + 52, yy + 60), (s * 250, yy + 126), (s * 250 - 52, yy + 60), (s * 250 - 22, yy + 60)], RED, ss((u - 2.0) / .3), edge=CREAM, ew=5)
@@ -869,9 +869,11 @@ def gap(f, i):
         p.poly([(650, y), (600, y + 24), (600, y - 24)], RED, edge=INK, ew=4) if False else None
         p.line([(620, y), (812, y)], RED, 8)
         p.line([(620, -130), (812, -130)], RED, 8)
-    f.label('1', *(770, -130 + 8 * 39.4 - 22), 60, INK, 1)
-    f.label('0', *(770, -130 - 24), 60, INK, 1)
-    note(f, 'LESS THAN 1/2 INCH', 1420, 190, 62, f.k(i, 1.2, .3), CREAM, RED)
+    if not f.clean:
+        for n_, q in (('0', 0), ('1', 8)):
+            a, b = f.px(776, -130 + q * 39.4)
+            f.s.text(n_, a, b + 20, 60, col(INK)[:3], 1, outline=0, shadow=False)
+    note(f, '3/8 INCH', 290, 200, 76, f.k(i, 1.2, .3), CREAM, RED)
 
 
 def plate(f, i):
@@ -893,8 +895,7 @@ def upstairs(f, i):
     wash(f, 'night')
     f.view(0, 0, 1)
     up = 9 * ss((u - .5) / 1.4)
-    with f.world() as p:
-        stars(f, 40, 3, .3)
+    if True:
         with f.world() as p:
             p.box(-1100, 60 + up, 1100, 620, '#22395a')
             for q in range(7):
@@ -968,9 +969,9 @@ def folds(f, i):
         top = -400 + 9 * 74
         p.box(x0 - 40, top + 24, x0 + 0, 330 + lift, GREY, edge=INK, ew=6)                               # a skirt that hides the gap
         p.box(x1 + 0, top + 24, x1 + 40, 330 + lift, GREY, edge=INK, ew=6)
-        p.line([(1000 - 60, top), (1000 - 60, 330 + lift)], RED, 9)
+        p.line([(898, top), (898, 330 + lift)], RED, 9)
         for y in (top, 330 + lift):
-            p.line([(1000 - 90, y), (1000 - 30, y)], RED, 9)
+            p.line([(872, y), (924, y)], RED, 9)
         man(p, 480, -560, 470, 1, 1, helmet=OCHRE, arms=((82, 92), (-98, -104)))
 
 
@@ -985,7 +986,7 @@ def deck94(f, i):
         bars(p, -620 + 14 * f.t, 250, 620, CREAM, 3, 4, 34, .95)
         bars(p, 660 - 12 * f.t, 300, 520, CREAM, 6, 3, 32, .95)
         far_terminal(p, -980, -220, -130, 130, .4, PALE)
-        p.box(-1100, -400, 1100, -130, LEAF, edge=INK, ew=5)
+        p.box(-1100, -800, 1100, -130, LEAF, edge=INK, ew=5)
         p.poly([(-120, -130), (120, -130), (900, -700), (-900, -700)], '#4a5560', edge=INK, ew=6)
         for q in range(7):
             v = ((q + f.t * 1.2) / 7) % 1
@@ -1020,7 +1021,7 @@ def under32(f, i):
     u = f.since(i)
     k = ss((u - .5) / 2.3)
     top = 14.
-    f.view(mix(0, 16, k), mix(10, -54, k), math.exp(mix(math.log(24), math.log(7.0), k)))
+    f.view(mix(0, 16, k), mix(10, -49, k), math.exp(mix(math.log(24), math.log(7.0), k)))
     wash(f, 'dawn', -.02)
     d = 32.
     with f.world() as p:
@@ -1058,7 +1059,7 @@ def twenty(f, i):
     v = ss((u - .1 - n * seg) / .25)
     skies = [[(0, '#7fb0c4'), (.5, ICE), (1, '#f5cfc4')], 'day', [(0, '#5a6f8e'), (.5, '#e8b48a'), (1, '#d9793f')], [(0, '#5d6c7c'), (.5, '#a9b6b8'), (1, '#dfe4de')]]
     wash(f, skies[n])
-    f.view(0, 0, mix(1.0, 1.06, ss(u / 4)))
+    f.view(0, -120, mix(1.0, 1.06, ss(u / 4)))
     drop = 232 * cl((u - .1) / 3.1)                                                                    # 20 inches, he is 70
     g = -330
     with f.world() as p:
@@ -1073,9 +1074,12 @@ def twenty(f, i):
                     a, b = x + 230 * math.cos(q * 2.4) * (q / 15) ** .5, g - drop + 590 + 120 * math.sin(q * 2.4) * (q / 15) ** .5
                     p.disc(a + 4 * math.sin(f.t * 2 + q), b, 74, (('#f3b6b4', '#f7cdc6'), (PINE, MOSS), (RED, OCHRE))[n][q % 2], edge=INK, ew=5)
             else:
-                for q in range(5):
-                    p.line([(x - 100 + 50 * q, g - drop + 530), (x - 150 + 76 * q, g - drop + 640)], BARK, 10)
-                    p.line([(x - 104 + 50 * q, g - drop + 540), (x - 154 + 76 * q, g - drop + 648)], CREAM, 7)
+                for a_ in (x - 105, x + 133):
+                    for q in range(4):
+                        e_ = (a_ - 84 + 56 * q, g - drop + 640 + 26 * (q % 2))
+                        p.line([(a_, g - drop + 520), e_], INK, 15)
+                        p.line([(a_, g - drop + 520), e_], BARK, 9)
+                        p.line([(mix(a_, e_[0], .3) - 4, g - drop + 566), (e_[0] - 3, e_[1] + 6)], CREAM, 6)
         p.poly(curve([(-1100, g - drop + 10), (-400, g - drop), (200, g - drop + 4), (1100, g - drop - 6)], 8, False) + [(1100, -1200), (-1100, -1200)], ('#a9b878', MOSS, '#b98a4c', FOAM)[n], edge=INK, ew=7)
         px = 250                                                                                           # the post that stays
         p.box(px - 24, -900, px + 24, 470, CREAM, edge=INK, ew=7)
@@ -1088,7 +1092,7 @@ def twenty(f, i):
         yy = g - drop
         p.line([(px + 120, g), (px + 120, yy)], RED, 11)
         p.poly([(px + 120, yy), (px + 96, yy + 40), (px + 144, yy + 40)], RED) if drop > 50 else None
-        for a, b, c in np.random.default_rng(6).random((42, 3)):                                            # petals, leaves, snow
+        for a, b, c in np.random.default_rng(6).random((42 if n != 1 else 0, 3)):                           # petals, leaves, snow
             w = (a + f.t * (.16 + .1 * c)) % 1
             x, y = -1000 + 2000 * b + 90 * math.sin(f.t * 1.4 + 9 * c), 560 - 1150 * w
             p.disc(x, y, (11, .01, 13, 10)[n], ('#f3b6b4', CREAM, RED, FOAM)[n], edge=INK, ew=3)
