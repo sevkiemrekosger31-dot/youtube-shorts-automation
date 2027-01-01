@@ -31,10 +31,10 @@ def hook(f, i):
     u = f.t
     wash(f, 'storm')
     mist(f, [(300, 130, 700, 4, 46, 1), (1200, 230, 900, 5, 40, 2), (700, 330, 800, 3, 34, 6)], '#2b3f55', .8, 60)
+    lives = [((u + 1.66) / 4.2 + j * .5) % 1 for j in (0, 1)]                       # two waves take turns, without a seam
     sink = 13 * ss((u - 2.25) / 1.3)
     f.view(mix(6, 16, ss(u / 3)), mix(46, 36, ss((u - 1.9) / 1.6)), mix(6.6, 5.5, ss((u - 1.7) / 1.9)))
-    f.shake(5 * max(0, 1 - abs((u % 2.5) - 1.5) * 1.6) + 3 * ss((u - 2.2) / .3) * (1 - ss((u - 3.5) / .4)))
-    k = .40 + .60 * cl(((u + .2) % 2.6) / 2.0)
+    f.shake(5 * sum(max(0, 1 - abs(v - .66) * 9) for v in lives) + 3 * ss((u - 2.2) / .3) * (1 - ss((u - 3.5) / .4)))
     with f.world() as p:
         row(p, -220, 220, 26, -80, u, '#4f7488', 6, 80, 2.2)
         with p.at(0, -sink):
@@ -52,10 +52,14 @@ def hook(f, i):
             x = -30 + ((a * 41 + u * 60) % 290)
         row(p, -30, 260, 13.4 - sink * .3, 9 - sink, u, BLUE, 2.2, 34, 5., stripes=1, lw=3)
         with p.clip([(-320, -220), (-37, -220), (-37, 9 - sink), (320, 9 - sink), (320, 320), (-320, 320)]):
-            breaker(p, -92 + 10 * k, -8, 104, u, k)
+            for j, v in sorted(enumerate(lives), key=lambda q: q[1]):
+                h = 104 * ss(v / .30) * (1 - ss((v - .74) / .22))
+                if h > 4:
+                    breaker(p, mix(-215, -84, ss(v / .62)), -8 - 10 * ss((v - .74) / .22), h, u + 3 * j, .10 + .90 * cl((v - .17) / .50), seed=j)
         row(p, -260, -44, -2, -150, u, PRUS, 8, 70, 2.4)
         pile(p, -86, -46, lambda x: mix(-34, 12, (x + 86) / 40) - sink, 11, 4, base=-44 - sink)
-        splash(p, 6, 12, 58, cl(((u + .2) % 2.6 - 1.25) / 1.3), 3, 1.6)
+        for j, v in enumerate(lives):
+            splash(p, 8, 12 - sink * .5, 58, cl((v - .58) / .32), 3 + j, 1.6)
         if sink > 0:
             for x in (60, 150):
                 y = -19 - 2 * math.sin(u * 6)

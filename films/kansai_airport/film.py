@@ -266,7 +266,7 @@ def sound(m):
     end = lambda key: m.q[S(key) + 1][0] if S(key) + 1 < len(m.q) else m.seconds
     # the storm
     wind(0, end('tanker'), .42)
-    for d in (1.1, 3.7):
+    for d in (1.05, 3.15):
         m.fx(m.boom(2.2, 38), d, .9)
         m.fx(m.rush(1.6, 500, 5000), d, .5)
     m.fx(m.groan(1.8, 60, 40), at('hook', 2.1), .8)
@@ -335,7 +335,7 @@ def sound(m):
     m.fx(m.rumble(1.4, 200), at('blocks', .7), .7)
     for k in range(12):
         m.fx(m.knock(110 + 12 * (k % 4)), at('blocks', 2.1 + .15 * k), .6)
-    m.fx(m.rush(1.8, 400, 4500), at('legs', .5), .7)
+    m.fx(m.rush(1.8, 400, 4500), at('legs', .9), .7)
     m.fx(m.whoosh(2., 300, 2200), at('ring', .2), .35)
     for k in (.25, .95, 1.6):
         m.fx(m.explosion(2.2), at('dig', k), .7)

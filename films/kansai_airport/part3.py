@@ -104,14 +104,14 @@ def legs(f, i):
     """A wave walks into the blocks and is taken apart."""
     u = f.since(i)
     wash(f, 'grey')
-    v = (u / 2.7) % 1
+    v = ((u + .35) / 3.1) % 1
     f.view(0, 30, 7.4)
     with f.world() as p:
         row(p, -150, 150, 24, -80, f.t, '#6f97a3', 4, 60, 1.6)
         k = .30 + .55 * cl(v * 1.5)
         fade = 1 - ss((v - .52) / .16)
         if fade > .02:
-            breaker(p, -96 + 62 * v, -14, 74 * (.35 + .65 * fade), f.t, k, body=PRUS, foam=fade)
+            breaker(p, mix(-190, -62, ss(v / .5)), -14, 74 * (.30 + .70 * fade) * ss((v + .06) / .28), f.t, k, body=PRUS, foam=fade)
         g = lambda x: 12 + 50 * ss((x + 30) / 120)
         pile(p, -36, 150, g, 17, 5, STONE, -40)
         for q, (x, y) in enumerate(((-26, 12), (-6, 22), (14, 30), (34, 40), (-34, -6), (4, 2), (28, 14))):   # many small, harmless pieces
