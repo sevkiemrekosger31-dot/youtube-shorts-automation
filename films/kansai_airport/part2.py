@@ -610,10 +610,10 @@ def fill(f, i):
                     p.poly([(x, y + 1.8), (x - 1.1, y), (x + 1.1, y)], CREAM, math.sin(math.pi * v), edge=INK, ew=.12)
     with f.world() as p:                                                            # the first water finds the sand
         w = ss((u - 1.9) / .5)
-        for n in range(26):
-            v = (f.t * .55 + n * .283) % 1
+        for n, (ra, rb) in enumerate(np.random.default_rng(31).random((34, 2))):
+            v = (f.t * .55 + ra) % 1
             d = 1 if n % 2 else -1
-            p.disc(d * mix(7.2, 1.2, v), -11 + 22 * ((n * 7 % 26) / 26) + .2 * math.sin(f.t * 3 + n), .30, BLUE, w * math.sin(math.pi * v) ** .6, edge=INK, ew=.07)
+            p.disc(d * mix(7.2, 1.2, v), -11 + 22 * rb + .2 * math.sin(f.t * 3 + n), .30, BLUE, w * math.sin(math.pi * v) ** .6, edge=INK, ew=.07)
     big(f, i, 'SAND IN' if u < 1.3 else 'PIPE OUT', 250, 150, CREAM)
 
 
