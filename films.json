@@ -21,9 +21,12 @@
  },
  {
   "film": "hong_kong_macao_bridge",
-  "status": "reserved",
+  "status": "scheduled",
   "day": "2027-01-01",
   "run": "53168479457",
-  "title": "Why This Ocean Bridge Dives Underwater"
+  "title": "Why This Ocean Bridge Dives Underwater",
+  "video_id": "sSWHdL5DulU",
+  "publish_at": "2027-01-01T19:00:00Z",
+  "uploaded": "2027-01-01T16:56:43Z"
  }
 ]
