@@ -606,5 +606,23 @@
     "publish_at": "2027-01-02T13:00:00Z",
     "confirmed": true,
     "description_confirmed": true
+  },
+  {
+    "series": "kv-doc",
+    "slot": "2027-01-02-19",
+    "run": "53178398502",
+    "theme": "Big Ben · big ben runs on pennies",
+    "title": "A Pile of Old Pennies Keeps Big Ben on Time",
+    "plot": "The Great Clock of Westminster weighs about five tonnes, and it is corrected with pocket change. One pre-decimal penny on the pendulum makes it gain two-fifths of a second a day. This Short tries three wrong answers first, then shows why the coin works and what the clock mechanics did in August 2015. The model is squat and simplified; the pendulum is drawn larger than it is compared with the tower.",
+    "last": "Take a penny off.",
+    "opening": "How do you make Big Ben run a little faster?",
+    "status": "reserved",
+    "drawn": "big-ben-runs-on-pennies",
+    "world": "cardboard model",
+    "telling": "three wrong answers",
+    "kind": "clock tower",
+    "country": "britain",
+    "opening_shape": "question",
+    "ending_kind": "instruction"
   }
 ]
