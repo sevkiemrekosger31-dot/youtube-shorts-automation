@@ -108,7 +108,7 @@ ROWS = [
     ('belt', 'When it gets too shallow for ships,|*conveyor belts* take over.', None, .22),
     ('yards', 'All together, it\'s more than|*230 million* cubic yards.', 'All together, it\'s more than two hundred thirty million cubic yards.', .22),
     ('earth', 'Load that on dump trucks, and the line|goes around the *Earth.* Four *times.*', None, .28),
-    ('island', 'And out of the water|comes an *island.*', None, .60),
+    ('island', 'And out of the water|comes an *island.*', None, 1.2),
     # --- the wrong number ---
     ('works', 'At first, everything goes to *plan.*|The straws *drink.* The soft clay *shrinks.*', None, .22),
     ('stopped', 'In less than a year, that layer is *done.*|It stops *moving.*', None, .30),
@@ -204,6 +204,10 @@ SHOTS = _shots()
 
 def draw(f):
     from films.kansai_airport import press
+    caps = f.scene.caps                                  # one caption at a time: with paper slips even a single double frame shows
+    if not getattr(f.scene, 'tidy', False):
+        f.scene.caps = [(a, min(b, caps[n + 1][0]) if n + 1 < len(caps) else b, text) for n, (a, b, text) in enumerate(caps)]
+        f.scene.tidy = True
     i = f.i
     fn, first = shot_of(S, SHOTS, i)
     fn(f, first)
@@ -226,13 +230,13 @@ def cover(f):
     with f.world() as p:
         sun(p, 480, 90, 420)
         row(p, -1000, 1000, -210, -700, 1.2, '#4f93ae', 16, 300, 1, lw=6)
-        with p.at(440, -262, -14):
+        with p.at(430, -236, -14):
             body = [(-520, -60), (560, -60), (560, -560), (-520, -560)]
             p.poly(body, '#8a5a3c', edge=INK, ew=12)
             with p.clip(body):
                 band(p, -520, 560, -100, -560, '#8a5a3c', 'rock', 5, n=70, size=4, line=False)
             p.box(-520, -100, 560, -52, '#3c4854', edge=INK, ew=12)
-            jet(p, 10, -56, 3.9, 1, tail=PRUS)
+            jet(p, 0, -56, 4.5, 1, tail=PRUS)
         row(p, -1000, 1000, -330, -800, 2.2, BLUE, 30, 420, 1, lw=9)
         breaker(p, -700, -470, 850, 2.0, .47, body=PRUS, seed=3)
         row(p, -1000, 1000, -440, -900, 3.1, DEEP, 32, 380, 1, lw=9)
@@ -298,7 +302,7 @@ def sound(m):
     m.fx(m.rush(1.2, 300, 2500), at('clay', .0), .5)
     m.fx(m.boom(1.4, 60), at('clay', .95), .5)
     for k in range(9):
-        m.fx(m.tick(900 + 90 * k), at('wet', .9 + .17 * k), .22)
+        m.fx(m.tick(900 + 90 * k), at('wet', .55 + .15 * k), .22)
     m.fx(m.ping(79), at('you', .9), .3)
     m.fx(m.rush(1.9, 700, 5000), at('sponge', .6), .5)
     hum(at('shrink', .3), end('shrink'), .5, 110)
@@ -321,7 +325,7 @@ def sound(m):
     for k in range(22):
         m.fx(m.tick(700 + 40 * (k % 8)), at('grid', .15 + .13 * k), .3, (k % 5 - 2) * .35)
     for k in range(20):
-        m.fx(m.tick(1100 + 30 * k), at('million', .1 + .085 * k), .22)
+        m.fx(m.tick(1100 + 30 * k), at('million', .05 + .055 * k), .22)
     for k in range(14):
         m.fx(m.knock(170 + 10 * (k % 4)), at('japan', .15 + .17 * k), .3)
     # mountains
@@ -353,7 +357,7 @@ def sound(m):
         m.fx(m.whoosh(.7, 400, 4000), at('earth', .9 + .62 * k), .3)
     m.fx(m.rumble(3., 90), at('island', .1), 1.)
     m.fx(m.rush(3., 400, 4500), at('island', .3), .5)
-    m.fx(m.boom(2.6, 32), at('island', 2.4), .8)
+    m.fx(m.boom(2.6, 32), at('island', 1.9), .8)
     # the number
     m.fx(m.rush(2.6, 700, 4000), at('works', 1.2), .25)
     m.fx(m.knock(150), at('stopped', 2.1), 1.)
@@ -372,7 +376,7 @@ def sound(m):
         m.fx(m.boom(1.6, 42), at('heavier', .75 + 1.0 * k), .9)
     hum(at('anyway'), end('anyway'), .7)
     for k in range(5):
-        m.fx(m.whoosh(.4, 900, 6000), at('slips', .3 + .36 * k), .3, .4)
+        m.fx(m.whoosh(.4, 900, 6000), at('slips', .2 + .27 * k), .3, .4)
     m.fx(m.rush(3.0, 1500, 6000), at('longest', .5), .14)
     m.fx(m.boom(2.6, 40), at('longest', 2.1), .6)
     # the glider
@@ -391,8 +395,8 @@ def sound(m):
         m.fx(m.clank(380), at('workers', .2 + .4 * k), .3, (-1) ** k * .5)
     m.fx(m.rumble(1.8, 150), at('basement', .7), .8)
     m.fx(m.groan(2.8, 58, 46), at('speeds', .3), .6)
-    m.fx(m.groan(1.3, 90, 130), at('bend', 1.5), .7)
-    m.fx(m.crack(), at('bend', 2.75), 1.)
+    m.fx(m.groan(1.1, 90, 130), at('bend', 1.05), .7)
+    m.fx(m.crack(), at('bend', 2.15), 1.)
     m.fx(m.rumble(2.8, 260), at('ore', 1.2), .8)
     m.fx(m.clank(300), at('notenough', .6), .4)
     # jacks
@@ -417,7 +421,7 @@ def sound(m):
     m.fx(m.crowd(3.2), at('opens', .4), .5)
     m.fx(m.whoosh(2.2, 200, 1400, False), at('under32', .5), .5)
     for k in range(4):
-        m.fx(m.bell(1.4, 523), at('twenty', .15 + .775 * k), .22)
+        m.fx(m.bell(1.4, 523), at('twenty', .15 + .675 * k), .22)
     # the earthquake
     m.fx(m.rumble(3.6, 60), at('quake', .8), 1.6)
     m.fx(m.explosion(3.), at('quake', .95), .8)
@@ -482,3 +486,14 @@ def sound(m):
     sea(at('end'), m.seconds, .3)
     m.fx(m.tick(480), at('end', 2.6), .8)
     m.fx(m.groan(1.6, 46, 38), at('end', 2.5), .4)
+    # the narrator always stays clear: under a spoken line no noise may be louder than this
+    import numpy as np
+    from scipy.ndimage import gaussian_filter1d
+    rate, step = 48000, 480
+    env = np.ones(len(m.effects) // step + 2, np.float32)
+    for a, b in m.q:
+        loud = float(np.sqrt((m.effects[int(a * rate):int(b * rate)] ** 2).mean()))
+        if loud > .25:
+            env[max(0, int((a - .12) * rate / step)):int((b + .12) * rate / step)] = .25 / loud
+    env = gaussian_filter1d(env, 9)
+    m.effects *= np.interp(np.arange(len(m.effects)) / step, np.arange(len(env)), env).astype(np.float32)[:, None]

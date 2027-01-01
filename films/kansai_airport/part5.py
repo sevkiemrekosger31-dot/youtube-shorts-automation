@@ -120,7 +120,7 @@ def near(f, i):
 def sway(f, i):
     """The glass front racks from side to side. The panes turn in their rubber."""
     u = f.since(i)
-    a = .145 * math.sin(u * 5.2) * (1 - .55 * ss((u - 2.0) / 1.4))
+    a = .19 * math.sin(u * 4.7) * (1 - .5 * ss((u - 2.0) / 1.2))
     wash(f, 'dawn', -.06)
     f.view(0, 0, 1)
     f.shake(7 * (1 - ss((u - 2) / 1.2)))
@@ -720,23 +720,17 @@ def again(f, i):
     with f.world() as p:
         sun(p, 560, 210, 120)
         row(p, -1100, 1100, -170, -900, f.t, PALE, 8, 240, 1.1)
-        labels = []
-        for q in range(4):
-            v = cl(n - q + 1) if q else 1
-            if v <= 0:
-                continue
-            y = -330 + q * 150 + (1 - eo(v)) * 560
-            w = 560 - 44 * q
+        rise = 150 * (math.floor(n) + eo(n - math.floor(n)) if n < 3 else 3)                # new layers push the old ones up
+        for q in range(3, -1, -1):
+            y = -330 + rise - 150 * q
+            w = 430 + 44 * q
             p.box(-w - 120, y, w - 120, y + 150, (STONE, mix_hex(STONE, CREAM, .5), OCHRE, RED)[q], edge=INK, ew=8)
-            for e in range(-3, 4):
+            for e in range(-4, 5):
                 x = e * 150 + (q % 2) * 70 - 120
                 if abs(x + 120) < w - 30:
                     p.line([(x, y), (x, y + 150)], INK, 5, .6)
-        top = -330 + 150 * (1 + math.floor(n)) + (150 * 0)
-        hgt = -330 + 150 * (1 + sum(1 for q in range(1, 4) if n - q + 1 >= .98))
         for q, x in enumerate((-430, -250, 30, 160)):
-            hop = 40 * abs(math.sin(f.t * 5 + q)) * (0 < n < 3)
-            man(p, x, hgt + hop, 210, q, 1 if q % 2 else -1, helmet=(OCHRE, CREAM, RED, OCHRE)[q], arms=((84 + 8 * math.sin(f.t * 7 + q), 90), (80, 88)))
+            man(p, x, -180 + rise, 210, q, 1 if q % 2 else -1, helmet=(OCHRE, CREAM, RED, OCHRE)[q], arms=((84 + 8 * math.sin(f.t * 7 + q), 90), (80, 88)))
         for x, s in ((-880, 1), (780, -1)):
             crane(p, x, -420, 760, 330, None, face=s, drop=.3, t=f.t, tone=PINE)
         row(p, -1100, 1100, -300, -900, f.t, BLUE, 13, 260, 1.5)

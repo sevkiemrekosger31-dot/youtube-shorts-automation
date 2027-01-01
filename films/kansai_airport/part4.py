@@ -84,7 +84,7 @@ def glider(f, i):
     """A glider comes down and becomes a building. From above."""
     u = f.since(i)
     f.img[:] = bgr(PRUS)
-    k, m = ss(u / 1.7), ss((u - 1.9) / 1.0)
+    k, m = ss(u / 1.15), ss((u - 1.25) / .75)
     f.view(0, 0, mix(1.16, 1.0, ss(u / 3.5)), mid=H / 2 - 30)
     with f.world() as p:
         ripples(p, -1000, 1000, -600, 600, f.t, 60, PALE, 4, .5, 60)
@@ -116,7 +116,7 @@ def glider(f, i):
                 p.line([(x, 14 - .012 * abs(x)), (x, -w + .012 * abs(x) * (w < 30))], INK, 2.6, m)
             p.line([(-770, 0), (770, 0)], INK, 3, m)
         for q in range(-8, 9):                                                            # planes come to the wing
-            v = ss((u - 2.6 - .05 * abs(q)) / .6)
+            v = ss((u - 1.85 - .03 * abs(q)) / .5)
             if v > 0 and abs(q) > 0:
                 jet_top(p, q * 88, mix(260, 84, v), .36, -90, (RED, PRUS, PINE, OCHRE)[q % 4])
 
@@ -126,7 +126,7 @@ def mile(f, i):
     u = f.since(i)
     wash(f, 'day', -.02)
     go = mix(0, 260, cl(u / 3.4))
-    cam = Cam((-3330 + go, TERM + 330, 190 + 14 * u), (-1900 + go, TERM + 70, 40), 46, (W / 2, 560))
+    cam = Cam((-3330 + go, TERM + 330, 190 + 14 * u), (-1900 + go, TERM + 50, 30), 35, (W / 2, 600))
     st = Stage(f, cam)
     sun(st.p, 1500, 330, 84)
     mist(f, [(1500, 420, 620, 3, 30, 3)], CREAM, .9, 12)
@@ -247,6 +247,10 @@ def ten(f, i):
             if min(a, 2 * math.pi - a) < math.pi * k:
                 x, y = R * math.sin(a), -R + 500 + R * math.cos(a)
                 p.line([(x * .985, (y + R - 500) * .985 - R + 500), (x * 1.015, (y + R - 500) * 1.015 - R + 500)], INK, q * 3)
+        for n in range(3):                                                                  # sparks that run around it
+            a = (f.t * 1.7 + n * 2.1) % (2 * math.pi)
+            if min(a, 2 * math.pi - a) < math.pi * k:
+                p.disc(R * math.sin(a), -R + 500 + R * math.cos(a), q * 15, GOLD, edge=INK, ew=q * 4)
         a = 2790 / R
         pts = arc(-a, a, 20)
         p.line(pts, INK, max(q * 30, 300))
@@ -296,6 +300,10 @@ def same(f, i):
             y = base(x) + 52
             man(p, x, y, 190, q, 1 if q % 2 else -1, helmet=(OCHRE, CREAM, RED, OCHRE)[q], arms=((-20 + 24 * math.sin(f.t * 7 + q), -40), (-60, -20)), lean=8)
             p.line([(x, y + 110), (x - 130, 700)], INK, 4)
+    with f.world() as p:                                                                # the light slides over the steel
+        x = -1500 + (u * 760) % 3200
+        for d, w, a in ((0, 150, .22), (190, 50, .28)):
+            p.poly([(x + d, -620), (x + d + w, -620), (x + d + w + 420, 210 - 360 * ((x + d + 300) / 1000) ** 2), (x + d + 420, 210 - 360 * ((x + d + 300) / 1000) ** 2)], FOAM, a)
     c = int(np.interp(u, [1.6, 3.6], [0, 82000]) // 1000 * 1000)
     if c:
         note(f, f'{c:,} PANELS', 380, 190, 80, 1, CREAM, RED)
@@ -361,7 +369,7 @@ def basement(f, i):
                 p.box(x - 2, -30, x + 2, -2, GREY, edge=INK, ew=.8)
         hall(p, f.t)
         # the drawer: out to the right and up on a hook
-        dx, dy = 420 * k ** 1.3, 74 * ss(k * 1.2)
+        dx, dy = 420 * k ** 1.3 + 9 * k * math.sin(f.t * 1.8), 74 * ss(k * 1.2) + 4 * k * math.sin(f.t * 2.3)
         q = [(-170 + dx, -2 + dy), (170 + dx, -2 + dy), (170 + dx, -30 + dy), (-170 + dx, -30 + dy)]
         if k < .02:
             p.line(hole + hole[:1], RED, 3, ss((u - .2) / .3), dash=[9, 6])
@@ -435,8 +443,8 @@ def bend(f, i):
     wash(f, 'dawn', -.05)
     f.view(0, 0, 1)
     down = ss(u / 1.2)
-    k = ss((u - 1.5) / 1.1)
-    snap = u - 2.75
+    k = ss((u - 1.05) / 1.0)
+    snap = u - 2.15
     y0 = mix(190, 60, down)
     b = 190 * k if snap < 0 else 190 + 60 * eo(snap * 2)
     dip = (lambda s: b * (1 - s * s) * .9) if snap < 0 else (lambda s: b * (1 - abs(s)) * 1.15 - 60)
@@ -462,8 +470,8 @@ def bend(f, i):
             p.line([(s * 790, y - 62), (s * 640, y - 74)], INK, 62)
             p.line([(s * 790, y - 62), (s * 640, y - 74)], SKIN, 48)
             p.poly([(s * 930, y - 110), (s * 1000, y + 92), (s * 1300, y + 60), (s * 1300, y - 230)], (PRUS, RED)[s > 0], edge=INK, ew=7)
-    note(f, 'SINK: FINE', 960, 150, 66, ss((u - .2) / .3) * (1 - ss((u - 1.4) / .2)), CREAM, PINE)
-    note(f, 'BEND: NEVER', 960, 150, 76, ss((u - 1.7) / .3), CREAM, RED)
+    note(f, 'SINK: FINE', 960, 150, 66, ss((u - .1) / .25) * (1 - ss((u - 1.05) / .15)), CREAM, PINE)
+    note(f, 'BEND: NEVER', 960, 150, 76, ss((u - 1.25) / .25), CREAM, RED)
 
 
 def ore(f, i):
@@ -679,7 +687,8 @@ def tube(f, i):
             p.disc(mix(xl + 40, xr - 40, v), -310 + 7 * math.sin(f.t * 3 + n), 7, ICE, edge=INK, ew=2)
         g = ss((u - 1.5) / .6)
         p.line([(-520, lev), (mix(-520, 520, g), lev)], RED, 7, 1, dash=[24, 16])
-        man(p, 0, -560, 560, 1, 1, helmet=OCHRE, arms=((12, 34), (-98, -104)))
+        man(p, 0, -560, 560, 1, 1, helmet=OCHRE, arms=((12 + 14 * math.sin(f.t * 2.2), 34 + 10 * math.sin(f.t * 2.2)), (-98, -104)))
+        p.lamp(-180 + 30 * math.sin(f.t * .9), 330, 560, '#fff0c0', .34 + .05 * math.sin(f.t * 7))
         if d > 3:
             x = 720
             p.line([(x, 60), (x, 60 - d)], RED, 9)
@@ -1054,13 +1063,13 @@ def under32(f, i):
 def twenty(f, i):
     """One year, four seasons, and a man who goes down to his knees."""
     u = f.since(i)
-    seg = 3.1 / 4
+    seg = 2.7 / 4
     n = min(3, int(max(0, u - .1) / seg))
     v = ss((u - .1 - n * seg) / .25)
     skies = [[(0, '#7fb0c4'), (.5, ICE), (1, '#f5cfc4')], 'day', [(0, '#5a6f8e'), (.5, '#e8b48a'), (1, '#d9793f')], [(0, '#5d6c7c'), (.5, '#a9b6b8'), (1, '#dfe4de')]]
     wash(f, skies[n])
     f.view(0, -120, mix(1.0, 1.06, ss(u / 4)))
-    drop = 232 * cl((u - .1) / 3.1)                                                                    # 20 inches, he is 70
+    drop = 232 * cl((u - .1) / 2.7)                                                                    # 20 inches, he is 70
     g = -330
     with f.world() as p:
         sun(p, 560, 250, 84, RED if n != 3 else '#e08c6a')

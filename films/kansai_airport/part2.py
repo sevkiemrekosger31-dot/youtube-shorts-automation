@@ -70,9 +70,9 @@ def sixty(f, i):
                 p.line([(x + e * .9, FLOOR), (x + e * .9 + .8 * math.sin(f.t * 1.3 + q + e), FLOOR + h * (1 - .2 * e))], PINE, .7)
         staff(p, 62, 0, FLOOR, 0, 1, 5)
         g = mix(0, FLOOR, ss((u - .5) / 2.0))
-        p.poly([(66, g), (72, g + 2.6), (72, g + 1), (80, g + 1), (80, g - 1), (72, g - 1), (72, g - 2.6)], RED, edge=CREAM, ew=.35)
-    x, y = f.px(81, g)
-    note(f, f'{-g:.0f} FEET', x + 20, cl(y, 190, 860), 76, ss(u / .3), CREAM, RED, 'l' if x < 1500 else 'r')
+        p.poly([(58, g), (52, g + 2.6), (52, g + 1), (44, g + 1), (44, g - 1), (52, g - 1), (52, g - 2.6)], RED, edge=CREAM, ew=.35)
+    x, y = f.px(43, g)
+    note(f, f'{-g:.0f} FEET', x - 20, cl(y, 190, 860), 76, ss(u / .3), CREAM, RED, 'r')
 
 
 def floor(f, i):
@@ -182,7 +182,7 @@ def jar(p, x, y, w, h, mixk, t, level=.94):
 def wet(f, i):
     u = f.since(i)
     wash(f, 'room')
-    k = ss((u - .9) / 1.6)
+    k = ss((u - .55) / 1.35)
     f.view(0, 0, mix(1.0, 1.08, ss(u / 3)))
     with f.world() as p:
         for x in (-760, -520, 620, 800):                                          # shelf with other jars
@@ -192,7 +192,7 @@ def wet(f, i):
         p.box(470, 36, 1000, 60, BROWN, edge=INK, ew=5)
         p.box(-1100, -700, 1100, -330, BROWN, edge=INK, ew=6)
         p.box(-1100, -352, 1100, -330, WOOD, edge=INK, ew=5)
-        sh = 16 * math.sin(f.t * 30) * (1 - ss((u - .5) / .4))
+        sh = 16 * math.sin(f.t * 30) * (1 - ss((u - .25) / .4))
         with p.at(sh, 0, sh * .2):
             jar(p, 0, -330, 470, 700, k, f.t)
         for q in range(11):
@@ -211,7 +211,7 @@ def you(f, i):
     u = f.since(i)
     wash(f, 'noon')
     f.view(0, 0, 1)
-    a, b = ss((u - .1) / .9), ss((u - .3) / 1.0)
+    a, b = ss((u - .02) / .6), ss((u - .2) / .75)
     with f.world() as p:
         p.box(-1100, -700, 1100, -350, LEAF, edge=INK, ew=6)
         h = 760
@@ -232,7 +232,7 @@ def you(f, i):
         p.poly([(x1 - s, y0 + 560), (x1 + s, y0 + 560), (x1 + s + 90, y0 + 640), (x1 - s + 90, y0 + 640)], CLAY2, edge=INK, ew=6)
         p.poly([(x1 + s, y0), (x1 + s + 90, y0 + 80), (x1 + s + 90, y0 + 640), (x1 + s, y0 + 560)], mix_hex(CLAY, INK, .3), edge=INK, ew=6)
     note(f, 'YOU: ABOUT 60%', 540, 120, 62, f.k(i, .15, .3))
-    note(f, 'THE CLAY: ABOUT 70%', 1380, 120, 62, f.k(i, .5, .3), CREAM, RED)
+    note(f, 'THE CLAY: ABOUT 70%', 1380, 120, 62, f.k(i, .35, .25), CREAM, RED)
 
 
 def sponge(f, i):
@@ -350,8 +350,8 @@ def slow(f, i):
 def deep_fall(f, i):
     """A fall through the old layers."""
     u = f.since(i)
-    k = ss((u - .1) / 4.4) * .55 + .45 * cl((u - .1) / 4.4)
-    cy = mix(-70, -1240, k)
+    k = ss((u - .1) / 5.0) * .55 + .45 * cl((u - .1) / 5.0)
+    cy = mix(-70, -1305, k)
     wash(f, 'under')
     f.view(0, cy, 4.1)
     with f.world() as p:
@@ -608,6 +608,12 @@ def fill(f, i):
                     v = (f.t * 1.3 + e / 4) % 1
                     x, y = d * 5.2, y0 + 6 + 10 * v
                     p.poly([(x, y + 1.8), (x - 1.1, y), (x + 1.1, y)], CREAM, math.sin(math.pi * v), edge=INK, ew=.12)
+    with f.world() as p:                                                            # the first water finds the sand
+        w = ss((u - 1.9) / .5)
+        for n in range(26):
+            v = (f.t * .55 + n * .283) % 1
+            d = 1 if n % 2 else -1
+            p.disc(d * mix(7.2, 1.2, v), -11 + 22 * ((n * 7 % 26) / 26) + .2 * math.sin(f.t * 3 + n), .30, BLUE, w * math.sin(math.pi * v) ** .6, edge=INK, ew=.07)
     big(f, i, 'SAND IN' if u < 1.3 else 'PIPE OUT', 250, 150, CREAM)
 
 
@@ -753,7 +759,7 @@ def grid(f, i):
     """The sea floor from a diver's height: dots to the horizon."""
     u = f.since(i)
     wash(f, [(0, NIGHT), (.35, DEEP), (.52, PRUS), (1, PRUS)])
-    go = mix(0, 26, cl(u / 4)) ** 1.0
+    go = mix(0, 11, cl(u / 4))
     cam = Cam((10 - 3 * u, -34 + go, 13 + 1.6 * u), (-4, 60 + go, -4), 52, (W / 2, 470))
     st = Stage(f, cam)
     st.poly([(-900, -60, 0), (900, -60, 0), (900, 1400, 0), (-900, 1400, 0)], mix_hex(SAND, PRUS, .25), w=3)
@@ -801,7 +807,7 @@ def grid(f, i):
 def million(f, i):
     """The dots from far away, with the count."""
     u = f.since(i)
-    k = ss(u / 2.2)
+    k = ss(u / 1.45)
     f.img[:] = bgr(PRUS)
     f.view(0, 0, math.exp(mix(math.log(7.), math.log(.92), k)), mid=H / 2 + 60)
     with f.world() as p:
@@ -825,7 +831,7 @@ def million(f, i):
             for n in range(4):
                 p.disc(x - 8 + n * 13, y, 4, OCHRE, edge=INK, ew=2)
             p.line([(x - 50 * e, y), (x - 130 * e, y + 5)], FOAM, 4, .7)
-    c = int(np.interp(u, [.1, 1.9], [0, 1000000]) // 1000 * 1000)
+    c = int(np.interp(u, [.05, 1.15], [0, 1000000]) // 1000 * 1000)
     big(f, i, f'{c:,}', 235, 190, CREAM, sub='SAND DRAINS')
 
 
@@ -856,8 +862,13 @@ def japan(f, i):
                         p.disc(x + s * .72 * math.cos(e * 2.4) * (e / 9) ** .5, y + s * .72 * math.sin(e * 2.4) * (e / 9) ** .5, 4, mix_hex(tone, BROWN, .6))
         heap(-530, 9, 5, a, STONE)
         heap(450, 10, 5, b, GOLD)
-        man(p, -40, -400, 150, 0, 1, arms=((60, 80), (-98, -104)), helmet=CREAM)
-        man(p, 40, -404, 156, 1, -1, arms=((120, 150), (-98, -104)), helmet=OCHRE)
+        man(p, -40, -400 + 6 * abs(math.sin(f.t * 4)), 150, 0, 1, arms=((60 + 24 * math.sin(f.t * 6), 80 + 20 * math.sin(f.t * 6)), (-98, -104)), helmet=CREAM)
+        man(p, 40, -404 + 6 * abs(math.sin(f.t * 4 + 1)), 156, 1, -1, arms=((120, 150 + 16 * math.sin(f.t * 5)), (-98, -104)), helmet=OCHRE)
+        for q in range(5):
+            gx, gy = -560 + q * 70 + 120 * u, 300 + 26 * math.sin(q * 2 + u)
+            w = 13 * math.sin(f.t * 8 + q)
+            p.line([(gx - 32, gy + w), (gx, gy), (gx + 32, gy + w)], CREAM, 6)
+        bars(p, 560 - 40 * u, 210, 620, '#7a5a78', 3, 3, 28, .9)
     note(f, 'ALL OF JAPAN, 35 YEARS', 480, 150, 54, f.k(i, .2, .3))
     note(f, 'ABOUT 900,000', 480, 246, 66, f.k(i, .9, .3))
     note(f, 'THIS ISLAND', 1430, 150, 54, f.k(i, 1.2, .3), CREAM, RED)

@@ -214,7 +214,7 @@ def need(f, i):
                     yy = top - 36 - e * 70 - 20 * (q % 3)
                     if yy > -200:
                         p.poly([(xx - 15, yy), (xx, yy + 34), (xx + 15, yy)], mix_hex(tone, INK, .35), edge=INK, ew=3)
-            k = ss((u - .9 - .22 * n) / .5)
+            k = ss((u - .45 - .18 * n) / .4)
             if k:
                 cut = [(a, b + 16) for a, b in pts if b > -240 + h * .36]
                 m = max(2, int(len(cut) * k))
@@ -682,7 +682,7 @@ def earth(f, i):
 def island(f, i):
     """It comes up like an animal, water running off its back."""
     u = f.since(i)
-    k = ss((u - .15) / 2.6)
+    k = ss((u - .05) / 2.1)
     wash(f, 'dawn', .05)
     f.view(0, 0, mix(1.14, 1.0, ss(u / 3.5)))
     f.shake(6 * (1 - k) * ss(u / .4))
@@ -719,7 +719,7 @@ def island(f, i):
             for e in (-1, 0, 1):
                 p.disc(x + e * 30, -226 + 9 * (e == 0) + 6 * math.sin(f.t * 4 + q + e), 30 * s * (1 - .4 * k), FOAM, edge=INK, ew=4)
         row(p, -1000, 1000, -300, -600, f.t, PRUS, 16, 270, 2.1)
-        g = ss((u - 2.5) / .5)
+        g = ss((u - 1.95) / .4)
         for q, x in enumerate((-60, 10, 76)):                                            # the first people on it
             man(p, x, y + 56, 92 * g + .01, q, 1 if q < 2 else -1, helmet=(OCHRE, CREAM, RED)[q], arms=((88, 92), (84, 88)) if q == 1 else ((60, 80), (-98, -104)))
         row(p, -1000, 1000, -392, -700, f.t, DEEP, 14, 240, 2.4)
@@ -853,7 +853,7 @@ def inches(f, i):
     m = cl((u - .5) / .62, 0, 4.0)
     n = min(4, int(m))
     down = (n + eo((m - n) * 2.2)) * 2                                                     # inches
-    f.view(0, 0, 1, mid=500)
+    f.view(7 * math.sin(f.t * 1.9), 6 * math.sin(f.t * 2.7), 1, mid=500)
     with f.world() as p:
         ring_ = [(R * math.cos(a), R * math.sin(a)) for a in np.linspace(0, 6.2832, 80)]
         with p.clip(ring_):
@@ -1166,7 +1166,7 @@ def slips(f, i):
     wash(f, 'day', .1)
     f.view(0, 0, 1)
     names = ['MARCH 1993', 'JUNE 1993', 'SEPTEMBER 1993', 'DECEMBER 1993', 'MARCH 1994', 'SUMMER 1994']
-    m = cl((u - .25) / .36, 0, 5)
+    m = cl((u - .15) / .27, 0, 5)
     n = min(5, int(m))
     with f.world() as p:
         p.box(-1100, -700, 1100, 700, '#e4d1a0')
@@ -1196,7 +1196,7 @@ def slips(f, i):
                             p.box(-350 + c_ * 100, 60 - r_ * 90, -270 + c_ * 100, 120 - r_ * 90, ICE, edge=INK, ew=3)
     if not f.clean:
         f.s.text(names[n], W / 2 - 20, 346, 84, col(INK)[:3], 1, outline=0, shadow=False, fit=700)
-    note(f, '15 MONTHS LATE', 1480, 820, 72, f.k(i, 1.7, .3), CREAM, RED)
+    note(f, '15 MONTHS LATE', 1480, 820, 72, f.k(i, 1.3, .25), CREAM, RED)
 
 
 def longest(f, i):

@@ -51,14 +51,15 @@ def hook(f, i):
         for a in range(8):                                                       # the sea runs over the ground
             x = -30 + ((a * 41 + u * 60) % 290)
         row(p, -30, 260, 13.4 - sink * .3, 9 - sink, u, BLUE, 2.2, 34, 5., stripes=1, lw=3)
-        breaker(p, -92 + 10 * k, -8, 104, u, k)
+        with p.clip([(-320, -220), (-37, -220), (-37, 9 - sink), (320, 9 - sink), (320, 320), (-320, 320)]):
+            breaker(p, -92 + 10 * k, -8, 104, u, k)
         row(p, -260, -44, -2, -150, u, PRUS, 8, 70, 2.4)
         pile(p, -86, -46, lambda x: mix(-34, 12, (x + 86) / 40) - sink, 11, 4, base=-44 - sink)
         splash(p, 6, 12, 58, cl(((u + .2) % 2.6 - 1.25) / 1.3), 3, 1.6)
         if sink > 0:
             for x in (60, 150):
-                y = -28 - sink * 1.5 - 4 * math.sin(u * 6)
-                p.poly([(x - 9, y + 26), (x + 9, y + 26), (x + 9, y + 4), (x + 21, y + 4), (x, y - 20), (x - 21, y + 4), (x - 9, y + 4)], RED, ss((u - 2.3) / .3), edge=CREAM, ew=p.unit * 6)
+                y = -19 - 2 * math.sin(u * 6)
+                p.poly([(x - 6, y + 12), (x + 6, y + 12), (x + 6, y), (x + 14, y), (x, y - 14), (x - 14, y), (x - 6, y)], RED, ss((u - 2.3) / .3), edge=CREAM, ew=p.unit * 6)
     rain(f, 200, .42, .5, INK, 320, 2900, light=CREAM)
 
 
@@ -399,7 +400,7 @@ def rattle(f, i):
         with p.clip(wx):
             p.box(-470, 150, 560, 430, PALE)
             p.box(-470, 60, 560, 200, PEACH)
-            jet(p, mix(1500, -1500, cl(u / 3.4)), 60, 5.2, -1, 3, old=True, t=f.t, tail=RED)
+            jet(p, mix(1400, -1500, cl(u / 4.6)), 60, 5.2, -1, 3, old=True, t=f.t, tail=RED)
             for k in range(7):
                 house(p, -430 + k * 160, -150, 150, 110, k, .4)
             for k in range(24):                                                    # exhaust drifts in
@@ -485,7 +486,8 @@ def nine(f, i):
     with f.world() as p:
         p.disc(-600, 270, 100, CREAM)
         p.disc(-560, 290, 88, NIGHT)
-        bars(p, -520, 210, 480, '#3d5876', 3, 3, 26, .9)
+        bars(p, -760 + 90 * u, 210, 480, '#3d5876', 3, 3, 26, .9)
+        bars(p, 330 - 70 * u, 430, 620, '#22395a', 6, 3, 30, .9)
         p.box(-1000, -130, 1000, -124, INK)
         for k in range(17):
             house(p, -960 + k * 122, -140 + 10 * (k * 5 % 3), 112, 80, k, .9 * (1 - off) if k % 3 else .9 * (1 - ss((u - 2.3) / .5)))
