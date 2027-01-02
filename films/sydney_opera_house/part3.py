@@ -269,7 +269,7 @@ def shapes(f, i):
         for n in range(-9, 10):
             p.line([(n * 110, -600), (n * 110, 600)], SNOW, 2.5, .22)
             p.line([(-1000, n * 110), (1000, n * 110)], SNOW, 2.5, .22)
-    off = ss((v - half + .22) / .2)
+    off = ss((v - half + .22) / .2) if first_ else 0
     with sheet(f, 20, 18) as p:
         with p.at(-1700 * off, -170, -8 * off):
             p.box(-560, -76, 560, 0, GRAN)
@@ -293,7 +293,7 @@ def steel(f, i):
     outer = curve([(-420, -300), (-470, -100), (-380, 130), (-160, 320), (160, 430), (430, 455)], 14, False)
     inner = curve([(430, 455), (330, 300), (230, 120), (150, -80), (120, -300)], 12, False)
     shape_ = outer + inner
-    cut = ss((u - .35) / 1.2)
+    cut = .60 * ss((u - .35) / 1.2)
     with sheet(f, 20, 20) as p:
         p.poly(shape_, '#2a2444')
         with p.clip(shape_):                                                           # bones
@@ -518,12 +518,12 @@ def no(f, i):
         p.disc(x - 106, y + 760, 20, SKIN, squash=1.5)
     for e in (-1, 1):
         with sheet(f, 22, 18) as p:
-            with p.at(-190 + e * (70 + 150 * k), -120 - 40 * k, e * -16 * k):
+            with p.at(-30 + e * (70 + 150 * k), -60 - 40 * k, e * -16 * k):
                 p.poly([(0, -170), (e * 150, -170), (e * 150, 180), (0, 180)] if k < .02 else [(0, 180), (e * 10, 110), (e * -9, 60), (e * 12, 0), (e * -7, -60), (e * 9, -120), (0, -170), (e * 150, -170), (e * 150, 180)], SNOW)
                 for n in range(5):
                     p.line([(e * 26, 110 - 46 * n), (e * 126, 110 - 46 * n)], GREY, 7)
-            hand(p, -190 + e * (170 + 150 * k), -210 - 40 * k, 1.0, 90 - e * 24, '#2f3a66', pose='grip', flip=-e)
-    scraps(f, *f.px(-190, -60), f.q[i][0] + .5, 30, 700, (SNOW, CREAM), 18, 2.2, 4, 700, (20, 160))
+            hand(p, -30 + e * (150 + 150 * k), -210 - 40 * k, 1.0, -e * 74, '#2f3a66', pose='grip', flip=-e)
+    scraps(f, *f.px(-30, 0), f.q[i][0] + .5, 30, 700, (SNOW, CREAM), 18, 2.2, 4, 700, (20, 160))
     lamps(f, '#b6bdd2', [(760, 560, 620, '#ffeccc', .4)])
     sign(f, 'STILL NO ROOF', 1420, 170, 84, cl((u - 1.5) * 3), CREAM, WINE)
 
@@ -658,7 +658,7 @@ def ball(f, i):
                 paperball(p, 0, 30, R_, f.t, lon=.35 * f.t)
     with sheet(f, 14) as p:
         for n, (a0, a1, tone) in enumerate(((118, 205, LILAC), (40, 120, MINT), (-50, 38, CORAL), (206, 308, GOLD))):    # the shells find their places on it
-            away = (1 - ss((u - .05 - .12 * n) / .8)) * 420
+            away = (1 - ss((u + .1 - .10 * n) / .7)) * 300
             m = math.radians((a0 + a1) / 2)
             arc_ = [(R_ * math.cos(math.radians(a)) + away * math.cos(m), 30 + R_ * math.sin(math.radians(a)) + away * math.sin(m)) for a in np.linspace(a0, a1, 24)]
             p.line(arc_, tone, 26, round_=False)
@@ -675,7 +675,7 @@ def cut(f, i):
     f.view(0, 0, 1)
     back(f, (0, '#2f6fb0'), (.35, '#7fc0e0'), (.6, '#fbe3b6'), (1, CREAM))
     k = ss((u - 1.5) / 2.2)
-    c = orbit(mix(14, 24, ss(u / 4.5)), mix(8, 13, k), mix(1560, 1060, k), (mix(0, -20, k), 0, mix(170, 72, k)), 36)
+    c = orbit(mix(14, 24, ss(u / 4.5)), mix(8, 13, k), mix(1330, 1060, k), (mix(0, -20, k), 0, mix(170, 72, k)), 36)
     water(f, c, LAGOON, '#c9e9dc')
     m = Model(c)
     podium(m)
@@ -715,7 +715,7 @@ def cut(f, i):
             p.line([(x - r * v, yy), (x + r * v, yy)], VELVET, 9)
             for e in (-1, 1):
                 p.poly([(x + e * r * v, yy), (x + e * (r * v - 34), yy - 20), (x + e * (r * v - 34), yy + 20)], VELVET)
-    sign(f, 'ALMOST 500 FEET', 330, 200, 84, cl((u - .7) * 3) * (1 - ss((u - 3.2) / .3)), GOLD, WINE)
+    sign(f, 'ALMOST 500 FEET', 410, 260, 76, cl((u - .7) * 3) * (1 - ss((u - 3.2) / .3)), GOLD, WINE)
 
 
 def same(f, i):

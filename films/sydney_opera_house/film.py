@@ -151,7 +151,7 @@ ROWS = [
     ('snap', 'Then it can kick out.|And *snap.*', None, .30),
     ('taxi', 'So they measure every piece.|And a *taxi* takes the numbers|to a computer.', None, .22),
     ('morning', 'By *morning,* they know|which way to move it.', None, .25),
-    ('open', 'And rib by rib,|the sails *open.*', None, 1.1),
+    ('open', 'And rib by rib,|the sails *open.*', None, 2.1),
     # --- snow and ice ---
     ('gray', 'But concrete is *gray.*|And Utzon wants them *white.*', None, .22),
     ('bowl', 'White like a Japanese *rice bowl.*|Soft. But it *shines.*', None, .25),
