@@ -47,9 +47,9 @@ Captions: white on red signal flag. Suits: Maeslant Barrier, Thames Barrier, Mac
 Light: gold rays. Texture: flat print, thin gold lines, strict symmetry. Camera: only vertical, like an elevator; letters unfold. Sound: brushed swing on `lounge`, brass stab on every number.
 Captions: gold capitals on black. Suits: Chrysler Building, Empire State, Hoover's towers, Rockefeller Center.
 
-**12. Crane at Dawn** `#6FA9E0 #FFD7CF #FF9E6B #F0675C #25304D #F6B21B`
+**12. Crane at Dawn** (`hatteras-lighthouse-walks-inland.py`). `#6FA9E0 #FFD7CF #FF9E6B #F0675C #25304D #F6B21B`
 Light: low sun, long rays, everything is a silhouette first and gets colour as the sun rises during the video. Texture: cloud sea, birds. Camera: looks **down** from the hook or up from the beach. Sound: `earth`, wind, radio voice beep.
-Captions: navy, no box. Suits: Cape Hatteras Lighthouse, CN Tower, skyscraper tops, Space Needle.
+Captions: navy, no box. It has a real coast (`coast`, the water can rise) and flat painted clouds (`cloud`). Suits: CN Tower, skyscraper tops, Space Needle.
 
 **13. Park Poster** (screen print that moves, `glen-canyon-saved-by-plywood.py`). `#F8E9C4 #E8873A #BF4A28 #7C2634 #1F7F86 #3A1526`
 Light: rings of flat ink around the sun. Texture: paper, specks where the ink did not take, no outlines. Camera: still poster, then a cut through rock. Sound: `time`, hammers, water.
@@ -69,7 +69,7 @@ Lettering: Bebas Neue and Anton. Suits: the big cities of China, metros, night c
 
 `maeslant-nobody-pushes-the-button.py` holds a small 3D kit that other episodes can copy: `Cam`, `Bag` (faces, boxes, lines and people sorted by distance), `land` (a map seen in perspective, with mirroring water) and `dome` (the sky in every direction).
 
-Good subjects that are still free here (every number still has to be researched): Cape Hatteras Lighthouse moved 2,900 feet (T8), the Chrysler Building's hidden spire (T6), the Paris Metro that froze the ground under the Seine (T7), London Bridge sold to Arizona (T9), Oroville's spillway 2017 (T3), a giant dam of China.
+Good subjects that are still free here (every number still has to be researched): the Chrysler Building's hidden spire (T6), the Paris Metro that froze the ground under the Seine (T7), London Bridge sold to Arizona (T9), Oroville's spillway 2017 (T3), a giant dam of China.
 
 ## Ten ways of telling
 
