@@ -67,7 +67,7 @@ Lettering: Permanent Marker. Suits: the sixties and seventies, landmarks with vi
 Light: windows, signs and lamps in wet fog, mirrored on the road. Camera: from below, in real perspective; buildings become lines of light. Sound: `office`, trains, rain.
 Lettering: Bebas Neue and Anton. Suits: the big cities of China, metros, night construction.
 
-`gateway-arch-two-legs-one-gap.py` (world 12) and `maeslant-nobody-pushes-the-button.py` (world 10) hold a small 3D kit that other episodes can copy: `Cam`, `Bag` (faces, boxes, lines and people sorted by distance), `land` (a map seen in perspective, with mirroring water) and `dome` (the sky in every direction).
+`maeslant-nobody-pushes-the-button.py` holds a small 3D kit that other episodes can copy: `Cam`, `Bag` (faces, boxes, lines and people sorted by distance), `land` (a map seen in perspective, with mirroring water) and `dome` (the sky in every direction).
 
 Good subjects that are still free here (every number still has to be researched): Cape Hatteras Lighthouse moved 2,900 feet (T8), the Chrysler Building's hidden spire (T6), the Paris Metro that froze the ground under the Seine (T7), London Bridge sold to Arizona (T9), Oroville's spillway 2017 (T3), a giant dam of China.
 
