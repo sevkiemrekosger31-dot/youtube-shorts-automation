@@ -1,6 +1,6 @@
 # Worlds and tellings
 
-Twelve worlds. Each must look like another film in the channel grid, also at thumbnail size. New worlds are welcome when they are far from the others.
+Sixteen worlds. Each must look like another film in the channel grid, also at thumbnail size. New worlds are welcome when they are far from the others.
 The colours are a start, not a cage. Fonts in the kit: Anton, Abril Fatface, Alfa Slab One, Bebas Neue, Limelight, Patrick Hand, Permanent Marker, Special Elite, Fira Sans SemiBold.
 
 **1. Welders' Night** (rain, plum black, no teal). `#0B0710 #3A1530 #4A2E4C #EAF7FF #FF7A1A #FF2E4D`
@@ -50,6 +50,26 @@ Captions: gold capitals on black. Suits: Chrysler Building, Empire State, Hoover
 **12. Crane at Dawn** `#6FA9E0 #FFD7CF #FF9E6B #F0675C #25304D #F6B21B`
 Light: low sun, long rays, everything is a silhouette first and gets colour as the sun rises during the video. Texture: cloud sea, birds. Camera: looks **down** from the hook or up from the beach. Sound: `earth`, wind, radio voice beep.
 Captions: navy, no box. Suits: Cape Hatteras Lighthouse, CN Tower, skyscraper tops, Space Needle.
+
+**13. Park Poster** (screen print that moves, `glen-canyon-saved-by-plywood.py`). `#F8E9C4 #E8873A #BF4A28 #7C2634 #1F7F86 #3A1526`
+Light: rings of flat ink around the sun. Texture: paper, specks where the ink did not take, no outlines. Camera: still poster, then a cut through rock. Sound: `time`, hammers, water.
+Lettering: Limelight, captions dark red on a cream plate. Suits: dams, canyons, national parks, Hoover, Grand Coulee.
+
+**14. Stained Glass** (`winchester-diver-under-the-cathedral.py`). `#1F56B8 #B8142E #FFD25A #1F8F5C #6A3596 #0B0A10`
+Light: the sun moves behind the window. Texture: pieces of hand-made glass between strips of lead. Camera: slow, symmetric, rose windows and haloes. Sound: `dream`, bells.
+Lettering: Abril Fatface in gold. Suits: cathedrals, abbeys, anything older than 1900. Every shape is a `pane()`.
+
+**15. Vacation Slides** (Kodachrome 1969, `niagara-the-summer-it-was-off.py`). `#2F78C8 #E8432E #FFC928 #2C9AA6 #C8823C`
+Light: strong summer colours, dark rim. Texture: grain, dust, a slide that drops in with every line. Camera: tourist views and a helicopter. Sound: `lounge`, projector clicks.
+Lettering: Permanent Marker. Suits: the sixties and seventies, landmarks with visitors. It has real falling water (`falls`) and a cliff (`cliff`).
+
+**16. Neon Fog** (`liziba-train-through-the-building.py`). `#14082A #A23A7E #FF3F9A #3DF0FF #FFC94A`
+Light: windows, signs and lamps in wet fog, mirrored on the road. Camera: from below, in real perspective; buildings become lines of light. Sound: `office`, trains, rain.
+Lettering: Bebas Neue and Anton. Suits: the big cities of China, metros, night construction.
+
+`gateway-arch-two-legs-one-gap.py` (world 12) and `maeslant-nobody-pushes-the-button.py` (world 10) hold a small 3D kit that other episodes can copy: `Cam`, `Bag` (faces, boxes, lines and people sorted by distance), `land` (a map seen in perspective, with mirroring water) and `dome` (the sky in every direction).
+
+Good subjects that are still free here (every number still has to be researched): Cape Hatteras Lighthouse moved 2,900 feet (T8), the Chrysler Building's hidden spire (T6), the Paris Metro that froze the ground under the Seine (T7), London Bridge sold to Arizona (T9), Oroville's spillway 2017 (T3), a giant dam of China.
 
 ## Ten ways of telling
 

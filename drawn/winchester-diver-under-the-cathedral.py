@@ -647,7 +647,7 @@ def s4(f, i):
                 p.disc(-2 + (c - .5) * (2 + 9 * q * q), y, .35 + .5 * b, [AQUA, '#bfe6ea', SKY][int(c * 2.9)], .95, edge=LEAD, ew=.10)
         for k, x in enumerate((-2.6, -.4)):
             if jet < .5:
-                person(p, x, dig, 5.6, [RUBY, GREEN][k], BROWN, hat='cap', face=1 if k else -1, arms=((-30 + 40 * math.sin(t * 7 + k), -20), (-60, -10)), lean=14)
+                person(p, x, dig, 5.6, [RUBY, GREEN][k], BROWN, hat='cap', face=1 if k else -1, arms=((-30 + 40 * math.sin(t * 7 + k), -20), (-60, -10)), lean=-14)
             else:                                                                                     # they come up with it
                 h = mix(dig, 3.5 + 2 * k, eo(cl((f.since(i) - .5 * (f.q[i][1] - f.q[i][0])) / .7)))
                 person(p, x - 2.4 * k * (1 - k), h, 5.6, [RUBY, GREEN][k], BROWN, hat='cap', face=1 if k else -1, arms=((80 + 20 * math.sin(t * 11), 95), (110, 85)), lean=18 * math.sin(t * 5 + k), step=.5)
@@ -915,7 +915,7 @@ def s12(f, i):
         lancet(p, 7.4, 6, 4.2, 11)
         if water < -18:
             for k, x in enumerate((-3.3, -1.5)):
-                person(p, x, -21.3, 5.6, [RUBY, GREEN][k], BROWN, hat='cap', face=1, arms=((10 + 30 * math.sin(t * 6 + k * 2), 30), (-30, 10)), lean=4)
+                person(p, x, -21.3, 5.6, [RUBY, GREEN][k], BROWN, hat='cap', face=1, arms=((10 + 30 * math.sin(t * 6 + k * 2), 30), (-30, 10)), lean=-6)
         person(p, -8, 0, 5.7, '#c0702a', BROWN, hat='cap', face=1, arms=((-20, 10), (-40, -10)))
         p.line([(-2.6, 3), (-2.6, mix(-20, 0, (f.since(i) * .7) % 1))], '#d9a24a', .16)
     shine(f, 620, 900, 1.0, .70)
@@ -1195,7 +1195,7 @@ def sound(m):
     m.fx(m.groan(1.6, 90, 70), at_(1) + 1.9, .6)
     for k in range(2):                                                                                     # owls
         for n in range(2):
-            m.fx(m.horn(.34, 330 - 40 * k), at_(1) + 4.0 + .5 * k + .36 * n, .35, .5 - k)
+            m.fx(m.horn(.64, 330 - 40 * k), at_(1) + 2.9 + .5 * k + .40 * n, .35, .5 - k)
     for n in range(12):
         m.fx(m.boom(.5, 84), at_(2) + .05 + .21 * n, .5, (n % 5) / 2.5 - 1)
         m.fx(m.knock(150), at_(2) + .05 + .21 * n, .5, (n % 5) / 2.5 - 1)

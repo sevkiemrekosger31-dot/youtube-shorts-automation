@@ -349,8 +349,8 @@ def carpenter(p, x, y, t, n, face=1, rate=2.3, h=5.9):
     """A man who nails; the head of his hammer lands at the right height."""
     k = swing(t, rate, n * .37)
     a = mix(4, 118, k)
-    man(p, x, y, h, n, face, arms=((mix(-16, 52, k), a), (-30, 18)), lean=mix(9, -3, k))
-    with p.at(x, y, mix(9, -3, k) * face, h, sx=h * face):                                       # the tool sits in the front hand
+    man(p, x, y, h, n, face, arms=((mix(-16, 52, k), a), (-30, 18)), lean=mix(-9, 3, k))
+    with p.at(x, y, mix(-9, 3, k) * face, h, sx=h * face):                                       # the tool sits in the front hand
         ex, ey = .165 * math.cos(math.radians(mix(-16, 52, k))), .775 + .165 * math.sin(math.radians(mix(-16, 52, k)))
         wx, wy = ex + .175 * math.cos(math.radians(a)), ey + .175 * math.sin(math.radians(a))
         q = math.radians(a + 62)
@@ -689,7 +689,7 @@ def s6(f, i):
                 p.disc(q, 1.1, .45, CREAM)
         for n, q in enumerate((-4.6, 0, 4.6)):
             X, Y = pipe(s + q, -17.9)
-            man(p, X, Y, 6.2, n, 1, arms=((-22 - 8 * math.sin(t * 2 + n), -14), (-50, -10)), lean=14, hat=CREAM)
+            man(p, X, Y, 6.2, n, 1, arms=((-22 - 8 * math.sin(t * 2 + n), -14), (-50, -10)), lean=-10, hat=CREAM)
             lampcone(p, X + 1.6, Y + 5.6, -.96 + .05 * math.sin(t * 1.7 + n), 70, .22, k=.30)
             p.disc(X + 1.2, Y + 5.7, .5, '#fff6d8')
     pressed(f)
@@ -726,7 +726,7 @@ def s7(f, i):
         for n, s in enumerate((ELBOW - 138, ELBOW - 76, ELBOW + 42)):
             X, Y = pipe(s, -20.3)
             X2, Y2 = pipe([HOLES[0][0], HOLES[2][0], HOLES[4][0]][n], -22)
-            man(p, X, Y, 6.4, n, 1 if n < 2 else -1, arms=((-20, -24), (-60, -30)), lean=10 if n < 2 else 4, hat=CREAM)
+            man(p, X, Y, 6.4, n, 1 if n < 2 else -1, arms=((-20, -24), (-60, -30)), lean=-10 if n < 2 else -4, hat=CREAM)
             lampcone(p, X + (1.4 if n < 2 else -1.4), Y + 5.2, math.atan2(Y2 - Y - 5, X2 - X), 46, .24, k=.42)
             p.disc(X + (1.2 if n < 2 else -1.2), Y + 5.6, .5, '#fff6d8')
     pressed(f)
