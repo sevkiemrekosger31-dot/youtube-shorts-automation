@@ -437,7 +437,7 @@ def tap(f, i):
     beat = .62
     ph = (u % beat) / beat
     n_ = int(u / beat)
-    hit = 1 - ss(ph / .22) if ph < .22 else ss((ph - .55) / .45)
+    hit = 1 - ss(ph / .09) if ph < .09 else ss((ph - .5) / .5)
     with sheet(f, 7, 6) as p:                                                          # the wall of tiles
         for a in range(-5, 6):
             for b in range(-3, 5):
@@ -451,9 +451,7 @@ def tap(f, i):
             if 0 < v < 1:
                 p.disc(0, -90, 60 + 470 * v, None, 1 - v, edge=(TEAL, LAGOON, MINT)[q], ew=12 * (1 - v) + 2)
     with sheet(f, 26, 22) as p:
-        with p.at(470, -330, 34 - 34 * (1 - hit) - 8):
-            pass
-        an = 26 * hit
+        an = -19 * hit
         with p.at(620, -250, an):
             p.line([(0, 0), (-560, 190)], '#c98a4a', 27)
             with p.at(-568, 192, -18):
