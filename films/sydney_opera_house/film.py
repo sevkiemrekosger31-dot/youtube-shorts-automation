@@ -103,7 +103,7 @@ ROWS = [
     ('steel', '*Steel* bones, in a concrete skin?|It could work. Utzon doesn\'t *want* it.', None, .25),
     ('molds', 'And every sail is *different.*|So every piece needs its own *mold.*', None, .25),
     ('rent', 'The math gets so big|they have to rent a *computer.*', None, .22),
-    ('run', 'One run takes *twelve hours.*|By hand, it\'s another *ten years.*', None, .28),
+    ('run', 'One run can take *twelve hours.*|By hand, it\'s another *ten years.*', None, .28),
     ('other', 'After three years, the government asks him:|do you want *different engineers?*', None, .22),
     ('no', 'He says *no.*|He still doesn\'t have a *roof.*', None, .55),
     # --- the ball ---
@@ -124,7 +124,7 @@ ROWS = [
     ('already', 'Columns that are already *standing.*|Built for a roof nobody had *weighed.*', None, .28),
     ('weak', 'And they\'re too *weak.*', None, .35),
     ('blast', 'So in 1963,|they bring in the *explosives.*', 'So in nineteen sixty-three, they bring in the explosives.', .25),
-    ('rush2', 'Only at rush hour. So people hear|the *cars,* and not the *bang.*', None, .25),
+    ('rush2', 'Mostly at *rush hour.* So people hear|the *cars,* and not the *bang.*', None, .25),
     ('ferry2', 'Until the *ferry* gets its own piece|of the Opera House.', None, .28),
     ('months', 'It takes about *four months.*|Weak columns out. *Strong* ones in.', None, .55),
     # --- the spy with a pencil ---
@@ -432,7 +432,7 @@ def sound(m):
     fx(m.whoosh(.6, 400, 3000), 'run', 1.5, .4)
     paper('other', .05, .5, .8)
     for k in range(6):
-        fx(m.knock(130), 'other', 1.95 + .14 * k, .4, .4)
+        fx(m.knock(130), 'other', 1.3 + .14 * k, .4, .4)
     fx(m.rush(.55, 900, 8000), 'no', .35, .9)
     wind(at('no'), end_('no'), .24, 1300, 6500)
     # 5 the ball
@@ -551,7 +551,7 @@ def sound(m):
     fx(m.boom(2.8, 34), 'open', 3.7, .6)
     # 9 snow and ice
     wind(at('gray'), end_('gray'), .16, 250, 1000)
-    fx(m.rush(1.4, 900, 6000), 'gray', 1.3, .5)
+    fx(m.rush(1.4, 900, 6000), 'gray', 1.1, .5)
     fx(m.bell(2.4, 880), 'bowl', 1.2, .30)
     fx(m.flames(2.4), 'sweden', .4, .6)
     for k in range(46):

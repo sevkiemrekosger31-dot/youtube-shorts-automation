@@ -91,11 +91,11 @@ def lay(f, b, lift=12, soft=None, dark=.5, rim=.42, grain=True, a=1.):
         rgb_ = rgb_.copy()
     if rim:
         k = 2
-        far = np.zeros_like(pa)
+        far = pa.copy()                                                            # no edge where a sheet leaves the picture
         far[k:, k:] = pa[:-k, :-k]
         light = cv2.convertScaleAbs(cv2.subtract(pa, far), alpha=rim)
         rgb_ = cv2.add(rgb_, cv2.merge([light] * 3))
-        far[:] = 0
+        far[:] = pa
         far[:-k, :-k] = pa[k:, k:]
         deep = cv2.convertScaleAbs(cv2.subtract(pa, far), alpha=-rim * .75, beta=255)
         rgb_ = cv2.multiply(rgb_, cv2.merge([deep] * 3), scale=1 / 255)

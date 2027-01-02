@@ -250,7 +250,7 @@ def price(f, i):
     """Seven coins against a hundred and two."""
     u = f.since(i)
     k = ss((u - 1.7) / 1.5)
-    f.view(0, mix(0, 250, k), mix(1.06, .60, k))
+    f.view(6 * u, mix(0, 250, k), mix(1.06, .60, k) * (1 + .012 * u))
     back(f, (0, INDIGO), (.5, VIOLET), (1, '#c65b86'))
     def pile(p, x, n, w, hh, seed):
         r = np.random.default_rng(seed)
@@ -628,7 +628,7 @@ def stand(f, i):
     u = f.since(i)
     f.view(0, 0, 1)
     back(f, (0, '#2c1746'), (.7, '#7a3468'), (1, '#a84c68'))
-    c = orbit(6, 13, 960, (-30, 0, 78), 36, (W / 2, H / 2 - 10))
+    c = orbit(6 - 2.2 * u, 13, 960 - 14 * u, (-30, 0, 78), 36, (W / 2, H / 2 - 10))
     with sheet(f, 20, screen=True) as p:
         m = Model(c)
         m.add([(-560, -330, 0), (470, -330, 0), (470, 330, 0), (-560, 330, 0)], mix_hex('#c98a4a', PLUM, .2))

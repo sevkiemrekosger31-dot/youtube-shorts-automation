@@ -14,7 +14,7 @@ def gray(f, i):
     c = orbit(4 + 2 * u, 8, 840, (-10, 0, 88), 36)
     water(f, c, '#5d7480', '#b3bcc0')
     whole(f, c, raw='#9a938f', glass=False, lift=12)
-    k = ss((u - 1.3) / 1.3)
+    k = ss((u - 1.1) / 1.3)
     if k > 0:                                                                          # the same picture again, white, behind a wiped edge
         keep = f._bake() or f.img.copy()
         f.img = keep.copy()

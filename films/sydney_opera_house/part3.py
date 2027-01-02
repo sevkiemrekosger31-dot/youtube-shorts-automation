@@ -467,7 +467,7 @@ def other(f, i):
         p.box(-1000, -370, -120, -330, '#d9bb92')
         p.box(-650, -330, -470, 40, '#5a3226')
     for n in range(6):
-        x = 830 - 108 * n + 500 * (1 - ss((u - 1.9 - .1 * n) / .6))
+        x = 830 - 108 * n + 500 * (1 - ss((u - 1.25 - .1 * n) / .6))
         with sheet(f, 9) as p:
             person(p, x + 130, -340, 320, -1, ('#4a5f4f', '#6b4a6a', '#7a5a3c', '#33406b', '#8a3a44', '#3a5f6c')[n], hair=('#8d8087', '#33202a', '#b98a4a')[n % 3], hat='#3a3340' if n % 2 else None, arms=((-25, 30), (-98, -100)))
             p.box(x + 62, -182, x + 92, -96, SNOW)
@@ -483,7 +483,7 @@ def other(f, i):
                 p.line([(-200, 100 - 42 * n), (200 - 70 * ((n * 3) % 3), 100 - 42 * n)], GREY, 8)
             p.disc(150, -150, 40, '#c2385a')
     lamps(f, '#cfc5d2', [(900, 420, 900, '#fff0d0', .35)])
-    sign(f, 'DIFFERENT ENGINEERS?', 1270, 160, 74, cl((u - 2.0) * 3), CREAM, WINE)
+    sign(f, 'DIFFERENT ENGINEERS?', 1270, 160, 74, cl((u - 1.9) * 3), CREAM, WINE)
 
 
 def no(f, i):

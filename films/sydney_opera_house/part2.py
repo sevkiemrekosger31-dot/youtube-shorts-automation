@@ -246,7 +246,7 @@ def shafts(f, i):
     """Hundreds of steel tubes go down through the mud until they find rock."""
     u = f.since(i)
     k = ss((u - .2) / 2.6)
-    f.view(0, mix(20, -60, k), mix(1.12, 1., k))
+    f.view(7 * u, mix(20, -60, k), mix(1.12, 1., k) * (1 + .010 * u))
     back(f, (0, '#f0b27a'), (.4, CREAM), (1, CREAM))
     bridge(f, -560, 150, 380, '#d99a7a')
     swell(f, 150, 7, 170, '#2f8392', 1.1, 0, 8)

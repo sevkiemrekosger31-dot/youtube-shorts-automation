@@ -53,13 +53,12 @@ The whole film is made and checked on GitHub when a branch `new-episodes-film-<s
 ## Next films (free of the 30-day rule on 31 December 2026, all numbers still to be checked)
 
 1. **Brooklyn Bridge, New York**: the engineer never came back to the bridge; his wife carried it across (free from 20 January; check `spacing.py`).
-2. **Sydney Opera House**: they started building before anybody knew how to build the roof.
-3. **CN Tower or Space Needle**: one long pour, a helicopter called Olga.
-4. **The dome of Florence**: a dome nobody knew how to hold up, by a goldsmith who would not say how.
-5. **Mackinac Bridge, Michigan**: five miles across ice, wind and a deck you can see through.
-6. **Venice MOSE barrier**: gates that lie on the sea floor and stand up on air.
-7. **Aswan, the whole rescue**: only if the Short about Abu Simbel is older than 30 days.
-8. **The Holland Tunnel, New York**: how to let 40,000 cars breathe under a river.
-9. **The Falkirk Wheel, Scotland**: it lifts 600 tons of boats and water with the power of a few kettles, because Archimedes was right.
-10. **The Channel Tunnel**: two teams that must meet under the sea (free from 23 January).
-11. **Saint-Nazaire bridge, Akashi, Oresund, Millau**: choose the one with the best turn.
+2. **CN Tower or Space Needle**: one long pour, a helicopter called Olga.
+3. **The dome of Florence**: a dome nobody knew how to hold up, by a goldsmith who would not say how.
+4. **Mackinac Bridge, Michigan**: five miles across ice, wind and a deck you can see through.
+5. **Venice MOSE barrier**: gates that lie on the sea floor and stand up on air.
+6. **Aswan, the whole rescue**: only if the Short about Abu Simbel is older than 30 days.
+7. **The Holland Tunnel, New York**: how to let 40,000 cars breathe under a river.
+8. **The Falkirk Wheel, Scotland**: it lifts 600 tons of boats and water with the power of a few kettles, because Archimedes was right.
+9. **The Channel Tunnel**: two teams that must meet under the sea (free from 23 January).
+10. **Saint-Nazaire bridge, Akashi, Oresund, Millau**: choose the one with the best turn.

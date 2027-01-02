@@ -784,7 +784,7 @@ def zero(f, i):
             with p.at(0, 120, 0, max(.01, e)):
                 p.disc(0, 0, 330, GOLD)
                 p.disc(0, 0, 296, WINE)
-        letters(f, '0', 960, 580, 430, (GOLD,), 3, lift=18) if k >= 1 else None
+        letters(f, '0', 960, 580, 430, (GOLD,), k * .32, lift=18)
         sign(f, 'MISTAKES', 960, 655, 64, cl((u - 2.1) * 3), CREAM, WINE)
         scraps(f, 960, 440, f.q[i][0] + 2.0, 50, 1000, (GOLD, SNOW, CORAL, MINT), 17, 2.4, 3, 900, (0, 180))
     lamps(f, '#b4c4c4', [(960, 440, 700, '#fff3cc', .2 + .35 * k)], .15)
