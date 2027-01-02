@@ -715,7 +715,7 @@ def cut(f, i):
             p.line([(x - r * v, yy), (x + r * v, yy)], VELVET, 9)
             for e in (-1, 1):
                 p.poly([(x + e * r * v, yy), (x + e * (r * v - 34), yy - 20), (x + e * (r * v - 34), yy + 20)], VELVET)
-    sign(f, 'ALMOST 500 FEET', 410, 260, 76, cl((u - .7) * 3) * (1 - ss((u - 3.2) / .3)), GOLD, WINE)
+    sign(f, 'ALMOST 500 FEET', 1580, 250, 72, cl((u - .7) * 3) * (1 - ss((u - 3.2) / .3)), GOLD, WINE)
 
 
 def same(f, i):

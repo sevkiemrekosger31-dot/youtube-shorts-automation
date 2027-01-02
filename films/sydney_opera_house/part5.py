@@ -160,11 +160,12 @@ def two(f, i):
     half = (f.q[i][1] - f.q[i][0]) * .5
     back(f, (0, '#2f6fb0'), (1, '#9fd6e6'))
     g = [grow(u, .05, .45), grow(u, half - .05, .45)]
-    for n, (x, tone) in enumerate(((-440, '#f4fbff'), (440, '#f6ecdf'))):
+    slide = ss((u - half + .25) / .4)
+    for n, (x, tone) in enumerate(((-440 * slide, '#f4fbff'), (440, '#f6ecdf'))):
         if g[n] <= .02:
             continue
         with sheet(f, 26, 24) as p:
-            with p.at(x, 20, (-5, 4)[n], g[n]):
+            with p.at(x, -20, (-5, 4)[n], g[n]):
                 p.box(-310, -310, 310, 310, tone, r=18)
                 sq = [(-310, -310), (310, -310), (310, 310), (-310, 310)]
                 with p.clip(sq):
@@ -183,8 +184,8 @@ def two(f, i):
                             p.disc(mix(-310, 310, a), mix(-310, 310, b), 3 + 8 * c_, mix_hex(SNOW, '#d9c9bb', c_), .8)
                 p.box(-310, -310, 310, 310, None, edge=mix_hex(tone, GREY, .35), ew=6, r=18)
     lamps(f, '#dfe3ea', [(520, 420, 620, '#ffffff', .25), (1400, 420, 620, '#fff0dc', .2)])
-    sign(f, 'ICE', *f.px(-440, -345), 96, cl((u - .3) * 3), SNOW, '#1b5a7a')
-    sign(f, 'SNOW', *f.px(440, -345), 96, cl((u - half - .15) * 3), SNOW, '#7a4a35')
+    sign(f, 'ICE', *f.px(-440 * slide, 390), 92, cl((u - .3) * 3), SNOW, '#1b5a7a')
+    sign(f, 'SNOW', *f.px(440, 390), 92, cl((u - half - .15) * 3), SNOW, '#7a4a35')
 
 
 def facedown(f, i):
@@ -244,7 +245,7 @@ def lids(f, i):
     podium(m)
     with sheet(f, 12, screen=True) as p:
         m.paint(p)
-    for h in ('minor', 'major', 'rest') if c.e[1] < 0 else ('rest', 'major', 'minor'):
+    for h in sorted(HALLS, key=lambda h: -np.linalg.norm(np.array((*HALLS[h][0], 60.)) - c.e)):
         m = Model(c)
         for n in range(4 if h != 'rest' else 2):
             w = cl(k * 1.9 - .16 * n - (.25 if h == 'minor' else .1 if h == 'major' else .4))
@@ -297,25 +298,15 @@ def bill(f, i):
     f.view(mix(-60, 40, ss(u / 3.6)), mix(70, -20, ss(u / 3.6)), 1.02)
     back(f, (0, '#3a1f52'), (.6, '#a8446a'), (1, '#f0845a'))
     with sheet(f, 16) as p:
-        for n in range(9):
-            y = 260 - 92 * n
-            x = -460 + 150 * n
-            p.box(x, -900, 1400, y, mix_hex(GRAN, (CREAM, PLUM)[n % 2], .10))
-        for n in range(9):
-            y = 260 - 92 * n
-            x = -460 + 150 * n
-            p.box(x, y - 12, 1400, y, mix_hex(GRAN, CREAM, .5)) if n == 0 else p.box(x - 150, y - 12, x + 2, y, mix_hex(GRAN, CREAM, .5))
-    # the steps fall to the left: mirror so the paper runs down and towards us
+        for n in range(8, -1, -1):                                                     # the steps fall away to the left
+            x, y = -420 - 118 * n, 260 - 86 * n
+            p.box(x, -900, 1500, y, mix_hex(GRAN, PLUM, .05 * n))
+            p.box(x, y - 13, x + 118 if n else 1500, y, mix_hex(GRAN, CREAM, .55))
     k = ss((u - .1) / 2.6)
-    path_ = [(1000, 300), (-420, 300)]
-    for n in range(8):
-        y = 260 - 92 * n
-        x = -460 + 150 * n
-    steps = [(-520, 274)]
     with sheet(f, 20, 18) as p:
-        a = mix(560, -760, k)
+        a = mix(560, -850, k)
         xs = np.linspace(900, a, 50)
-        fall = lambda x: 292 if x > -440 else 292 - 1.35 * (-440 - x) - 30 * math.sin((x + 440) * .03)
+        fall = lambda x: 292 if x > -420 else 292 - .73 * (-420 - x) + 8 * math.sin((x + 420) * .053)
         top = [(x, fall(x) + 250 * 0) for x in xs]
         p.poly([(x + 40, y + 74) for x, y in top] + [(x - 40, y - 74) for x, y in top[::-1]], SNOW)
         for n, (x, y) in enumerate(top[2:-1:3]):
@@ -330,9 +321,9 @@ def bill(f, i):
         person(p, 620, 258, 240, -1, '#33406b', '#1e2546', hair='#2a1a20', arms=((60, 95), (40, 80)))
         person(p, 800, 258, 235, -1, '#6b4a6a', '#3a2f45', hat='#3a2f45', arms=((10, 60), (-60, 20)))
     lamps(f, '#cdb0bf', [(900, 360, 900, '#fff0cc', .45)])
-    sign(f, 'FIRST GUESS', 1380, 640, 60, cl((u - .6) * 3), CREAM, WINE)
+    sign(f, 'THE FIRST GUESS', 1330, 790, 60, cl((u - .6) * 3), CREAM, WINE)
     if u > 1.5:
-        letters(f, '5X', 1390, 850, 230, (GOLD,), (u - 1.5) * 2.2, lift=22)
+        letters(f, '5X', 1330, 700, 270, (GOLD,), (u - 1.5) * 2.2, lift=22)
 
 
 def coins(p, x, y, n, r=34, tone=GOLD):
@@ -373,10 +364,12 @@ def hughes(f, i):
                 p.line([(cx - 100 * math.cos(q), -70 - 100 * math.sin(q)), (cx + 100 * math.cos(q), -70 + 100 * math.sin(q))], CREAM, 15)
             p.disc(cx, -70, 24, VELVET)
     with sheet(f, 20, 18) as p:
-        person(p, 660, -400, 640, -1, '#33363f', '#26282f', hair='#8d8087', arms=((-25 + 8 * math.sin(f.t * 5), 5), (-98, -104)))
+        person(p, 660, -400, 640, -1, '#33363f', '#26282f', hair='#8d8087', arms=((-25, 5), (-98, -104)))
         p.poly([(648, 92), (676, 92), (682, -40), (662, -70), (644, -40)], CORAL)
-        p.disc(486, -70, 27, None, edge=GOLD, ew=10)
-        p.line([(460, -76), (400, -92)], GOLD, 11)
+        with p.at(452, 66, 10 * math.sin(f.t * 5)):
+            p.disc(0, -34, 27, None, edge=GOLD, ew=10)
+            p.line([(-4, -62), (-14, -128)], GOLD, 11)
+            p.line([(-14, -126), (-36, -122)], GOLD, 10)
     lamps(f, '#b6c0b4', [(900, 480, 850, '#fff0cc', .45)])
     sign(f, 'DAVIS HUGHES', 430, 170, 80, cl((u - 1.5) * 3), CREAM, WINE, 'MINISTER FOR PUBLIC WORKS')
 
@@ -452,8 +445,9 @@ def noon(f, i):
         y = mix(-430, -60, k ** .8) - 30
         st = math.sin(f.t * 7.5)
         person(p, 0, y, s, 1, '#33406b', '#1e2546', hair='#2a1a20', step=.16 * st, arms=((-80 + 6 * st, -84), (-100 - 6 * st, -96)))
-        p.box(s * .15, y + s * .22, s * .33, y + s * .36, '#8a5536', r=4)
-    clockface(f, 560, 330, 132, 11 + cl(u / 1.5), mix(40, 60, cl(u / 1.5)) % 60, lift=18)
+        p.box(s * .13, y + s * .30, s * .31, y + s * .43, '#8a5536', r=4)
+        p.disc(0, y + s * .918, s * .078, '#2a1a20', squash=1.12)                       # we see him from behind
+    clockface(f, 560, 330, 132, 11, mix(40, 60, cl(u / 1.5)), lift=18)
     lamps(f, '#b9aabd', [(960, 440, 620, '#ffe9bc', .55)], .1)
     sign(f, 'FEB 28, 1966', 340, 170, 78, cl((u - .1) * 3), CREAM, WINE)
 
@@ -688,8 +682,8 @@ def years(f, i):
             m.box(x, y, x + 90, y + 90, 0, 60 + 260 * h * h, ('#c98a7c', '#d9a98a', '#a8708a')[int(h * 9) % 3])
         m.paint(p)
     whole(f, c, raw='#a89f9a', glass=False, lift=7)
-    for n in range(3):
-        cloud(f, (300 + 700 * n + f.t * 60) % 2300 - 200, 250 + 170 * ((n * 2) % 3), 190, SNOW, 18, n + 3, a=.9)
+    for n, (x, y, s) in enumerate(((520, 230, 170), (1420, 330, 150), (560, 760, 190))):
+        cloud(f, x - 46 * u, y, s, SNOW, 18, n + 3, a=.92)
     with sheet(f, 30, 34, .6, screen=True) as p:                                       # the cabin wall with its round window
         c_ = p.c
         from kit.cut import C as cairo
