@@ -59,7 +59,7 @@ LINES = [
     ("There's *mud* down there.|And a gate can't seal on *mud.*", None, .26),
     ('So the river cleans up. It shoots|through the gap, and *sweeps*|*its own floor.*', None, .30),
     ('*Step six.*|*Down.*', None, .40),
-    ('December 2023. *Storm Pia.*|For the first time in 26 years,|the forecast *hits the line.*', 'December, twenty twenty-three. Storm Pia. For the first time in twenty-six years, the forecast hits the line.', .28),
+    ('December 2023.|For the first time in 26 years,|the forecast *hits the line.*', 'December, twenty twenty-three. For the first time in twenty-six years, the forecast hits the line.', .28),
     ('At one in the morning, the computer|picks a time: *ten past eight,*|tonight.', None, .28),
     ('*Ten past eight.* The gates move.|A crew stands by, and *watches.*', None, .30),
     ('Outside, the sea climbs|past *ten feet.* The gates *hold.*', None, .32),

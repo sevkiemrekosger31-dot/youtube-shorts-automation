@@ -40,7 +40,7 @@ SOURCES = [
 LINES = [
     ("They're nailing *plywood*|to the gates of a *giant dam.*", None, .26),
     ('Because the *lake* behind it|is still *rising.*', None, .30),
-    ('Glen Canyon Dam, *Arizona.*|*710 feet* of concrete.|*186 miles* of lake.', 'Glen Canyon Dam, Arizona. Seven hundred ten feet of concrete. A hundred and eighty-six miles of lake.', .28),
+    ('Glen Canyon, *Arizona.*|*710 feet* of dam.|*186 miles* of lake.', 'Glen Canyon, Arizona. Seven hundred ten feet of dam. A hundred eighty-six miles of lake.', .28),
     ('June 1983. Too much *snow*|in the Rockies|melts too *fast.*', 'June, nineteen eighty-three. Too much snow in the Rockies melts too fast.', .26),
     ('So they open the *spillway:*|a tunnel through the rock,|*41 feet* wide.', 'So they open the spillway: a tunnel through the rock, forty-one feet wide.', .28),
     ('June sixth.|The canyon starts to *rumble.*', None, .30),

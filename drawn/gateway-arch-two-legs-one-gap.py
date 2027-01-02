@@ -43,7 +43,7 @@ SOURCES = [
 LINES = [
     ('*North leg. South leg.*|600 feet up,|they have to *meet.*', 'North leg. South leg. Six hundred feet up, they have to meet.', .26),
     ('But the *sun* is on one of them.|And steel *grows* in the sun.', None, .30),
-    ('St. Louis, 1963.|They start *630 feet* apart,|and lean toward each other.', 'Saint Louis, nineteen sixty-three. They start six hundred thirty feet apart, and lean toward each other.', .26),
+    ('St. Louis, 1963.|They start *630 feet* apart,|and lean in.', 'Saint Louis, nineteen sixty-three. They start six hundred thirty feet apart, and lean in.', .26),
     ('No scaffolding.|Each leg stands *alone,*|on a root *sixty feet* deep.', None, .28),
     ('Every piece is|a hollow steel *triangle.*|The big ones weigh *fifty tons.*', None, .26),
     ('A crane lifts one into place.|Then the crane|*climbs the leg* after it.', None, .28),
@@ -52,7 +52,7 @@ LINES = [
     ('So they measure after *midnight.*|By day, the sun *bends* the steel.', None, .28),
     ("At 530 feet, they can't|stand *alone* anymore.|A steel *bridge* holds them both.", "At five hundred thirty feet, they can't stand alone anymore. A steel bridge holds them both.", .28),
     ('The insurers expect|*thirteen* men to die.', None, .36),
-    ('October 28, 1965.|The gap is *2½ feet.*|The last piece is *eight.*', 'October twenty-eighth, nineteen sixty-five. The gap is two and a half feet. The last piece is eight.', .26),
+    ('October *1965.*|The gap is *2½ feet.*|The last piece is *eight.*', 'October, nineteen sixty-five. The gap is two and a half feet. The last piece is eight.', .26),
     ('So *jacks* shove the legs|*six feet* apart.', None, .28),
     ("9:25. Up it goes.|The crane man sits on the ground.|He *can't see* a thing.", "Nine twenty-five. Up it goes. The crane man sits on the ground. He can't see a thing.", .24),
     ('A man on top talks him in,|by *radio.*', None, .26),
