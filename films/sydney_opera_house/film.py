@@ -196,3 +196,34 @@ LINES = S.lines
 CHAPTERS = {0: 'Rush hour', 8: 'Number 218', 17: 'Start before you\'re ready', 32: 'Twelve wrong roofs', 44: 'The ball', 54: 'Too heavy', 63: 'The spy with a pencil',
             74: 'Glue', 86: 'Snow and ice', 93: 'Fifteen minutes', 104: 'Without him'}
 ENDING = 4.2
+
+
+# --- pictures ----------------------------------------------------------------------------------------
+def _shots():
+    import importlib
+    out = []
+    for n in range(1, 7):
+        try:
+            out += importlib.import_module(f'films.sydney_opera_house.part{n}').SHOTS
+        except ModuleNotFoundError:
+            pass
+    return out
+
+
+SHOTS = _shots()
+
+
+def draw(f):
+    from films.sydney_opera_house import stage
+    caps = f.scene.caps                                  # one caption at a time, also for a single frame
+    if not getattr(f.scene, 'tidy', False):
+        f.scene.caps = [(a, min(b, caps[n + 1][0]) if n + 1 < len(caps) else b, text) for n, (a, b, text) in enumerate(caps)]
+        f.scene.tidy = True
+    i = f.i
+    fn, first = shot_of(S, SHOTS, i)
+    f.view(0, 0, 1)
+    fn(f, first)
+    n = max(k for k in CHAPTERS if k <= i)
+    if n:
+        number = sorted(CHAPTERS).index(n) + 1
+        stage.scene_change(f, f.t - f.q[n][0] + .12, number, CHAPTERS[n], number % 4)
